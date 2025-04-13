@@ -14,18 +14,31 @@ public class Assets
     public static BufferedImage princessRight;
     public static BufferedImage princessFront;
     public static BufferedImage princessBack;
-    public static BufferedImage soil;
-    public static BufferedImage grass;
-    public static BufferedImage mountain;
-    public static BufferedImage townGrass;
-    public static BufferedImage townGrassDestroyed;
-    public static BufferedImage townSoil;
-    public static BufferedImage water;
-    public static BufferedImage rockUp;
-    public static BufferedImage rockDown;
-    public static BufferedImage rockLeft;
-    public static BufferedImage rockRight;
-    public static BufferedImage tree;
+    public static BufferedImage libraryTopLeft;
+    public static BufferedImage libraryBottomLeft;
+    public static BufferedImage libraryTopRight;
+    public static BufferedImage libraryBottomRight;
+    public static BufferedImage libraryTop, libraryTopWithBooks1, libraryTopWithBooks2;
+    public static BufferedImage libraryBottom;
+    public static BufferedImage chessTable;
+    public static BufferedImage chairFront;
+    public static BufferedImage chairBack;
+    public static BufferedImage chairLeft;
+    public static BufferedImage chairRight;
+    public static BufferedImage floor;
+    public static BufferedImage wall;
+    public static BufferedImage carpetTopLeft, carpetTopMiddle, carpetTopRight, carpetBottomLeft, carpetBottomMiddle, carpetBottomRight;
+    public static BufferedImage bedTopLeft, bedTopRight, bedMiddleLeft, bedMiddleRight, bedBottomLeft, bedBottomRight;
+    public static BufferedImage sofaFrontLeft, sofaFrontRight;
+    public static BufferedImage sofaTopLeft, sofaBottomLeft, sofaTopRight, sofaBottomRight;
+    public static BufferedImage tableTop, tableBottom;
+    public static BufferedImage invizibleTile;
+    public static BufferedImage chairPink, chairPurple, tableWithPinkFlower, tableWithPurpleFlower, deskTopLeft, deskTopRight, deskBottomLeft, deskBottomRight;
+    public static BufferedImage bedSideLeftTop, bedSideRightTop,bedSideLeftBottom, bedSideRightBottom;
+    public static BufferedImage deerTopLeft, deerTopRight, deerBottomLeft, deerBottomRight;
+    public static BufferedImage pictureTop, pictureBottom;
+    public static BufferedImage makeupTableTop, makeupTableBottom;
+    public static BufferedImage cornerTopLeft, cornerTopRight, cornerTop, cornerBottomLeft, cornerBottomRight, cornerBottom, cornerLeft, cornerRight;
 
     /*! \fn public static void Init()
         \brief Functia initializaza referintele catre elementele grafice utilizate.
@@ -36,24 +49,89 @@ public class Assets
     public static void Init()
     {
         /// Se creaza temporar un obiect SpriteSheet initializat prin intermediul clasei ImageLoader
-        SpriteSheet sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/PaooGameSpriteSheet.png"));
-        SpriteSheet princessSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/Princess.jpeg"));
+        SpriteSheet furniture = new SpriteSheet(ImageLoader.LoadImage("/textures/furniture.png"));
+        SpriteSheet princessSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/princess.png"));
+        SpriteSheet floorSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/floor-walls.png"));
         /// Se obtin subimaginile corespunzatoare elementelor necesare.
-        grass = sheet.crop(0, 0);
-        soil = sheet.crop(1, 0);
-        water = sheet.crop(2, 0);
-        mountain = sheet.crop(3, 0);
-        townGrass = sheet.crop(0, 1);
-        townGrassDestroyed = sheet.crop(1, 1);
-        townSoil = sheet.crop(2, 1);
-        tree = sheet.crop(3, 1);
-        princessLeft = princessSheet.crop(1, 0);
-        princessRight = princessSheet.crop(3, 0);
-        princessFront = princessSheet.crop(2, 0);
+        libraryTopLeft = furniture.crop(0, 7);
+        libraryBottomLeft = furniture.crop(0, 8);
+        libraryTopRight = furniture.crop(1, 7);
+        libraryBottomRight = furniture.crop(1, 8);
+        libraryTop= furniture.crop(2, 7);
+        libraryBottom = furniture.crop(2, 8);
+        libraryTopWithBooks1= furniture.crop(3,7);
+        libraryTopWithBooks2=furniture.crop(4,7);
+
+        floor = floorSheet.crop(21, 0);
+
+        carpetTopLeft = floorSheet.crop(13, 0);
+        carpetTopMiddle=floorSheet.crop(14,0);
+        carpetTopRight=floorSheet.crop(15,0);
+        carpetBottomLeft=floorSheet.crop(16,0);
+        carpetBottomMiddle=floorSheet.crop(17,0);
+        carpetBottomRight=floorSheet.crop(18,0);
+
+        princessLeft = princessSheet.crop(0, 1);
+        princessRight = princessSheet.crop(0, 3);
+        princessFront = princessSheet.crop(0, 2);
         princessBack = princessSheet.crop(0, 0);
-        rockUp = sheet.crop(2, 2);
-        rockDown = sheet.crop(3, 2);
-        rockLeft = sheet.crop(0, 3);
-        rockRight = sheet.crop(1, 3);
+
+        chessTable = furniture.crop(4, 2);
+
+        chairFront = furniture.crop(2, 2);
+        chairBack = furniture.crop(3, 2);
+        chairLeft = furniture.crop(3, 3);
+        chairRight = furniture.crop(2,3);
+
+        wall = floorSheet.crop(20,0);
+
+        bedTopLeft=furniture.crop(6, 4);
+        bedTopRight= furniture.crop(7,4);
+        bedMiddleLeft= furniture.crop(6,5);
+        bedMiddleRight=furniture.crop(7,5);
+        bedBottomLeft=furniture.crop(6,6);
+        bedBottomRight=furniture.crop(6,7);
+
+        sofaFrontLeft=furniture.crop(0,2);
+        sofaFrontRight=furniture.crop(1,2);
+        sofaTopLeft=furniture.crop(0,3);
+        sofaBottomLeft=furniture.crop(0,4);
+        sofaTopRight=furniture.crop(1,3);
+        sofaBottomRight=furniture.crop(1,4);
+        tableTop=furniture.crop(7,2);
+        tableBottom=furniture.crop(7,3);
+        invizibleTile = furniture.crop(0,0);
+
+        chairPink = furniture.crop(2,4);
+        chairPurple = furniture.crop(2,5);
+        tableWithPinkFlower = furniture.crop(6,2);
+        tableWithPurpleFlower = furniture.crop(6,3);
+        deskTopLeft = furniture.crop(3,0);
+        deskTopRight = furniture.crop(4,0);
+        deskBottomLeft = furniture.crop(3,1);
+        deskBottomRight = furniture.crop(4,1);
+
+        bedSideLeftTop = furniture.crop(0,5);
+        bedSideRightTop= furniture.crop(1,5);
+        bedSideLeftBottom= furniture.crop(0,6);
+        bedSideRightBottom= furniture.crop(1,6);
+        deerTopLeft= furniture.crop(0,9);
+        deerTopRight= furniture.crop(1,9);
+        deerBottomLeft= furniture.crop(0,10);
+        deerBottomRight= furniture.crop(1,10);
+        pictureTop= furniture.crop(2,9);
+        pictureBottom= furniture.crop(2,10);
+        makeupTableTop= furniture.crop(4,9);
+        makeupTableBottom= furniture.crop(4,10);
+
+        cornerTopLeft = floorSheet.crop(12,0);
+        cornerTopRight= floorSheet.crop(5,0);
+        cornerTop= floorSheet.crop(7,0);
+        cornerBottomLeft= floorSheet.crop(10,0);
+        cornerBottomRight= floorSheet.crop(8,0);
+        cornerBottom= floorSheet.crop(9,0);
+        cornerLeft= floorSheet.crop(11,0);
+        cornerRight= floorSheet.crop(6,0);
+
     }
 }

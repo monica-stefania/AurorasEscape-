@@ -8,16 +8,16 @@ import java.awt.image.BufferedImage;
  */
 public class Tile
 {
-    private static final int NO_TILES   = 32;
+    private static final int NO_TILES   = 100;
     public static Tile[] tiles          = new Tile[NO_TILES];       /*!< Vector de referinte de tipuri de dale.*/
 
-        /// De remarcat ca urmatoarele dale sunt statice si publice. Acest lucru imi permite sa le am incarcate
-        /// o singura data in memorie
-    public static Tile grassTile        = new GrassTile(0);     /*!< Dala de tip iarba*/
-    public static Tile mountainTile     = new MountainTile(1);  /*!< Dala de tip munte/piatra*/
-    public static Tile waterTile        = new WaterTile(2);     /*!< Dala de tip apa*/
-    public static Tile treeTile         = new TreeTile(3);      /*!< Dala de tip copac*/
-    public static Tile soilTile         = new SoilTile(4);      /*!< Dala de tip sol/pamant*/
+    /// De remarcat ca urmatoarele dale sunt statice si publice. Acest lucru imi permite sa le am incarcate
+    /// o singura data in memorie
+    //public static Tile floor        = new FloorTile(0);     /*!< Dala de tip podea*/
+    //public static Tile floorRoom     = new FloorRoomTile(1);  /*!< Dala de tip podea camera*/
+    //public static Tile waterTile        = new WaterTile(2);     /*!< Dala de tip apa*/
+    //public static Tile treeTile         = new TreeTile(3);      /*!< Dala de tip copac*/
+    //public static Tile soilTile         = new SoilTile(4);      /*!< Dala de tip sol/pamant*/
 
     public static final int TILE_WIDTH  = 48;                       /*!< Latimea unei dale.*/
     public static final int TILE_HEIGHT = 48;                       /*!< Inaltimea unei dale.*/
@@ -56,7 +56,7 @@ public class Tile
      */
     public void Draw(Graphics g, int x, int y)
     {
-            /// Desenare dala
+        /// Desenare dala
         g.drawImage(img, x, y, TILE_WIDTH, TILE_HEIGHT, null);
     }
 
