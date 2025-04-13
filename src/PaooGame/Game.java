@@ -60,7 +60,7 @@ public class Game implements Runnable
     ///                 *              *          *               *        *             *
     ///                 ****************          *****************        ***************
 
-    private Graphics        g;          /*!< Referinta catre un context grafic.*/
+    private Graphics g;          /*!< Referinta catre un context grafic.*/
 
     ///Available states
     private State playState;            /*!< Referinta catre joc.*/
@@ -117,7 +117,7 @@ public class Game implements Runnable
         settingsState   = new SettingsState(refLink);
         aboutState      = new AboutState(refLink);
         ///Seteaza starea implicita cu care va fi lansat programul in executie
-        State.SetState(playState);
+        State.SetState(menuState);
     }
 
     /*! \fn public void run()
@@ -220,6 +220,11 @@ public class Game implements Runnable
     {
         ///Determina starea tastelor
         keyManager.Update();
+
+        if(refLink.GetKeyManager().esc)
+        {
+            State.SetState(menuState);
+        }
         ///Trebuie obtinuta starea curenta pentru care urmeaza a se actualiza starea, atentie trebuie sa fie diferita de null.
         if(State.GetState() != null)
         {
