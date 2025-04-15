@@ -2,6 +2,7 @@ package PaooGame.Input;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import java.awt.event.MouseEvent;
 
 /*! \class public class KeyManager implements KeyListener
     \brief Gestioneaza intrarea (input-ul) de tastatura.
@@ -18,6 +19,7 @@ public class KeyManager implements KeyListener
     public boolean left;    /*!< Flag pentru tasta "stanga" apasata.*/
     public boolean right;   /*!< Flag pentru tasta "dreapta" apasata.*/
     public boolean esc;
+    public boolean enter;
     /*! \fn public KeyManager()
         \brief Constructorul clasei.
      */
@@ -35,7 +37,10 @@ public class KeyManager implements KeyListener
         left  = keys[KeyEvent.VK_A];
         right = keys[KeyEvent.VK_D];
         esc = keys[KeyEvent.VK_ESCAPE];
+        enter=keys[KeyEvent.VK_ENTER];
     }
+
+
 
     /*! \fn public void keyPressed(KeyEvent e)
         \brief Functie ce va fi apelata atunci cand un un eveniment de tasta apasata este generat.
@@ -70,5 +75,4 @@ public class KeyManager implements KeyListener
     {
 
     }
-
 }
