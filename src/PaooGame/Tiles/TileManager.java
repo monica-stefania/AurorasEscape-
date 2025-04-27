@@ -78,4 +78,39 @@ public class TileManager {
     public static Tile cornerLeft= new SolidTile(Assets.cornerLeft, 61);
     public static Tile cornerRight= new SolidTile(Assets.cornerRight, 62);
 
+    public static Tile miniDeskLeft= new SolidTile(Assets.miniDeskLeft, 63);
+    public static Tile miniDeskMiddle= new SolidTile(Assets.miniDeskMiddle, 64);
+    public static Tile miniDeskRight = new SolidTile(Assets.miniDeskRight, 65);
+
+    public static Tile horizontalTableTopLeft = new SolidTile(Assets.horizontalTableTopLeft, 66);
+    public static Tile horizontalTableTopRight = new SolidTile(Assets.horizontalTableTopRight, 67);
+    public static Tile horizontalTableBottomLeft = new SolidTile(Assets.horizontalTableBottomLeft, 68);
+    public static Tile horizontalTableBottomRight = new SolidTile(Assets.horizontalTableBottomRight, 69);
+
+    public static Tile clockTop = new SolidTile(Assets.clockTop, 70);
+    public static Tile clockBottom = new SolidTile(Assets.clockBottom, 71);
+
+    public static Tile diningTableTopLeft = new SolidTile(Assets.diningTableTopLeft, 72);
+    public static Tile diningTableTopRight = new SolidTile(Assets.diningTableTopRight, 73);
+    public static Tile diningTableMiddleLeft = new SolidTile(Assets.diningTableMiddleLeft, 74);
+    public static Tile diningTableMiddleRight = new SolidTile(Assets.diningTableMiddleRight, 75);
+    public static Tile diningTableBottomLeft = new SolidTile(Assets.diningTableBottomLeft, 76);
+    public static Tile diningTableBottomRight = new SolidTile(Assets.diningTableBottomRight, 77);
+
+    public static Tile diningChairLeft = new SolidTile(Assets.diningChairLeft, 78);
+    public static Tile diningChairRight = new SolidTile(Assets.diningChairRight, 79);
+
+    public static Tile deskReversedTopLeft = new SolidTile(Assets.deskReversedTopLeft, 80);
+    public static Tile deskReversedTopRight = new SolidTile(Assets.deskReversedTopRight, 81);
+    public static Tile deskReversedBottomLeft = new SolidTile(Assets.deskReversedBottomLeft, 82);
+    public static Tile deskReversedBottomRight = new SolidTile(Assets.deskReversedBottomRight, 83);
+
+    public static Tile picture = new SolidTile(Assets.picture, 84);
+
+    public static Tile counterBottom = new SolidTile(Assets.counterBottom, 85);
+    public static Tile counterTopDown = new SolidTile(Assets.counterTopDown, 86);
+    public static Tile counterBottomLefy = new SolidTile(Assets.counterBottomLeft, 87);
+    public static Tile counterTopLeft = new SolidTile(Assets.counterTopLeft, 88);
+    public static Tile counterTopCorner = new SolidTile(Assets.counterTopCorner, 89);
+    public static Tile barChair = new SolidTile(Assets.barChair, 90);
 }
