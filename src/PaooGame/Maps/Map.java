@@ -48,27 +48,48 @@ public class Map
      */
     public void Draw(Graphics g)
     {
-        ///Se parcurge matricea de dale (codurile aferente) si se deseneaza harta respectiva
-        for(int y = 0; y < refLink.GetGame().GetHeight()/Tile.TILE_HEIGHT; y++)
+        double cameraX = refLink.GetCamera().GetX();
+        double cameraY = refLink.GetCamera().GetY();
+        double scale = refLink.GetCamera().getScale();
+
+        // Calculează de unde începi și unde termini să desenezi, bazat pe poziția camerei
+        int startX = (int)(cameraX / Tile.TILE_WIDTH);
+        int startY = (int)(cameraY / Tile.TILE_HEIGHT);
+        int endX = (int)((cameraX + refLink.GetGame().GetWidth()) / Tile.TILE_WIDTH) + 1;
+        int endY = (int)((cameraY + refLink.GetGame().GetHeight())  / Tile.TILE_HEIGHT) + 1;
+
+        // Ne asigurăm că nu ieșim din matricea hărții
+        startX = Math.max(0, startX);
+        startY = Math.max(0, startY);
+        endX = Math.min(width, endX);
+        endY = Math.min(height, endY);
+
+
+        //Se parcurge matricea de dale (codurile aferente) si se deseneaza harta respectiva
+        for(int y = startY; y < endY; y++)
         {
-            for(int x = 0; x < refLink.GetGame().GetWidth()/Tile.TILE_WIDTH; x++)
+            for(int x = startX; x < endX; x++)
             {
+                //Calculeaza coordonatele corecte in raport cu camera
+                int drawX = (int) ((x * Tile.TILE_WIDTH - cameraX));
+                int drawY = (int) ((y * Tile.TILE_HEIGHT - cameraY));
+
                 // Desenează dala de bază
                 Tile baseTile = GetBaseTile(x, y);
                 if (baseTile != null) {
-                    baseTile.Draw(g, (int)x * Tile.TILE_WIDTH, (int)y * Tile.TILE_HEIGHT);
+                    baseTile.Draw(g, drawX, drawY);
                 }
 
-                // Desenează obiectul deasupra dacă există
+                /// Desenează obiectul deasupra dacă există
                 Tile objectTile = GetObjectTile(x, y, objectLayer);
                 if (objectTile != null) {
-                    objectTile.Draw(g, (int)x * Tile.TILE_WIDTH, (int)y * Tile.TILE_HEIGHT);
+                    objectTile.Draw(g, drawX, drawY);
                 }
 
                 // Desenează cel de al doilea obiect deasupra dacă există
                 Tile objectTile2 = GetObjectTile(x, y, objectLayer2);
                 if (objectTile2 != null) {
-                    objectTile2.Draw(g, (int)x * Tile.TILE_WIDTH, (int)y * Tile.TILE_HEIGHT);
+                    objectTile2.Draw(g, drawX, drawY);
                 }
 
             }
@@ -140,6 +161,13 @@ public class Map
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
+    }
+    public int GetWidth() {
+        return width;
+    }
+
+    public int GetHeight() {
+        return height;
     }
 
     /*! \fn private int MiddleEastMap(int x ,int y)
