@@ -5,6 +5,7 @@ import java.awt.image.BufferedImage;
 
 import PaooGame.RefLinks;
 import PaooGame.Graphics.Assets;
+import PaooGame.Tiles.Tile;
 
 /*! \class public class Hero extends Character
     \brief Implementeaza notiunea de erou/player (caracterul controlat de jucator).
@@ -105,10 +106,31 @@ public class Hero extends Character
     @Override
     public void Draw(Graphics g)
     {
-        g.drawImage(image, (int)x, (int)y, width, height, null);
+        // Aplică scalarea corectă la desenarea personajului
+        double scale = refLink.GetCamera().getScale();
+        int drawX = (int)((x - refLink.GetCamera().GetX()));
+        int drawY = (int)((y - refLink.GetCamera().GetY()));
 
+        g.drawImage(image, drawX, drawY, width, height, null);
         ///doar pentru debug daca se doreste vizualizarea dreptunghiului de coliziune altfel se vor comenta urmatoarele doua linii
         //g.setColor(Color.blue);
         //g.fillRect((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+    }
+    @Override
+    public void Move() {
+        // Verificări pentru coliziunea cu marginile hărții
+        if (x + xMove < 0 || // Coliziune cu marginea din stânga
+                x + xMove + bounds.width > refLink.GetMap().GetWidth() * Tile.TILE_WIDTH || // Coliziune cu marginea din dreapta
+                y + yMove < 0 || // Coliziune cu marginea de sus
+                y + yMove + bounds.height > refLink.GetMap().GetHeight() * Tile.TILE_HEIGHT) { // Coliziune cu marginea de jos
+            // Dacă următoarea mișcare ar scoate eroul din hartă, nu actualiza poziția
+            xMove = 0;
+            yMove = 0;
+            return;
+        }
+
+        // Dacă nu există coliziuni cu marginile hărții, actualizează poziția
+        x += xMove;
+        y += yMove;
     }
 }
