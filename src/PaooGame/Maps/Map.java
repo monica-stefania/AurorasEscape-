@@ -3,7 +3,7 @@ package PaooGame.Maps;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
 import PaooGame.Tiles.TileManager;
-
+import PaooGame.GameWindow.Camera;
 import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -46,52 +46,45 @@ public class Map
 
         \param g Contextl grafi in care se realizeaza desenarea.
      */
-    public void Draw(Graphics g)
-    {
-        double cameraX = refLink.GetCamera().GetX();
-        double cameraY = refLink.GetCamera().GetY();
-        double scale = refLink.GetCamera().getScale();
+    public void Draw(Graphics g) {
+        Camera camera = refLink.GetCamera();
+        float xOffset = camera.getxOffset();
+        float yOffset = camera.getyOffset();
 
-        // Calculează de unde începi și unde termini să desenezi, bazat pe poziția camerei
-        int startX = (int)(cameraX / Tile.TILE_WIDTH);
-        int startY = (int)(cameraY / Tile.TILE_HEIGHT);
-        int endX = (int)((cameraX + refLink.GetGame().GetWidth()) / Tile.TILE_WIDTH) + 1;
-        int endY = (int)((cameraY + refLink.GetGame().GetHeight())  / Tile.TILE_HEIGHT) + 1;
+        // Calculează indecșii de început și sfârșit pentru a optimiza randarea
+        int startX = (int)(xOffset / Tile.TILE_WIDTH);
+        int startY = (int)(yOffset / Tile.TILE_HEIGHT);
+        int endX = (int)((xOffset + refLink.GetGame().GetWidth()) / Tile.TILE_WIDTH) + 1;
+        int endY = (int)((yOffset + refLink.GetGame().GetHeight()) / Tile.TILE_HEIGHT) + 1;
 
-        // Ne asigurăm că nu ieșim din matricea hărții
+        // Asigură-te că indecșii sunt în limitele hărții
         startX = Math.max(0, startX);
         startY = Math.max(0, startY);
         endX = Math.min(width, endX);
         endY = Math.min(height, endY);
 
-
-        //Se parcurge matricea de dale (codurile aferente) si se deseneaza harta respectiva
-        for(int y = startY; y < endY; y++)
-        {
-            for(int x = startX; x < endX; x++)
-            {
-                //Calculeaza coordonatele corecte in raport cu camera
-                int drawX = (int) ((x * Tile.TILE_WIDTH - cameraX));
-                int drawY = (int) ((y * Tile.TILE_HEIGHT - cameraY));
-
+        for(int y = startY; y < endY; y++) {
+            for(int x = startX; x < endX; x++) {
                 // Desenează dala de bază
                 Tile baseTile = GetBaseTile(x, y);
                 if (baseTile != null) {
-                    baseTile.Draw(g, drawX, drawY);
+                    baseTile.Draw(g, (int)(x * Tile.TILE_WIDTH - xOffset),
+                            (int)(y * Tile.TILE_HEIGHT - yOffset));
                 }
 
-                /// Desenează obiectul deasupra dacă există
+                // Desenează obiectul deasupra dacă există
                 Tile objectTile = GetObjectTile(x, y, objectLayer);
                 if (objectTile != null) {
-                    objectTile.Draw(g, drawX, drawY);
+                    objectTile.Draw(g, (int)(x * Tile.TILE_WIDTH - xOffset),
+                            (int)(y * Tile.TILE_HEIGHT - yOffset));
                 }
 
                 // Desenează cel de al doilea obiect deasupra dacă există
                 Tile objectTile2 = GetObjectTile(x, y, objectLayer2);
                 if (objectTile2 != null) {
-                    objectTile2.Draw(g, drawX, drawY);
+                    objectTile2.Draw(g, (int)(x * Tile.TILE_WIDTH - xOffset),
+                            (int)(y * Tile.TILE_HEIGHT - yOffset));
                 }
-
             }
         }
     }
@@ -162,11 +155,14 @@ public class Map
             e.printStackTrace();
         }
     }
-    public int GetWidth() {
+
+    public int GetWidth()
+    {
         return width;
     }
 
-    public int GetHeight() {
+    public int GetHeight()
+    {
         return height;
     }
 

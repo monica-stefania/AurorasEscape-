@@ -7,7 +7,7 @@ public class Main
 {
     public static void main(String[] args)
     {
-        Game paooGame = new Game("PaooGame", 1440, 960);
+        Game paooGame = new Game("PaooGame", 720, 480);
         paooGame.StartGame();
     }
 }
