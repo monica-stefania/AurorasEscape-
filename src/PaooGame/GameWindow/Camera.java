@@ -1,63 +1,42 @@
 package PaooGame.GameWindow;
 
+import PaooGame.Items.Hero;
+import PaooGame.RefLinks;
+import PaooGame.Tiles.Tile;
+
 import java.awt.*;
-import java.awt.geom.AffineTransform;
 
 public class Camera {
-    private Rectangle bounds; //limitele vizibile ale camerei
-    private double x; //coordonata x a camerei
-    private double y; //coordonata y a camerei
-    private double scale; //factorul de scalare a camerei
+    private float xOffset;
+    private float yOffset;
+    private RefLinks refLink;
 
-    //starea camerei; pozitie si dimensiune
-    public Camera(double x, double y, double width, double height){
-        this.bounds=new Rectangle((int) x, (int) y, (int) width, (int) height);
-        this.x=x;
-        this.y=y;
-        this.scale=2.0;
+    public Camera(RefLinks refLink, float xOffset, float yOffset) {
+        this.refLink = refLink;
+        this.xOffset = xOffset;
+        this.yOffset = yOffset;
     }
 
-    //metoda prin care se seteaza pozitia camerei
-    public void setPosition(double x, double y){
-        this.x=x;
-        this.y=y;
+    public void centerOnEntity(Hero hero) {
+        float gameWidth = refLink.GetGame().GetWidth();
+        float gameHeight = refLink.GetGame().GetHeight();
+        float mapWidth = refLink.GetMapWidth() * Tile.TILE_WIDTH;  // Total width of the map in pixels
+        float mapHeight = refLink.GetMapHeight() * Tile.TILE_HEIGHT; // Total height of the map in pixels
+
+        // Centrare pe erou
+        xOffset = hero.GetX() - gameWidth / 2 + hero.GetWidth() / 2;
+        yOffset = hero.GetY() - gameHeight / 2 + hero.GetHeight() / 2;
+
+        // Blochează camera la marginea hărții
+        xOffset = Math.max(0, Math.min(xOffset, mapWidth - gameWidth));
+        yOffset = Math.max(0, Math.min(yOffset, mapHeight - gameHeight));
     }
 
-    //metoda prin care se seteaza factorul de scalare
-    public void setScale(double scale) {
-        this.scale = scale;
-    }
-    public double getScale() {
-        return scale;
+    public float getxOffset() {
+        return xOffset;
     }
 
-    //metoda de aplicare a matricei de vizualizare a cemerei
-    public void apply(Graphics2D g2d){
-        AffineTransform transform = new AffineTransform();
-        transform.translate(-x,-y); //translaeea pozitiei camerei
-        transform.scale(scale, scale); //apliarea factorului de scala
-        g2d.setTransform(transform);
-    }
-
-    //metoda returneaza limitele vizibile ale camerei
-    public Rectangle getBounds(){
-        return bounds;
-    }
-    /// metoda returneaza coordonata x a camerei
-    public double GetX(){
-        return x;
-    }
-    /// metoda returneaza coordonata y a camerei
-    public double GetY(){
-        return y;
-    }
-
-    // metodă pentru limitarea camerei
-    public void clampToMap(int mapWidthPixels, int mapHeightPixels) {
-        double scaledWidth = bounds.width / scale;
-        double scaledHeight = bounds.height / scale;
-
-        x = Math.max(0, Math.min(x, mapWidthPixels - scaledWidth));
-        y = Math.max(0, Math.min(y, mapHeightPixels - scaledHeight));
+    public float getyOffset() {
+        return yOffset;
     }
 }

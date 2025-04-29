@@ -3,6 +3,7 @@ package PaooGame.Items;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
+import PaooGame.GameWindow.Camera;
 import PaooGame.RefLinks;
 import PaooGame.Graphics.Assets;
 import PaooGame.Tiles.Tile;
@@ -91,6 +92,8 @@ public class Hero extends Character
         GetInput();
         ///Actualizeaza pozitia
         Move();
+
+        refLink.GetCamera().centerOnEntity(this);
         ///Actualizeaza imaginea
         if(xMove < 0) direction = 1; //left
         else if (xMove > 0) direction = 2; //right
@@ -153,12 +156,9 @@ public class Hero extends Character
     @Override
     public void Draw(Graphics g)
     {
-        // Aplică scalarea corectă la desenarea personajului
-        double scale = refLink.GetCamera().getScale();
-        int drawX = (int)((x - refLink.GetCamera().GetX()));
-        int drawY = (int)((y - refLink.GetCamera().GetY()));
+        Camera camera = refLink.GetCamera();
+        g.drawImage(animations[direction][animationIndex], (int)(x - camera.getxOffset()), (int)(y - camera.getyOffset()), width, height, null);
 
-        g.drawImage(animations[direction][animationIndex], drawX, drawY, width, height, null);
         ///doar pentru debug daca se doreste vizualizarea dreptunghiului de coliziune altfel se vor comenta urmatoarele doua linii
         //g.setColor(Color.blue);
         //g.fillRect((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
@@ -166,18 +166,24 @@ public class Hero extends Character
     @Override
     public void Move() {
         // Verificări pentru coliziunea cu marginile hărții
-        if (x + xMove < 0 || // Coliziune cu marginea din stânga
-                x + xMove + bounds.width > refLink.GetMap().GetWidth() * Tile.TILE_WIDTH || // Coliziune cu marginea din dreapta
-                y + yMove < 0 || // Coliziune cu marginea de sus
-                y + yMove + bounds.height > refLink.GetMap().GetHeight() * Tile.TILE_HEIGHT) { // Coliziune cu marginea de jos
-            // Dacă următoarea mișcare ar scoate eroul din hartă, nu actualiza poziția
-            xMove = 0;
-            yMove = 0;
-            return;
-        }
+        float newX = x + xMove;
+        float newY = y + yMove;
 
-        // Dacă nu există coliziuni cu marginile hărții, actualizează poziția
-        x += xMove;
-        y += yMove;
+        // Blochează mișcarea dacă iese din hartă
+        if (newX < 0) newX = 0;
+        if (newY < 0) newY = 0;
+        if (newX + width > refLink.GetMap().GetWidth() * Tile.TILE_WIDTH)
+            newX = refLink.GetMap().GetWidth() * Tile.TILE_WIDTH - width;
+        if (newY + height > refLink.GetMap().GetHeight() * Tile.TILE_HEIGHT)
+            newY = refLink.GetMap().GetHeight() * Tile.TILE_HEIGHT - height;
+
+        x = newX;
+        y = newY;
+    }
+    public int getWidth(){
+        return width;
+    }
+    public int getHeight(){
+        return height;
     }
 }

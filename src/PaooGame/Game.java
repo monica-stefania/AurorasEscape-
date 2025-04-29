@@ -1,5 +1,6 @@
 package PaooGame;
 
+import PaooGame.GameWindow.Camera;
 import PaooGame.GameWindow.GameWindow;
 import PaooGame.Graphics.Assets;
 import PaooGame.Input.KeyManager;
@@ -69,7 +70,7 @@ public class Game implements Runnable
     private State aboutState;           /*!< Referinta catre about.*/
     private KeyManager keyManager;      /*!< Referinta catre obiectul care gestioneaza intrarile din partea utilizatorului.*/
     private RefLinks refLink;            /*!< Referinta catre un obiect a carui sarcina este doar de a retine diverse referinte pentru a fi usor accesibile.*/
-
+    private Camera camera;
     private Tile tile; /*!< variabila membra temporara. Este folosita in aceasta etapa doar pentru a desena ceva pe ecran.*/
 
     /*! \fn public Game(String title, int width, int height)
@@ -92,6 +93,7 @@ public class Game implements Runnable
         runState = false;
         ///Construirea obiectului de gestiune a evenimentelor de tastatura
         keyManager = new KeyManager();
+        camera = new Camera(new RefLinks(this), 0, 0);
     }
 
     /*! \fn private void init()
@@ -116,8 +118,10 @@ public class Game implements Runnable
         menuState       = new MenuState(refLink);
         settingsState   = new SettingsState(refLink);
         aboutState      = new AboutState(refLink);
+        camera          = new Camera(refLink, 0, 0);
         ///Seteaza starea implicita cu care va fi lansat programul in executie
         State.SetState(menuState);
+        refLink.SetCamera(camera);
     }
 
     /*! \fn public void run()

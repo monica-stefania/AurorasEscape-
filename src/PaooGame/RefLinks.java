@@ -1,8 +1,7 @@
 package PaooGame;
 
-import PaooGame.GameWindow.Camera;
 import PaooGame.Maps.Map;
-
+import PaooGame.GameWindow.Camera;
 import PaooGame.Input.KeyManager;
 
 /*! \class public class RefLinks
@@ -13,8 +12,9 @@ import PaooGame.Input.KeyManager;
 public class RefLinks
 {
     private Game game;          /*!< Referinta catre obiectul Game.*/
-    private Map map;/*!< Referinta catre harta curenta.*/
-    private Camera camera; //referinta catre camera curenta
+    private Map map;            /*!< Referinta catre harta curenta.*/
+    private Camera camera;
+
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.
 
@@ -23,6 +23,7 @@ public class RefLinks
     public RefLinks(Game game)
     {
         this.game = game;
+        this.camera = new Camera(this,0,0);
     }
 
     /*! \fn public KeyManager GetKeyManager()
@@ -74,6 +75,8 @@ public class RefLinks
     {
         return map;
     }
+    public int GetMapWidth(){ return map.GetWidth(); }
+    public int GetMapHeight(){ return map.GetHeight(); }
 
     /*! \fn public void SetMap(Map map)
         \brief Seteaza referinta catre harta curenta.
@@ -85,16 +88,12 @@ public class RefLinks
         this.map = map;
     }
 
-    /*
-    GetCamera() intoarce referinta catra camera curenta
-     */
-    public Camera GetCamera(){
+    public Camera GetCamera() {
         return camera;
     }
-    /*
-    SetCamera() seteaza referinta catre camera curenta
-     */
-    public void SetCamera(Camera camera){
+
+    public void SetCamera(Camera camera)
+    {
         this.camera = camera;
     }
 }
