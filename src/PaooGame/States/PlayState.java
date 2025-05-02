@@ -1,6 +1,8 @@
 package PaooGame.States;
 
+import PaooGame.Graphics.Assets;
 import PaooGame.Items.Hero;
+import PaooGame.Levels.LevelManager;
 import PaooGame.RefLinks;
 import PaooGame.Maps.Map;
 
@@ -12,7 +14,7 @@ import java.awt.*;
 public class PlayState extends State
 {
     private Hero hero;  /*!< Referinta catre obiectul animat erou (controlat de utilizator).*/
-    private Map map;    /*!< Referinta catre harta curenta.*/
+    private LevelManager level;    /*!< Referinta catre nivelul curent.*/
 
     /*! \fn public PlayState(RefLinks refLink)
         \brief Constructorul de initializare al clasei
@@ -24,11 +26,12 @@ public class PlayState extends State
         ///Apel al constructorului clasei de baza
         super(refLink);
         ///Construieste harta jocului
-        map = new Map(refLink);
+        level = new LevelManager(refLink);
         ///Referinta catre harta construita este setata si in obiectul shortcut pentru a fi accesibila si in alte clase ale programului.
-        refLink.SetMap(map);
+        // refLink.SetMap(map);
         ///Construieste eroul
         hero = new Hero(refLink,100, 100);
+        refLink.SetHero(hero);
     }
 
     /*! \fn public void Update()
@@ -37,8 +40,10 @@ public class PlayState extends State
     @Override
     public void Update()
     {
-        map.Update();
+        level.update();
         hero.Update();
+
+        System.out.println("Hero: " + hero.GetX() + "x"+hero.GetY());
     }
 
     /*! \fn public void Draw(Graphics g)
@@ -49,7 +54,7 @@ public class PlayState extends State
     @Override
     public void Draw(Graphics g)
     {
-        map.Draw(g);
+        level.draw(g);
         hero.Draw(g);
     }
 }
