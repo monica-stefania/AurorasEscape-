@@ -25,12 +25,12 @@ public class Map
 
         \param refLink O referinte catre un obiect "shortcut", obiect ce contine o serie de referinte utile in program.
      */
-    public Map(RefLinks refLink)
+    public Map(RefLinks refLink, String mapName)
     {
         /// Retine referinta "shortcut".
         this.refLink = refLink;
         ///incarca harta de start. Functia poate primi ca argument id-ul hartii ce poate fi incarcat.
-        LoadWorld();
+        LoadWorld(mapName);
     }
 
     /*! \fn public  void Update()
@@ -99,12 +99,12 @@ public class Map
     {
         if(x < 0 || y < 0 || x >= width || y >= height)
         {
-            return TileManager.floor;
+            return Tile.tiles[0];
         }
         Tile t = Tile.tiles[baseLayer[x][y]];
         if(t == null)
         {
-            return TileManager.floor;
+            return Tile.tiles[0];
         }
         return t;
     }
@@ -114,35 +114,53 @@ public class Map
         {
             return null;
         }
-        if (layer[x][y] != 0) { // Presupunem că 0 indică absența unui obiect
-            Tile t = Tile.tiles[layer[x][y]];
-            return t;
+        int tileId = layer[x][y];
+        if (tileId == -1) {
+            return null; // Sau un EmptyTile, dacă preferi
         }
-        return null;
+
+        Tile t = Tile.tiles[tileId];
+        return (t != null) ? t : null;
     }
     /*! \fn private void LoadWorld()
         \brief Functie de incarcare a hartii jocului.
         Aici se poate genera sau incarca din fisier harta. Momentan este incarcata static.
      */
-    private void LoadWorld()
+    private void LoadWorld(String mapName)
     {
         //atentie latimea si inaltimea trebuiesc corelate cu dimensiunile ferestrei sau
         //se poate implementa notiunea de camera/cadru de vizualizare al hartii
+        int[] size = readMapSize("res/maps/"+mapName + "/map01.txt"); // <- citește width și height
+
         ///Se stabileste latimea hartii in numar de dale.
-        width = 30;
+        width = size[0];
         ///Se stabileste inaltimea hartii in numar de dale
-        height = 20;
+        height = size[1];
         ///Se construieste matricea de coduri de dale
         baseLayer = new int[width][height];
         objectLayer = new int[width][height];
         objectLayer2 = new int[width][height];
-        LoadTileMatrix("res/map/map01.txt", baseLayer);
-        LoadTileMatrix("res/map/map02.txt", objectLayer);
-        LoadTileMatrix("res/map/map03.txt", objectLayer2);
+        LoadTileMatrix("res/maps/"+mapName+"/map01.txt", baseLayer);
+        LoadTileMatrix("res/maps/"+mapName+"/map02.txt", objectLayer);
+        LoadTileMatrix("res/maps/"+mapName+"/map03.txt", objectLayer2);
+    }
+    private int[] readMapSize(String path) {
+        try {
+            Scanner sc = new Scanner(new File(path));
+            int width = sc.nextInt();
+            int height = sc.nextInt();
+            sc.close();
+            return new int[]{width, height};
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+            return new int[]{30, 20}; // fallback
+        }
     }
     private void LoadTileMatrix(String path, int [][] matrix){
         try {
             Scanner sc = new Scanner(new File(path));
+            sc.nextInt(); // ignoră width
+            sc.nextInt(); // ignoră height
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
                     if (sc.hasNextInt()) {
@@ -166,6 +184,8 @@ public class Map
         return height;
     }
 
+    public void SetWidth(int width){ this.width = width;}
+    public void SetHeight(int height){this.height = height;}
     /*! \fn private int MiddleEastMap(int x ,int y)
         \brief O harta incarcata static.
 
