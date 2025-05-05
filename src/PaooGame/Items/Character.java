@@ -2,6 +2,8 @@ package PaooGame.Items;
 
 import PaooGame.RefLinks;
 
+import java.awt.image.BufferedImage;
+
 /*! \class public abstract class Character extends Item
     \brief Defineste notiunea abstracta de caracter/individ/fiinta din joc.
 
@@ -20,6 +22,12 @@ public abstract class Character extends Item
     protected float xMove;  /*!< Retine noua pozitie a caracterului pe axa X.*/
     protected float yMove;  /*!< Retine noua pozitie a caracterului pe axa Y.*/
 
+
+    protected BufferedImage[][] animations;/*!< Referinta catre imaginea curenta a eroului.*/
+    protected int animationIndex;
+    protected int animationTick;
+    protected int animationSpeed = 15;
+    protected int direction; // 0-down, 1-left, 2-right, 3-up
     /*! \fn public Character(RefLinks refLink, float x, float y, int width, int height)
         \brief Constructor de initializare al clasei Character
 
@@ -67,6 +75,22 @@ public abstract class Character extends Item
     {
         ///Aduna la pozitia curenta numarul de pixeli cu care trebuie sa se deplaseze pe axa Y.
         y += yMove;
+    }
+
+    public void updateAnimation()
+    {
+        animationTick++;
+        if(animationTick >= animationSpeed)
+        {
+            animationTick = 0;
+            animationIndex++;
+            if(animationIndex >= 4)
+                animationIndex = 0;
+        }
+    }
+
+    public void initAnimations(BufferedImage[][] assets) {
+        this.animations = assets;
     }
 
     /*! \fn public int GetLife()
@@ -131,4 +155,5 @@ public abstract class Character extends Item
     {
         this.yMove = yMove;
     }
+
 }

@@ -20,6 +20,11 @@ public class Assets
     public static BufferedImage princessLeft3,princessRight3,princessFront3,princessBack3;
     public static BufferedImage princessLeft4,princessRight4,princessFront4, princessBack4;
 
+    public static BufferedImage soldierLeft1,soldierRight1, soldierFront1, soldierBack1;
+    public static BufferedImage soldierLeft2, soldierRight2, soldierFront2, soldierBack2;
+    public static BufferedImage soldierLeft3,soldierRight3,soldierFront3,soldierBack3;
+    public static BufferedImage soldierLeft4,soldierRight4,soldierFront4, soldierBack4;
+
 
     /*! \fn public static void Init()
         \brief Functia initializaza referintele catre elementele grafice utilizate.
@@ -29,10 +34,13 @@ public class Assets
 */
     public static void Init(int level) {
         SpriteSheet princessSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/princess.png"));
+        SpriteSheet soldierSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/soldat_spritesheet.png"));
         // Încarcă tileset-ul
         if(level == 1)
             tileset = ImageLoader.LoadImage("/textures/interior.png");
         else if (level == 2)
+            tileset = ImageLoader.LoadImage("/textures/castle.png");
+        else if (level == 3)
             tileset = ImageLoader.LoadImage("/textures/exterior.png");
         else
             tileset = ImageLoader.LoadImage("/textures/exterior.png");
@@ -56,6 +64,26 @@ public class Assets
         princessRight4 = princessSheet.crop(3, 3);
         princessFront4 = princessSheet.crop(3, 2);
         princessBack4 = princessSheet.crop(3, 0);
+
+        soldierLeft1 = soldierSheet.crop(0, 1);
+        soldierRight1 = soldierSheet.crop(0, 3);
+        soldierFront1 = soldierSheet.crop(0, 2);
+        soldierBack1 = soldierSheet.crop(0, 0);
+
+        soldierLeft2 = soldierSheet.crop(1, 1);
+        soldierRight2 = soldierSheet.crop(1, 3);
+        soldierFront2 = soldierSheet.crop(1, 2);
+        soldierBack2 = soldierSheet.crop(1, 0);
+
+        soldierLeft3 = soldierSheet.crop(2, 1);
+        soldierRight3 = soldierSheet.crop(2, 3);
+        soldierFront3 = soldierSheet.crop(2, 2);
+        soldierBack3 = soldierSheet.crop(2, 0);
+
+        soldierLeft4 = soldierSheet.crop(3, 1);
+        soldierRight4 = soldierSheet.crop(3, 3);
+        soldierFront4 = soldierSheet.crop(3, 2);
+        soldierBack4 = soldierSheet.crop(3, 0);
     }
 
 

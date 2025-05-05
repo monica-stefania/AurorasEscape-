@@ -11,7 +11,7 @@ public class LevelManager {
     private RefLinks refLinks;
     private int currentLevelNumber;
 
-    private static final int maxLevels = 2;
+    private static final int maxLevels = 3;
     public LevelManager(RefLinks refLinks){
         this.refLinks = refLinks;
         this.currentLevelNumber = 1;
@@ -23,6 +23,9 @@ public class LevelManager {
                 currentLevel = new Level1(refLinks);
                 break;
             case 2:
+                currentLevel = new Level2(refLinks);
+                break;
+            case 3:
                 currentLevel = new Level3(refLinks);
                 break;
             default:
@@ -64,7 +67,6 @@ public class LevelManager {
     public void draw(Graphics g) {
         currentLevel.draw(g);
     }
-
     public Level getCurrentLevel() {
         return currentLevel;
     }

@@ -19,11 +19,6 @@ import PaooGame.Tiles.Tile;
  */
 public class Hero extends Character
 {
-    private BufferedImage[][] animations;/*!< Referinta catre imaginea curenta a eroului.*/
-    private int animationIndex;
-    private int animationTick;
-    private int animationSpeed = 15;
-    private int direction; // 0-down, 1-left, 2-right, 3-up
     /*! \fn public Hero(RefLinks refLink, float x, float y)
         \brief Constructorul de initializare al clasei Hero.
 
@@ -48,38 +43,13 @@ public class Hero extends Character
         attackBounds.width = 38;
         attackBounds.height = 38;
 
-        initAnimations();
-        animationIndex = 0;
-        animationTick = 0;
-        direction = 0;
-    }
+        BufferedImage[][] heroAssets = new BufferedImage[4][4];
+        heroAssets[0] = new BufferedImage[]{Assets.princessFront1, Assets.princessFront2, Assets.princessFront3, Assets.princessFront4};
+        heroAssets[1] = new BufferedImage[]{Assets.princessLeft1, Assets.princessLeft2, Assets.princessLeft3, Assets.princessLeft4};
+        heroAssets[2] = new BufferedImage[]{Assets.princessRight1, Assets.princessRight2, Assets.princessRight3, Assets.princessRight4};
+        heroAssets[3] = new BufferedImage[]{Assets.princessBack1, Assets.princessBack2, Assets.princessBack3, Assets.princessBack4};
 
-    private void initAnimations()
-    {
-        animations = new BufferedImage[4][4];
-
-        animations[0][0] = Assets.princessFront1;
-        animations[0][1] = Assets.princessFront2;
-        animations[0][2] = Assets.princessFront3;
-        animations[0][3] = Assets.princessFront4;
-
-        // Left
-        animations[1][0] = Assets.princessLeft1;
-        animations[1][1] = Assets.princessLeft2;
-        animations[1][2] = Assets.princessLeft3;
-        animations[1][3] = Assets.princessLeft4;
-
-        // Right
-        animations[2][0] = Assets.princessRight1;
-        animations[2][1] = Assets.princessRight2;
-        animations[2][2] = Assets.princessRight3;
-        animations[2][3] = Assets.princessRight4;
-
-        // Up
-        animations[3][0] = Assets.princessBack1;
-        animations[3][1] = Assets.princessBack2;
-        animations[3][2] = Assets.princessBack3;
-        animations[3][3] = Assets.princessBack4;
+        initAnimations(heroAssets);
     }
 
     /*! \fn public void Update()
@@ -106,17 +76,6 @@ public class Hero extends Character
             animationIndex = 0;
     }
 
-    private void updateAnimation()
-    {
-        animationTick++;
-        if(animationTick >= animationSpeed)
-        {
-            animationTick = 0;
-            animationIndex++;
-            if(animationIndex >= 4)
-                animationIndex = 0;
-        }
-    }
 
     /*! \fn private void GetInput()
         \brief Verifica daca a fost apasata o tasta din cele stabilite pentru controlul eroului.
@@ -179,11 +138,5 @@ public class Hero extends Character
 
         x = newX;
         y = newY;
-    }
-    public int getWidth(){
-        return width;
-    }
-    public int getHeight(){
-        return height;
     }
 }

@@ -1,12 +1,15 @@
 package PaooGame.States;
 
-import PaooGame.Graphics.Assets;
 import PaooGame.Items.Hero;
+import PaooGame.Items.SoldierNPC;
 import PaooGame.Levels.LevelManager;
 import PaooGame.RefLinks;
-import PaooGame.Maps.Map;
+import PaooGame.Tiles.Tile;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.awt.*;
+import java.util.Random;
 
 /*! \class public class PlayState extends State
     \brief Implementeaza/controleaza jocul.
@@ -14,8 +17,10 @@ import java.awt.*;
 public class PlayState extends State
 {
     private Hero hero;  /*!< Referinta catre obiectul animat erou (controlat de utilizator).*/
+    private List<SoldierNPC> soldiers;
     private LevelManager level;    /*!< Referinta catre nivelul curent.*/
-
+    private Random random;
+    private boolean soldiersSpawned;
     /*! \fn public PlayState(RefLinks refLink)
         \brief Constructorul de initializare al clasei
 
@@ -25,6 +30,8 @@ public class PlayState extends State
     {
         ///Apel al constructorului clasei de baza
         super(refLink);
+        soldiers = new ArrayList<>();
+        random = new Random();
         ///Construieste harta jocului
         level = new LevelManager(refLink);
         ///Referinta catre harta construita este setata si in obiectul shortcut pentru a fi accesibila si in alte clase ale programului.
@@ -32,6 +39,18 @@ public class PlayState extends State
         ///Construieste eroul
         hero = new Hero(refLink,100, 100);
         refLink.SetHero(hero);
+        soldiersSpawned = false;
+        for(SoldierNPC soldier : soldiers)
+            refLink.SetSoldier(soldier);
+    }
+
+    private void spawnSoldiers(){
+        for (int i = 0; i < 10; i++){
+            float x = random.nextInt(refLink.GetMap().GetWidth() * Tile.TILE_WIDTH);
+            float y = random.nextInt(refLink.GetMap().GetHeight() * Tile.TILE_HEIGHT);
+            soldiers.add(new SoldierNPC(refLink,x,y));
+
+        }
     }
 
     /*! \fn public void Update()
@@ -42,8 +61,19 @@ public class PlayState extends State
     {
         level.update();
         hero.Update();
-
-        System.out.println("Hero: " + hero.GetX() + "x"+hero.GetY());
+        // Resetează soldații dacă nu mai sunt în nivelul 2
+        if (level.getCurrentLevelNumber() != 2 && soldiersSpawned) {
+            soldiers.clear();
+            soldiersSpawned = false;
+        }
+        // Spawneaza soldatii doar in nivelul 2
+        if(level.getCurrentLevelNumber() == 2 && !soldiersSpawned)
+        {
+            spawnSoldiers();
+            soldiersSpawned = true;
+        }
+        for(SoldierNPC soldier : soldiers)
+            soldier.Update();
     }
 
     /*! \fn public void Draw(Graphics g)
@@ -56,5 +86,7 @@ public class PlayState extends State
     {
         level.draw(g);
         hero.Draw(g);
+        for(SoldierNPC soldier : soldiers)
+            soldier.Draw(g);
     }
 }

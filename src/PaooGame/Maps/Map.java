@@ -130,7 +130,7 @@ public class Map
     {
         //atentie latimea si inaltimea trebuiesc corelate cu dimensiunile ferestrei sau
         //se poate implementa notiunea de camera/cadru de vizualizare al hartii
-        int[] size = readMapSize("res/maps/"+mapName + "/map01.txt"); // <- citește width și height
+        int[] size = readMapSize("res/maps/"+ mapName + "/map01.txt"); // <- citește width și height
 
         ///Se stabileste latimea hartii in numar de dale.
         width = size[0];

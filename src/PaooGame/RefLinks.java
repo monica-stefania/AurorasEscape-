@@ -1,6 +1,7 @@
 package PaooGame;
 
 import PaooGame.Items.Hero;
+import PaooGame.Items.SoldierNPC;
 import PaooGame.Levels.Level;
 import PaooGame.Levels.LevelManager;
 import PaooGame.Maps.Map;
@@ -18,7 +19,7 @@ public class RefLinks
     private LevelManager level; /*!< Referinta catre nivelul curent.*/
     private Camera camera;      /*! Referinta catre camera*/
     private Hero hero;          /*! Referinta catre erou, adica printesa*/
-
+    private SoldierNPC soldier;
 
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.
@@ -86,15 +87,11 @@ public class RefLinks
     public void SetMapWidth(int width) {
         if(level!=null)
             level.getCurrentLevel().currentMap.SetWidth(width);
-        else
-            System.out.println("Eroare: Nivelul nu este initializat");
 
     }
     public void SetMapHeight(int height) {
         if(level!=null)
             level.getCurrentLevel().currentMap.SetHeight(height);
-        else
-            System.out.println("Eroare: Nivelul nu este initializat");
 
     }
     /*! \fn public void SetMap(Map map)
@@ -126,6 +123,15 @@ public class RefLinks
     /*! Seteaza eroul. */
     public void SetHero(Hero hero) {
         this.hero = hero;
+    }
+
+    public SoldierNPC GetSoldier() {
+        return soldier;
+    }
+
+    /*! Seteaza eroul. */
+    public void SetSoldier(SoldierNPC soldier) {
+        this.soldier = soldier;
     }
     /*! \brief Obține nivelul curent. */
     public Level GetCurrentLevel() {
