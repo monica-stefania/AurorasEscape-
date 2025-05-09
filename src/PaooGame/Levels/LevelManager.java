@@ -14,7 +14,7 @@ public class LevelManager {
     private static final int maxLevels = 3;
     public LevelManager(RefLinks refLinks){
         this.refLinks = refLinks;
-        this.currentLevelNumber = 1;
+        this.currentLevelNumber = 2;
         loadLevel(currentLevelNumber);
     }
     public void loadLevel(int levelNumber){
@@ -32,16 +32,20 @@ public class LevelManager {
                 throw new IllegalArgumentException("Nivel invalid: " + levelNumber);
         }
         Assets.Init(levelNumber);
-        TileManager.Init();
+        TileManager.Init(levelNumber);
         currentLevelNumber = levelNumber;
-        // Actualizează dimensiunile hărții în RefLinks
-        refLinks.SetMapWidth(currentLevel.GetWidth());
-        refLinks.SetMapHeight(currentLevel.GetHeight());
 
-        // Centrare camera doar dacă avem erou
+        // Centrare camera doar daca avem erou
         if (refLinks.GetHero() != null) {
+            Point startPos = currentLevel.getHeroStartPosition();
+            refLinks.GetHero().SetX(startPos.x);
+            refLinks.GetHero().SetY(startPos.y);
             refLinks.GetCamera().centerOnEntity(refLinks.GetHero());
         }
+        System.out.println("Încărcat nivel " + levelNumber +
+                " cu dimensiuni: " +
+                currentLevel.getCurrentMap().GetWidth() + "x" +
+                currentLevel.getCurrentMap().GetHeight());
 
     }
     public void update() {
@@ -60,9 +64,6 @@ public class LevelManager {
         }
         currentLevelNumber++;
         loadLevel(currentLevelNumber);
-        // Opțional: Resetează poziția jucătorului pentru noul nivel
-        refLinks.GetHero().SetX(0);
-        refLinks.GetHero().SetY(0);
     }
     public void draw(Graphics g) {
         currentLevel.draw(g);

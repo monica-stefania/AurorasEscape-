@@ -8,26 +8,32 @@ import java.awt.image.BufferedImage;
  */
 public class Tile
 {
-    private static final int NO_TILES   = 1000;
+    public static final int NO_TILES   = 1000;
     public static Tile[] tiles          = new Tile[NO_TILES];       /*!< Vector de referinte de tipuri de dale.*/
 
     public static final int TILE_WIDTH  = 48;                       /*!< Latimea unei dale.*/
     public static final int TILE_HEIGHT = 48;                       /*!< Inaltimea unei dale.*/
 
     protected BufferedImage img;                                    /*!< Imaginea aferenta tipului de dala.*/
-    protected final int id;                                         /*!< Id-ul unic aferent tipului de dala.*/
-
+    protected final int id;/*!< Id-ul unic aferent tipului de dala.*/
+    protected boolean isSolid;
     /*! \fn public Tile(BufferedImage texture, int id)
         \brief Constructorul aferent clasei.
 
         \param image Imaginea corespunzatoare dalei.
         \param id Id-ul dalei.
      */
-    public Tile(BufferedImage image, int idd)
+    public Tile(BufferedImage image, int idd) {
+        img = image;
+        id =idd;
+        isSolid = false;
+        tiles[id] = this;
+    }
+    public Tile(BufferedImage image, int idd, boolean solid)
     {
         img = image;
         id = idd;
-
+        isSolid = solid;
         tiles[id] = this;
     }
 
@@ -55,10 +61,11 @@ public class Tile
     /*! \fn public boolean IsSolid()
         \brief Returneaza proprietatea de dala solida (supusa coliziunilor) sau nu.
      */
-    public boolean IsSolid()
+    public boolean GetIsSolid()
     {
-        return false;
+        return isSolid;
     }
+    public void SetIsSolid(boolean solid) { isSolid = solid; }
 
     /*! \fn public int GetId()
         \brief Returneaza id-ul dalei.
@@ -76,6 +83,11 @@ public class Tile
                 new Tile(tileImg, tileCount);
                 tileCount++;
             }
+        }
+    }
+    public static void resetTiles() {
+        for (int i = 0; i < tiles.length; i++) {
+            tiles[i] = null;
         }
     }
 }

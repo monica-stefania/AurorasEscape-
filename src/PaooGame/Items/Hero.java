@@ -32,10 +32,10 @@ public class Hero extends Character
         super(refLink, x,y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
         ///Seteaza imaginea de start a eroului
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
-        normalBounds.x = 16;
-        normalBounds.y = 16;
-        normalBounds.width = 16;
-        normalBounds.height = 32;
+        normalBounds.x = 8; // Offset față de marginea stângă a sprite-ului
+        normalBounds.y =  16; // Offset față de marginea de sus a sprite-ului
+        normalBounds.width  = 32;  // Lățime hitbox
+        normalBounds.height = 32; // Înălțime hitbox
 
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea de atac
         attackBounds.x = 10;
@@ -118,25 +118,57 @@ public class Hero extends Character
         Camera camera = refLink.GetCamera();
         g.drawImage(animations[direction][animationIndex], (int)(x - camera.getxOffset()), (int)(y - camera.getyOffset()), width, height, null);
 
-        ///doar pentru debug daca se doreste vizualizarea dreptunghiului de coliziune altfel se vor comenta urmatoarele doua linii
-        //g.setColor(Color.blue);
-        //g.fillRect((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+        // DEBUG: Desenează hitbox-ul
+        g.setColor(new Color(255, 0, 0, 100));
+        g.fillRect(
+                (int)(x + bounds.x - camera.getxOffset()),
+                (int)(y + bounds.y - camera.getyOffset()),
+                bounds.width,
+                bounds.height
+        );
     }
     @Override
     public void Move() {
-        // Verificări pentru coliziunea cu marginile hărții
+        if (refLink.GetMap() == null) return;
+
         float newX = x + xMove;
         float newY = y + yMove;
 
-        // Blochează mișcarea dacă iese din hartă
-        if (newX < 0) newX = 0;
-        if (newY < 0) newY = 0;
-        if (newX + width > refLink.GetMap().GetWidth() * Tile.TILE_WIDTH)
-            newX = refLink.GetMap().GetWidth() * Tile.TILE_WIDTH - width;
-        if (newY + height > refLink.GetMap().GetHeight() * Tile.TILE_HEIGHT)
-            newY = refLink.GetMap().GetHeight() * Tile.TILE_HEIGHT - height;
+        // Creează un nou dreptunghi pentru viitoarea poziție
+        Rectangle futureBounds = new Rectangle(
+                (int)(newX + bounds.x),
+                (int)(newY + bounds.y),
+                bounds.width,
+                bounds.height
+        );
 
-        x = newX;
-        y = newY;
+        // Verifică coliziunile
+        if (!refLink.GetMap().checkCollision(futureBounds)) {
+            x = newX;
+            y = newY;
+        }
+        else {
+            // Încearcă doar mișcarea pe X
+            futureBounds.y = (int)(y + bounds.y);
+            if (!refLink.GetMap().checkCollision(futureBounds)) {
+                x = newX;
+            }
+
+            // Încearcă doar mișcarea pe Y
+            futureBounds.x = (int)(x + bounds.x);
+            futureBounds.y = (int)(newY + bounds.y);
+            if (!refLink.GetMap().checkCollision(futureBounds)) {
+                y = newY;
+            }
+        }
+
+        // Debug: afișează doar dacă există coliziune
+        if (refLink.GetMap().checkCollision(new Rectangle(
+                (int)(x + bounds.x),
+                (int)(y + bounds.y),
+                bounds.width,
+                bounds.height))) {
+            System.out.println("COLIZIUNE DETECTATĂ la: " + x + "," + y);
+        }
     }
 }

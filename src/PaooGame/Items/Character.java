@@ -1,6 +1,7 @@
 package PaooGame.Items;
 
 import PaooGame.RefLinks;
+import PaooGame.Tiles.Tile;
 
 import java.awt.image.BufferedImage;
 
