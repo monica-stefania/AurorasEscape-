@@ -36,13 +36,13 @@ public class PlayState extends State
         soldiers = new ArrayList<>();
         keys = new ArrayList<>();
         random = new Random();
-        ///Construieste harta jocului
-        level = new LevelManager(refLink);
-        ///Referinta catre harta construita este setata si in obiectul shortcut pentru a fi accesibila si in alte clase ale programului.
-        // refLink.SetMap(map);
         ///Construieste eroul
         hero = new Hero(refLink,100, 100);
         refLink.SetHero(hero);
+
+        ///Construieste harta jocului
+        level = new LevelManager(refLink);
+
         soldiersSpawned = false;
         collectedKeys = 0;
 
@@ -50,6 +50,7 @@ public class PlayState extends State
 
         for(SoldierNPC soldier : soldiers)
             refLink.SetSoldier(soldier);
+
     }
 
     private void spawnSoldiers(){

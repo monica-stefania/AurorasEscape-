@@ -26,6 +26,11 @@ public class Assets
     public static BufferedImage soldierLeft4,soldierRight4,soldierFront4, soldierBack4;
 
     public static BufferedImage key;
+    public static BufferedImage oldWomanLeft1,oldWomanRight1, oldWomanFront1, oldWomanBack1;
+    public static BufferedImage oldWomanLeft2, oldWomanRight2, oldWomanFront2, oldWomanBack2;
+    public static BufferedImage oldWomanLeft3,oldWomanRight3,oldWomanFront3,oldWomanBack3;
+    public static BufferedImage oldWomanLeft4,oldWomanRight4,oldWomanFront4, oldWomanBack4;
+
 
     /*! \fn public static void Init()
         \brief Functia initializaza referintele catre elementele grafice utilizate.
@@ -37,6 +42,7 @@ public class Assets
         SpriteSheet princessSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/princess.png"));
         SpriteSheet soldierSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/soldat_spritesheet.png"));
         SpriteSheet keySheet = new SpriteSheet(ImageLoader.LoadImage("/textures/key.png"));
+        SpriteSheet oldWomanSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/batrana_spritesheet.png"));
         // Încarcă tileset-ul
         if(level == 1)
             tileset = ImageLoader.LoadImage("/textures/interior.png");
@@ -88,6 +94,26 @@ public class Assets
         soldierBack4 = soldierSheet.crop(3, 0);
 
         key = keySheet.crop(0,0);
+
+        oldWomanLeft1 = oldWomanSheet.crop(0,3);
+        oldWomanRight1 = oldWomanSheet.crop(0,1);
+        oldWomanFront1 = oldWomanSheet.crop(0,2);
+        oldWomanBack1 = oldWomanSheet.crop(0,0);
+
+        oldWomanLeft2 = oldWomanSheet.crop(1,3);
+        oldWomanRight2 = oldWomanSheet.crop(1,1);
+        oldWomanFront2 = oldWomanSheet.crop(1,2);
+        oldWomanBack2 = oldWomanSheet.crop(1,0);
+
+        oldWomanLeft3 = oldWomanSheet.crop(2,3);
+        oldWomanRight3 = oldWomanSheet.crop(2,1);
+        oldWomanFront3 = oldWomanSheet.crop(2,2);
+        oldWomanBack3 = oldWomanSheet.crop(2,0);
+
+        oldWomanLeft4 = oldWomanSheet.crop(3,3);
+        oldWomanRight4 = oldWomanSheet.crop(3,1);
+        oldWomanFront4 = oldWomanSheet.crop(3,2);
+        oldWomanBack4 = oldWomanSheet.crop(3,0);
     }
 
 

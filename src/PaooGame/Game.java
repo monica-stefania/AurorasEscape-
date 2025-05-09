@@ -111,12 +111,8 @@ public class Game implements Runnable
         wnd.BuildGameWindow();
         ///Sa ataseaza ferestrei managerul de tastatura pentru a primi evenimentele furnizate de fereastra.
         wnd.GetWndFrame().addKeyListener(keyManager);
-        ///Se incarca toate elementele grafice (dale)
-        //Assets.Init(1);
-        //TileManager.Init();
         ///Se construieste obiectul de tip shortcut ce va retine o serie de referinte catre elementele importante din program.
         refLink = new RefLinks(this);
-
         refLink.SetLevelManager(new LevelManager(refLink));
         camera = new Camera(refLink, 0, 0);
         refLink.SetCamera(camera);

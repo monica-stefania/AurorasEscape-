@@ -14,7 +14,7 @@ public abstract class Level {
         this.refLinks = refLinks;
     }
     public abstract void loadLevel();
-
+    public abstract Point getHeroStartPosition();
     public Map getCurrentMap(){
         return currentMap;
     }
@@ -32,4 +32,5 @@ public abstract class Level {
     public int GetHeight(){
         return currentMap.GetHeight();
     }
+
 }

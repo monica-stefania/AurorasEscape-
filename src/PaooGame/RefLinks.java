@@ -99,13 +99,7 @@ public class RefLinks
 
         \param map Referinta catre harta curenta.
      */
-    /*public void SetMap(Map map)
-    {
-        this.map = map;
-    }
 
-
-     */
     public Camera GetCamera() {
         return camera;
     }
