@@ -25,6 +25,7 @@ public class Assets
     public static BufferedImage soldierLeft3,soldierRight3,soldierFront3,soldierBack3;
     public static BufferedImage soldierLeft4,soldierRight4,soldierFront4, soldierBack4;
 
+    public static BufferedImage key;
 
     /*! \fn public static void Init()
         \brief Functia initializaza referintele catre elementele grafice utilizate.
@@ -35,6 +36,7 @@ public class Assets
     public static void Init(int level) {
         SpriteSheet princessSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/princess.png"));
         SpriteSheet soldierSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/soldat_spritesheet.png"));
+        SpriteSheet keySheet = new SpriteSheet(ImageLoader.LoadImage("/textures/key.png"));
         // Încarcă tileset-ul
         if(level == 1)
             tileset = ImageLoader.LoadImage("/textures/interior.png");
@@ -84,6 +86,8 @@ public class Assets
         soldierRight4 = soldierSheet.crop(3, 3);
         soldierFront4 = soldierSheet.crop(3, 2);
         soldierBack4 = soldierSheet.crop(3, 0);
+
+        key = keySheet.crop(0,0);
     }
 
 

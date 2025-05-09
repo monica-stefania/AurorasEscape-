@@ -130,4 +130,5 @@ public abstract class Item
     {
         bounds = attackBounds;
     }
+    public Rectangle getBounds() { return normalBounds;}
 }
