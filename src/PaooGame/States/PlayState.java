@@ -2,6 +2,7 @@ package PaooGame.States;
 
 import PaooGame.Items.Hero;
 import PaooGame.Items.SoldierNPC;
+import PaooGame.Items.Key;
 import PaooGame.Levels.LevelManager;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
@@ -18,9 +19,11 @@ public class PlayState extends State
 {
     private Hero hero;  /*!< Referinta catre obiectul animat erou (controlat de utilizator).*/
     private List<SoldierNPC> soldiers;
+    private List<Key> keys;
     private LevelManager level;    /*!< Referinta catre nivelul curent.*/
     private Random random;
     private boolean soldiersSpawned;
+    private int collectedKeys;
     /*! \fn public PlayState(RefLinks refLink)
         \brief Constructorul de initializare al clasei
 
@@ -31,6 +34,7 @@ public class PlayState extends State
         ///Apel al constructorului clasei de baza
         super(refLink);
         soldiers = new ArrayList<>();
+        keys = new ArrayList<>();
         random = new Random();
         ///Construieste eroul
         hero = new Hero(refLink,100, 100);
@@ -40,6 +44,10 @@ public class PlayState extends State
         level = new LevelManager(refLink);
 
         soldiersSpawned = false;
+        collectedKeys = 0;
+
+        spawnKeys();
+
         for(SoldierNPC soldier : soldiers)
             refLink.SetSoldier(soldier);
 
@@ -52,6 +60,13 @@ public class PlayState extends State
             soldiers.add(new SoldierNPC(refLink,x,y));
 
         }
+    }
+
+    private void spawnKeys()
+    {
+        keys.add(new Key(refLink, 5 * Tile.TILE_WIDTH, 3 * Tile.TILE_HEIGHT));
+        keys.add(new Key(refLink, 15 * Tile.TILE_WIDTH, 8 * Tile.TILE_HEIGHT));
+        keys.add(new Key(refLink, 10 * Tile.TILE_WIDTH, 15 * Tile.TILE_HEIGHT));
     }
 
     /*! \fn public void Update()
@@ -75,6 +90,20 @@ public class PlayState extends State
         }
         for(SoldierNPC soldier : soldiers)
             soldier.Update();
+        List<Key> keysToRemove = new ArrayList<>();
+            for (Key key : keys) {
+                key.Update();
+                if (key.isCollected()) {
+                    keysToRemove.add(key);
+                    collectedKeys++;
+                }
+            }
+            keys.removeAll(keysToRemove);
+
+
+        // Verifică dacă toate cheile au fost colectate
+        if (collectedKeys >= 3) {
+        }
     }
 
     /*! \fn public void Draw(Graphics g)
@@ -87,7 +116,15 @@ public class PlayState extends State
     {
         level.draw(g);
         hero.Draw(g);
+
+        for(Key key : keys)
+            key.Draw(g);
+
         for(SoldierNPC soldier : soldiers)
             soldier.Draw(g);
+
+        g.setColor(Color.YELLOW);
+        g.setFont(new Font("Times New Roman", Font.BOLD, 20));
+        g.drawString("Chei colectate: " + collectedKeys + "/3", 20, 30);
     }
 }

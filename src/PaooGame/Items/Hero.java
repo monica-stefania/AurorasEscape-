@@ -171,4 +171,9 @@ public class Hero extends Character
             System.out.println("COLIZIUNE DETECTATĂ la: " + x + "," + y);
         }
     }
+
+    @Override
+    public Rectangle getBounds() {
+        return new Rectangle((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+    }
 }

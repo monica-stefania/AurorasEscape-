@@ -25,6 +25,7 @@ public class Assets
     public static BufferedImage soldierLeft3,soldierRight3,soldierFront3,soldierBack3;
     public static BufferedImage soldierLeft4,soldierRight4,soldierFront4, soldierBack4;
 
+    public static BufferedImage key;
     public static BufferedImage oldWomanLeft1,oldWomanRight1, oldWomanFront1, oldWomanBack1;
     public static BufferedImage oldWomanLeft2, oldWomanRight2, oldWomanFront2, oldWomanBack2;
     public static BufferedImage oldWomanLeft3,oldWomanRight3,oldWomanFront3,oldWomanBack3;
@@ -40,6 +41,7 @@ public class Assets
     public static void Init(int level) {
         SpriteSheet princessSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/princess.png"));
         SpriteSheet soldierSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/soldat_spritesheet.png"));
+        SpriteSheet keySheet = new SpriteSheet(ImageLoader.LoadImage("/textures/key.png"));
         SpriteSheet oldWomanSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/batrana_spritesheet.png"));
         // Încarcă tileset-ul
         if(level == 1)
@@ -90,6 +92,8 @@ public class Assets
         soldierRight4 = soldierSheet.crop(3, 3);
         soldierFront4 = soldierSheet.crop(3, 2);
         soldierBack4 = soldierSheet.crop(3, 0);
+
+        key = keySheet.crop(0,0);
 
         oldWomanLeft1 = oldWomanSheet.crop(0,3);
         oldWomanRight1 = oldWomanSheet.crop(0,1);
