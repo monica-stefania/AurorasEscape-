@@ -10,8 +10,7 @@ import java.awt.event.KeyListener;
     In program trebuie sa se tina cont de flagul aferent tastei de interes. Daca flagul respectiv este true inseamna
     ca tasta respectiva a fost apasata si false nu a fost apasata.
  */
-public class KeyManager implements KeyListener
-{
+public class KeyManager implements KeyListener {
     private boolean[] keys; /*!< Vector de flaguri pentru toate tastele. Tastele vor fi regasite dupa cod [0 - 255]*/
     public boolean up;      /*!< Flag pentru tasta "sus" apasata.*/
     public boolean down;    /*!< Flag pentru tasta "jos" apasata.*/
@@ -19,26 +18,26 @@ public class KeyManager implements KeyListener
     public boolean right;   /*!< Flag pentru tasta "dreapta" apasata.*/
     public boolean esc;
     public boolean enter;
+    public boolean space;
+
     /*! \fn public KeyManager()
         \brief Constructorul clasei.
      */
-    public KeyManager()
-    {
+    public KeyManager() {
         ///Constructie vector de flaguri aferente tastelor.
         keys = new boolean[256];
     }
 
 
-    public void Update()
-    {
-        up    = keys[KeyEvent.VK_W];
-        down  = keys[KeyEvent.VK_S];
-        left  = keys[KeyEvent.VK_A];
+    public void Update() {
+        up = keys[KeyEvent.VK_W];
+        down = keys[KeyEvent.VK_S];
+        left = keys[KeyEvent.VK_A];
         right = keys[KeyEvent.VK_D];
         esc = keys[KeyEvent.VK_ESCAPE];
-        enter=keys[KeyEvent.VK_ENTER];
+        enter = keys[KeyEvent.VK_ENTER];
+        space = keys[KeyEvent.VK_SPACE];
     }
-
 
 
     /*! \fn public void keyPressed(KeyEvent e)
@@ -47,8 +46,7 @@ public class KeyManager implements KeyListener
          \param e obiectul eveniment de tastatura.
      */
     @Override
-    public void keyPressed(KeyEvent e)
-    {
+    public void keyPressed(KeyEvent e) {
         ///se retine in vectorul de flaguri ca o tasta a fost apasata.
         keys[e.getKeyCode()] = true;
     }
@@ -59,8 +57,7 @@ public class KeyManager implements KeyListener
          \param e obiectul eveniment de tastatura.
      */
     @Override
-    public void keyReleased(KeyEvent e)
-    {
+    public void keyReleased(KeyEvent e) {
         ///se retine in vectorul de flaguri ca o tasta a fost eliberata.
         keys[e.getKeyCode()] = false;
     }
@@ -70,8 +67,7 @@ public class KeyManager implements KeyListener
         Momentan aceasta functie nu este utila in program.
      */
     @Override
-    public void keyTyped(KeyEvent e)
-    {
+    public void keyTyped(KeyEvent e) {
 
     }
 }

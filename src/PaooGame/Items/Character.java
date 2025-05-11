@@ -11,11 +11,10 @@ import java.awt.image.BufferedImage;
     Notiunea este definita doar de viata, viteza de deplasare si distanta cu care trebuie sa se
     miste/deplaseze in urma calculelor.
  */
-public abstract class Character extends Item
-{
-    public static final int DEFAULT_LIFE            = 10;   /*!< Valoarea implicita a vietii unui caracter.*/
-    public static final float DEFAULT_SPEED         = 3.0f; /*!< Viteza implicita a unu caracter.*/
-    public static final int DEFAULT_CREATURE_WIDTH  = 48;   /*!< Latimea implicita a imaginii caracterului.*/
+public abstract class Character extends Item {
+    public static final int DEFAULT_LIFE = 10;   /*!< Valoarea implicita a vietii unui caracter.*/
+    public static final float DEFAULT_SPEED = 3.0f; /*!< Viteza implicita a unu caracter.*/
+    public static final int DEFAULT_CREATURE_WIDTH = 48;   /*!< Latimea implicita a imaginii caracterului.*/
     public static final int DEFAULT_CREATURE_HEIGHT = 48;   /*!< Inaltimea implicita a imaginii caracterului.*/
 
     protected int life;     /*!< Retine viata caracterului.*/
@@ -29,6 +28,7 @@ public abstract class Character extends Item
     protected int animationTick;
     protected int animationSpeed = 15;
     protected int direction; // 0-down, 1-left, 2-right, 3-up
+
     /*! \fn public Character(RefLinks refLink, float x, float y, int width, int height)
         \brief Constructor de initializare al clasei Character
 
@@ -38,22 +38,20 @@ public abstract class Character extends Item
         \param width Latimea imaginii caracterului.
         \param height Inaltimea imaginii caracterului.
      */
-    public Character(RefLinks refLink, float x, float y, int width, int height)
-    {
+    public Character(RefLinks refLink, float x, float y, int width, int height) {
         ///Apel constructor la clasei de baza
-        super(refLink, x,y, width, height);
+        super(refLink, x, y, width, height);
         //Seteaza pe valorile implicite pentru viata, viteza si distantele de deplasare
-        life    = DEFAULT_LIFE;
-        speed   = DEFAULT_SPEED;
-        xMove   = 0;
-        yMove   = 0;
+        life = DEFAULT_LIFE;
+        speed = DEFAULT_SPEED;
+        xMove = 0;
+        yMove = 0;
     }
 
     /*! \fn public void Move()
         \brief Modifica pozitia caracterului
      */
-    public void Move()
-    {
+    public void Move() {
         ///Modifica pozitia caracterului pe axa X.
         ///Modifica pozitia caracterului pe axa Y.
         MoveX();
@@ -63,8 +61,7 @@ public abstract class Character extends Item
     /*! \fn public void MoveX()
         \brief Modifica pozitia caracterului pe axa X.
      */
-    public void MoveX()
-    {
+    public void MoveX() {
         ///Aduna la pozitia curenta numarul de pixeli cu care trebuie sa se deplaseze pe axa X.
         x += xMove;
     }
@@ -72,20 +69,17 @@ public abstract class Character extends Item
     /*! \fn public void MoveY()
         \brief Modifica pozitia caracterului pe axa Y.
      */
-    public void MoveY()
-    {
+    public void MoveY() {
         ///Aduna la pozitia curenta numarul de pixeli cu care trebuie sa se deplaseze pe axa Y.
         y += yMove;
     }
 
-    public void updateAnimation()
-    {
+    public void updateAnimation() {
         animationTick++;
-        if(animationTick >= animationSpeed)
-        {
+        if (animationTick >= animationSpeed) {
             animationTick = 0;
             animationIndex++;
-            if(animationIndex >= 4)
+            if (animationIndex >= 4)
                 animationIndex = 0;
         }
     }
@@ -97,24 +91,21 @@ public abstract class Character extends Item
     /*! \fn public int GetLife()
         \brief Returneaza viata caracterului.
      */
-    public int GetLife()
-    {
+    public int GetLife() {
         return life;
     }
 
     /*! \fn public int GetSpeed()
         \brief Returneaza viteza caracterului.
      */
-    public float GetSpeed()
-    {
+    public float GetSpeed() {
         return speed;
     }
 
     /*! \fn public void SetLife(int life)
         \brief Seteaza viata caracterului.
      */
-    public void SetLife(int life)
-    {
+    public void SetLife(int life) {
         this.life = life;
     }
 
@@ -128,32 +119,28 @@ public abstract class Character extends Item
     /*! \fn public float GetXMove()
         \brief Returneaza distanta in pixeli pe axa X cu care este actualizata pozitia caracterului.
      */
-    public float GetXMove()
-    {
+    public float GetXMove() {
         return xMove;
     }
 
     /*! \fn public float GetYMove()
         \brief Returneaza distanta in pixeli pe axa Y cu care este actualizata pozitia caracterului.
      */
-    public float GetYMove()
-    {
+    public float GetYMove() {
         return yMove;
     }
 
     /*! \fn public void SetXMove(float xMove)
         \brief Seteaza distanta in pixeli pe axa X cu care va fi actualizata pozitia caracterului.
      */
-    public void SetXMove(float xMove)
-    {
+    public void SetXMove(float xMove) {
         this.xMove = xMove;
     }
 
     /*! \fn public void SetYMove(float yMove)
         \brief Seteaza distanta in pixeli pe axa Y cu care va fi actualizata pozitia caracterului.
      */
-    public void SetYMove(float yMove)
-    {
+    public void SetYMove(float yMove) {
         this.yMove = yMove;
     }
 

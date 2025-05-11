@@ -25,6 +25,7 @@ public abstract class Level {
         currentMap.Draw(g);
     }
     public abstract boolean isCompleted();
+    public abstract void cleanUp();
 
     public int GetWidth(){
         return currentMap.GetWidth();

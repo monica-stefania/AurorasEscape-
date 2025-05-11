@@ -7,29 +7,33 @@ import java.awt.image.BufferedImage;
 
     Game assets include tot ce este folosit intr-un joc: imagini, sunete, harti etc.
  */
-public class Assets
-{
+public class Assets {
 
     public static final int TILE_WIDTH = 48;
     public static final int TILE_HEIGHT = 48;
     public static final int TILES_PER_ROW = 16; // Numărul de tile-uri pe un rând în tileset
 
     public static BufferedImage tileset; // Imaginea mare cu toate tile-urile
-    public static BufferedImage princessLeft1,princessRight1,princessFront1,princessBack1;
-    public static BufferedImage princessLeft2,princessRight2,princessFront2,princessBack2;
-    public static BufferedImage princessLeft3,princessRight3,princessFront3,princessBack3;
-    public static BufferedImage princessLeft4,princessRight4,princessFront4, princessBack4;
+    public static BufferedImage princessLeft1, princessRight1, princessFront1, princessBack1;
+    public static BufferedImage princessLeft2, princessRight2, princessFront2, princessBack2;
+    public static BufferedImage princessLeft3, princessRight3, princessFront3, princessBack3;
+    public static BufferedImage princessLeft4, princessRight4, princessFront4, princessBack4;
 
-    public static BufferedImage soldierLeft1,soldierRight1, soldierFront1, soldierBack1;
+    public static BufferedImage soldierLeft1, soldierRight1, soldierFront1, soldierBack1;
     public static BufferedImage soldierLeft2, soldierRight2, soldierFront2, soldierBack2;
-    public static BufferedImage soldierLeft3,soldierRight3,soldierFront3,soldierBack3;
-    public static BufferedImage soldierLeft4,soldierRight4,soldierFront4, soldierBack4;
+    public static BufferedImage soldierLeft3, soldierRight3, soldierFront3, soldierBack3;
+    public static BufferedImage soldierLeft4, soldierRight4, soldierFront4, soldierBack4;
 
     public static BufferedImage key;
-    public static BufferedImage oldWomanLeft1,oldWomanRight1, oldWomanFront1, oldWomanBack1;
+    public static BufferedImage oldWomanLeft1, oldWomanRight1, oldWomanFront1, oldWomanBack1;
     public static BufferedImage oldWomanLeft2, oldWomanRight2, oldWomanFront2, oldWomanBack2;
-    public static BufferedImage oldWomanLeft3,oldWomanRight3,oldWomanFront3,oldWomanBack3;
-    public static BufferedImage oldWomanLeft4,oldWomanRight4,oldWomanFront4, oldWomanBack4;
+    public static BufferedImage oldWomanLeft3, oldWomanRight3, oldWomanFront3, oldWomanBack3;
+    public static BufferedImage oldWomanLeft4, oldWomanRight4, oldWomanFront4, oldWomanBack4;
+
+    public static BufferedImage skelletonLeft1, skelletonRight1, skelletonFront1, skelletonBack1;
+    public static BufferedImage skelletonLeft2, skelletonRight2, skelletonFront2, skelletonBack2;
+    public static BufferedImage skelletonLeft3, skelletonRight3, skelletonFront3, skelletonBack3;
+    public static BufferedImage skelletonLeft4, skelletonRight4, skelletonFront4, skelletonBack4;
 
 
     /*! \fn public static void Init()
@@ -43,8 +47,9 @@ public class Assets
         SpriteSheet soldierSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/soldat_spritesheet.png"));
         SpriteSheet keySheet = new SpriteSheet(ImageLoader.LoadImage("/textures/key.png"));
         SpriteSheet oldWomanSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/batrana_spritesheet.png"));
+        SpriteSheet skelletonSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/skelleton.png"));
         // Încarcă tileset-ul
-        if(level == 1)
+        if (level == 1)
             tileset = ImageLoader.LoadImage("/textures/interior.png");
         else if (level == 2)
             tileset = ImageLoader.LoadImage("/textures/castle.png");
@@ -93,28 +98,47 @@ public class Assets
         soldierFront4 = soldierSheet.crop(3, 2);
         soldierBack4 = soldierSheet.crop(3, 0);
 
-        key = keySheet.crop(0,0);
+        key = keySheet.crop(0, 0);
 
-        oldWomanLeft1 = oldWomanSheet.crop(0,3);
-        oldWomanRight1 = oldWomanSheet.crop(0,1);
-        oldWomanFront1 = oldWomanSheet.crop(0,2);
-        oldWomanBack1 = oldWomanSheet.crop(0,0);
+        oldWomanLeft1 = oldWomanSheet.crop(0, 3);
+        oldWomanRight1 = oldWomanSheet.crop(0, 1);
+        oldWomanFront1 = oldWomanSheet.crop(0, 2);
+        oldWomanBack1 = oldWomanSheet.crop(0, 0);
 
-        oldWomanLeft2 = oldWomanSheet.crop(1,3);
-        oldWomanRight2 = oldWomanSheet.crop(1,1);
-        oldWomanFront2 = oldWomanSheet.crop(1,2);
-        oldWomanBack2 = oldWomanSheet.crop(1,0);
+        oldWomanLeft2 = oldWomanSheet.crop(1, 3);
+        oldWomanRight2 = oldWomanSheet.crop(1, 1);
+        oldWomanFront2 = oldWomanSheet.crop(1, 2);
+        oldWomanBack2 = oldWomanSheet.crop(1, 0);
 
-        oldWomanLeft3 = oldWomanSheet.crop(2,3);
-        oldWomanRight3 = oldWomanSheet.crop(2,1);
-        oldWomanFront3 = oldWomanSheet.crop(2,2);
-        oldWomanBack3 = oldWomanSheet.crop(2,0);
+        oldWomanLeft3 = oldWomanSheet.crop(2, 3);
+        oldWomanRight3 = oldWomanSheet.crop(2, 1);
+        oldWomanFront3 = oldWomanSheet.crop(2, 2);
+        oldWomanBack3 = oldWomanSheet.crop(2, 0);
 
-        oldWomanLeft4 = oldWomanSheet.crop(3,3);
-        oldWomanRight4 = oldWomanSheet.crop(3,1);
-        oldWomanFront4 = oldWomanSheet.crop(3,2);
-        oldWomanBack4 = oldWomanSheet.crop(3,0);
+        oldWomanLeft4 = oldWomanSheet.crop(3, 3);
+        oldWomanRight4 = oldWomanSheet.crop(3, 1);
+        oldWomanFront4 = oldWomanSheet.crop(3, 2);
+        oldWomanBack4 = oldWomanSheet.crop(3, 0);
+
+        skelletonLeft1 = skelletonSheet.crop(0, 3);
+        skelletonRight1 = skelletonSheet.crop(0, 1);
+        skelletonFront1 = skelletonSheet.crop(0, 2);
+        skelletonBack1 = skelletonSheet.crop(0, 0);
+
+        skelletonLeft2 = skelletonSheet.crop(1, 3);
+        skelletonRight2 = skelletonSheet.crop(1, 1);
+        skelletonFront2 = skelletonSheet.crop(1, 2);
+        skelletonBack2 = skelletonSheet.crop(1, 0);
+
+        skelletonLeft3 = skelletonSheet.crop(2, 3);
+        skelletonRight3 = skelletonSheet.crop(2, 1);
+        skelletonFront3 = skelletonSheet.crop(2, 2);
+        skelletonBack3 = skelletonSheet.crop(2, 0);
+
+        skelletonLeft4 = skelletonSheet.crop(3, 3);
+        skelletonRight4 = skelletonSheet.crop(3, 1);
+        skelletonFront4 = skelletonSheet.crop(3, 2);
+        skelletonBack4 = skelletonSheet.crop(3, 0);
     }
-
 
 }

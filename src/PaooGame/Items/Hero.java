@@ -2,11 +2,12 @@ package PaooGame.Items;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
 import PaooGame.GameWindow.Camera;
 import PaooGame.RefLinks;
 import PaooGame.Graphics.Assets;
-import PaooGame.Tiles.Tile;
+
 
 /*! \class public class Hero extends Character
     \brief Implementeaza notiunea de erou/player (caracterul controlat de jucator).
@@ -175,5 +176,20 @@ public class Hero extends Character
     @Override
     public Rectangle getBounds() {
         return new Rectangle((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+    }
+
+    public void attack(List<AttackNPC> enemies) {
+        Rectangle attackArea = new Rectangle(
+                (int)(x + attackBounds.x),
+                (int)(y + attackBounds.y),
+                attackBounds.width,
+                attackBounds.height
+        );
+
+        for (AttackNPC enemy : enemies) {
+            if (enemy.isAlive() && enemy.getBounds().intersects(attackArea)) {
+                enemy.takeDamage();
+            }
+        }
     }
 }

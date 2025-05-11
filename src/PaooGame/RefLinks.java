@@ -20,6 +20,7 @@ public class RefLinks
     private Camera camera;      /*! Referinta catre camera*/
     private Hero hero;          /*! Referinta catre erou, adica printesa*/
     private SoldierNPC soldier;
+    private Map map;
 
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.
@@ -80,18 +81,19 @@ public class RefLinks
      */
     public Map GetMap()
     {
-        return level.getCurrentLevel().currentMap;
+        return map;
+    }
+    public void SetMap(Map map){
+        this.map = map;
     }
     public int GetMapWidth(){ return level.getCurrentLevel().currentMap.GetWidth(); }
     public int GetMapHeight(){ return level.getCurrentLevel().currentMap.GetHeight(); }
     public void SetMapWidth(int width) {
-        if(level!=null)
-            level.getCurrentLevel().currentMap.SetWidth(width);
+        map.SetWidth(width);
 
     }
     public void SetMapHeight(int height) {
-        if(level!=null)
-            level.getCurrentLevel().currentMap.SetHeight(height);
+        map.SetHeight(height);
 
     }
     /*! \fn public void SetMap(Map map)
