@@ -8,6 +8,8 @@ import PaooGame.Maps.Map;
 import PaooGame.GameWindow.Camera;
 import PaooGame.Input.KeyManager;
 
+import java.util.List;
+
 /*! \class public class RefLinks
     \brief Clasa ce retine o serie de referinte ale unor elemente pentru a fi usor accesibile.
 
@@ -21,7 +23,7 @@ public class RefLinks
     private Hero hero;          /*! Referinta catre erou, adica printesa*/
     private SoldierNPC soldier;
     private Map map;
-
+    private List<SoldierNPC> soldiers;
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.
 
@@ -86,21 +88,21 @@ public class RefLinks
     public void SetMap(Map map){
         this.map = map;
     }
-    public int GetMapWidth(){ return level.getCurrentLevel().currentMap.GetWidth(); }
-    public int GetMapHeight(){ return level.getCurrentLevel().currentMap.GetHeight(); }
+    public int GetMapWidth(){ return map.GetWidth(); }
+    public int GetMapHeight(){ return map.GetHeight(); }
     public void SetMapWidth(int width) {
         map.SetWidth(width);
 
     }
     public void SetMapHeight(int height) {
         map.SetHeight(height);
-
     }
     /*! \fn public void SetMap(Map map)
         \brief Seteaza referinta catre harta curenta.
 
         \param map Referinta catre harta curenta.
      */
+
 
     public Camera GetCamera() {
         return camera;
@@ -140,5 +142,13 @@ public class RefLinks
     }
     public void SetLevelManager(LevelManager levelManager){
         this.level = levelManager;
+    }
+
+    public void SetSoldiers(List<SoldierNPC> soldiers) {
+        this.soldiers = soldiers;
+    }
+
+    public List<SoldierNPC> GetSoldiers() {
+        return soldiers;
     }
 }

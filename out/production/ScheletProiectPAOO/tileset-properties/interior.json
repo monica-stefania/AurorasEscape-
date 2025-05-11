@@ -1,5 +1,5 @@
 { "columns":32,
- "image":"..\/..\/Downloads\/interior.png",
+ "image":"..\/..\/..\/..\/Downloads\/interior.png",
  "imageheight":816,
  "imagewidth":1536,
  "margin":0,
@@ -4741,6 +4741,60 @@
                 }]
         }, 
         {
+         "id":525,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
+         "id":526,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
+         "id":527,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
+         "id":528,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
+         "id":529,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
+         "id":530,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
          "id":531,
          "properties":[
                 {
@@ -4751,6 +4805,105 @@
         }, 
         {
          "id":532,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":true
+                }]
+        }, 
+        {
+         "id":533,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
+         "id":534,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":true
+                }]
+        }, 
+        {
+         "id":535,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":true
+                }]
+        }, 
+        {
+         "id":536,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":true
+                }]
+        }, 
+        {
+         "id":537,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":true
+                }]
+        }, 
+        {
+         "id":538,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":true
+                }]
+        }, 
+        {
+         "id":539,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":true
+                }]
+        }, 
+        {
+         "id":540,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":true
+                }]
+        }, 
+        {
+         "id":541,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":true
+                }]
+        }, 
+        {
+         "id":542,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":true
+                }]
+        }, 
+        {
+         "id":543,
          "properties":[
                 {
                  "name":"solid",

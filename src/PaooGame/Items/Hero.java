@@ -4,6 +4,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
+
 import PaooGame.GameWindow.Camera;
 import PaooGame.RefLinks;
 import PaooGame.Graphics.Assets;
@@ -20,6 +21,9 @@ import PaooGame.Graphics.Assets;
  */
 public class Hero extends Character
 {
+    protected int life = DEFAULT_LIFE;
+    private long lastHitTime = 0;
+    private final int hitCooldown = 1000; //1 secunda
     /*! \fn public Hero(RefLinks refLink, float x, float y)
         \brief Constructorul de initializare al clasei Hero.
 
@@ -75,6 +79,8 @@ public class Hero extends Character
             updateAnimation();
         else
             animationIndex = 0;
+
+        checkProximityToSoldiers();
     }
 
 
@@ -118,7 +124,6 @@ public class Hero extends Character
     {
         Camera camera = refLink.GetCamera();
         g.drawImage(animations[direction][animationIndex], (int)(x - camera.getxOffset()), (int)(y - camera.getyOffset()), width, height, null);
-
         // DEBUG: Desenează hitbox-ul
         g.setColor(new Color(255, 0, 0, 100));
         g.fillRect(
@@ -176,6 +181,30 @@ public class Hero extends Character
     @Override
     public Rectangle getBounds() {
         return new Rectangle((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+    }
+    public int getLife(){ return life; }
+    public void setLife(int life){
+        this.life = life;
+    }
+
+    private void checkProximityToSoldiers() {
+        List<SoldierNPC> soldiers = refLink.GetSoldiers();
+        if (soldiers == null) return;
+
+        for (SoldierNPC soldier : soldiers) {
+            float dx = this.x - soldier.GetX();
+            float dy = this.y - soldier.GetY();
+            double distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < 48) {
+                long now = System.currentTimeMillis();
+                if (now - lastHitTime >= hitCooldown) {
+                    life -= 20;
+                    System.out.println("Eroul a fost atins! Viață rămasă: " + life);
+                    lastHitTime = now;
+                }
+            }
+        }
     }
 
     public void attack(List<AttackNPC> enemies) {

@@ -84,21 +84,28 @@ public class SoldierNPC extends Character {
 //    }
 
     @Override
-    public void Move() {
-        // Verificări pentru coliziunea cu marginile hărții
+    public void Move()
+    {
+        // Propune noile poziții
         float newX = x + xMove;
         float newY = y + yMove;
 
-        // Blochează mișcarea dacă iese din hartă
-        if (newX < 0) newX = 0;
-        if (newY < 0) newY = 0;
-        if (newX + width > refLink.GetMap().GetWidth() * Tile.TILE_WIDTH)
-            newX = refLink.GetMap().GetWidth() * Tile.TILE_WIDTH - width;
-        if (newY + height > refLink.GetMap().GetHeight() * Tile.TILE_HEIGHT)
-            newY = refLink.GetMap().GetHeight() * Tile.TILE_HEIGHT - height;
+        // Creează un "bounding box" pentru a verifica coliziunea la poziția propusă
+        Rectangle futureBounds = new Rectangle(
+                (int) (newX + bounds.x),
+                (int) (newY + bounds.y),
+                bounds.width,
+                bounds.height
+        );
 
-        x = newX;
-        y = newY;
+        // Dacă nu există coliziune, aplică mișcarea
+        if (!refLink.GetMap().checkCollision(futureBounds)) {
+            x = newX;
+            y = newY;
+        } else {
+            // Coliziune -> schimbă direcția
+            setRandomDirection();
+            moveTimer = 0; // resetăm timerul ca să nu se blocheze
+        }
     }
-
 }
