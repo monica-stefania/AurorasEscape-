@@ -14,7 +14,7 @@ public class LevelManager {
     private static final int maxLevels = 3;
     public LevelManager(RefLinks refLinks){
         this.refLinks = refLinks;
-        this.currentLevelNumber = 2;
+        this.currentLevelNumber = 1;
         loadLevel(currentLevelNumber);
     }
     public void loadLevel(int levelNumber){

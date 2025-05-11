@@ -1,5 +1,6 @@
 package PaooGame.States;
 
+import PaooGame.HUD.HealthBar;
 import PaooGame.Items.Hero;
 import PaooGame.Items.SoldierNPC;
 import PaooGame.Items.Key;
@@ -24,6 +25,7 @@ public class PlayState extends State
     private Random random;
     private boolean soldiersSpawned;
     private int collectedKeys;
+    private HealthBar healthBar;
     /*! \fn public PlayState(RefLinks refLink)
         \brief Constructorul de initializare al clasei
 
@@ -50,6 +52,9 @@ public class PlayState extends State
 
         for(SoldierNPC soldier : soldiers)
             refLink.SetSoldier(soldier);
+
+        // Inițializăm HealthBar cu referința la erou
+        healthBar = new HealthBar(hero);
 
     }
 
@@ -87,6 +92,7 @@ public class PlayState extends State
         {
             spawnSoldiers();
             soldiersSpawned = true;
+            refLink.SetSoldiers(soldiers);
         }
         for(SoldierNPC soldier : soldiers)
             soldier.Update();
@@ -104,6 +110,11 @@ public class PlayState extends State
         // Verifică dacă toate cheile au fost colectate
         if (collectedKeys >= 3) {
         }
+        if (hero.getLife() <= 0) {
+            State.SetState(new DeathState(refLink));  // trecem la DeathState
+            return;
+        }
+
     }
 
     /*! \fn public void Draw(Graphics g)
@@ -123,8 +134,11 @@ public class PlayState extends State
         for(SoldierNPC soldier : soldiers)
             soldier.Draw(g);
 
+        // Desenăm bara de viață
+        healthBar.Draw(g);  // Desenăm bara de viață după desenarea eroului
+
         g.setColor(Color.YELLOW);
         g.setFont(new Font("Times New Roman", Font.BOLD, 20));
-        g.drawString("Chei colectate: " + collectedKeys + "/3", 20, 30);
+        g.drawString("Chei colectate: " + collectedKeys + "/3", 40, 50);
     }
 }

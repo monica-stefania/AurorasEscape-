@@ -13,12 +13,12 @@ import java.awt.image.BufferedImage;
  */
 public abstract class Character extends Item
 {
-    public static final int DEFAULT_LIFE            = 10;   /*!< Valoarea implicita a vietii unui caracter.*/
+    public static final int DEFAULT_LIFE            = 100;   /*!< Valoarea implicita a vietii unui caracter.*/
     public static final float DEFAULT_SPEED         = 3.0f; /*!< Viteza implicita a unu caracter.*/
     public static final int DEFAULT_CREATURE_WIDTH  = 48;   /*!< Latimea implicita a imaginii caracterului.*/
     public static final int DEFAULT_CREATURE_HEIGHT = 48;   /*!< Inaltimea implicita a imaginii caracterului.*/
 
-    protected int life;     /*!< Retine viata caracterului.*/
+    protected int maxLife;   /*!< Retine viata maxima a caracterului.*/
     protected float speed;  /*!< Retine viteza de deplasare caracterului.*/
     protected float xMove;  /*!< Retine noua pozitie a caracterului pe axa X.*/
     protected float yMove;  /*!< Retine noua pozitie a caracterului pe axa Y.*/
@@ -43,7 +43,7 @@ public abstract class Character extends Item
         ///Apel constructor la clasei de baza
         super(refLink, x,y, width, height);
         //Seteaza pe valorile implicite pentru viata, viteza si distantele de deplasare
-        life    = DEFAULT_LIFE;
+        maxLife = DEFAULT_LIFE;
         speed   = DEFAULT_SPEED;
         xMove   = 0;
         yMove   = 0;
@@ -97,9 +97,9 @@ public abstract class Character extends Item
     /*! \fn public int GetLife()
         \brief Returneaza viata caracterului.
      */
-    public int GetLife()
+    public int GetLMaxife()
     {
-        return life;
+        return maxLife;
     }
 
     /*! \fn public int GetSpeed()
@@ -113,9 +113,9 @@ public abstract class Character extends Item
     /*! \fn public void SetLife(int life)
         \brief Seteaza viata caracterului.
      */
-    public void SetLife(int life)
+    public void SetMaxLife(int life)
     {
-        this.life = life;
+        this.maxLife = life;
     }
 
     /*! \fn public void SetSpeed(float speed)
