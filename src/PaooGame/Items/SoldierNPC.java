@@ -8,14 +8,13 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 
-public class SoldierNPC extends Character{
+public class SoldierNPC extends Character {
     private Random random;
     private float moveTimer;
     private float changeDirectionTime;
 
-    public SoldierNPC(RefLinks refLink, float x, float y)
-    {
-        super(refLink,x,y, Tile.TILE_WIDTH, Tile.TILE_HEIGHT);
+    public SoldierNPC(RefLinks refLink, float x, float y) {
+        super(refLink, x, y, Tile.TILE_WIDTH, Tile.TILE_HEIGHT);
 
         speed = 1.0f;
         random = new Random();
@@ -39,11 +38,10 @@ public class SoldierNPC extends Character{
     }
 
     @Override
-    public void Update(){
-        moveTimer +=0.05f;
+    public void Update() {
+        moveTimer += 0.05f;
 
-        if(moveTimer >=changeDirectionTime)
-        {
+        if (moveTimer >= changeDirectionTime) {
             setRandomDirection();
             moveTimer = 0;
         }
@@ -52,7 +50,7 @@ public class SoldierNPC extends Character{
         Move();
     }
 
-    private void setRandomDirection(){
+    private void setRandomDirection() {
         // genereaza directii aleatoare intre -1 si 1
         xMove = (random.nextFloat() * 2 - 1) * speed;
         yMove = (random.nextFloat() * 2 - 1) * speed;
@@ -63,14 +61,14 @@ public class SoldierNPC extends Character{
         else if (yMove < 0) direction = 3;  // Up
         else if (yMove > 0) direction = 0;  // Down
 
-        if(xMove != 0 || yMove != 0)
+        if (xMove != 0 || yMove != 0)
             updateAnimation();
         else
             animationIndex = 0;
     }
 
     @Override
-    public void Draw(Graphics g){
+    public void Draw(Graphics g) {
         g.drawImage(animations[direction][animationIndex], (int) (x - refLink.GetCamera().getxOffset()), (int) (y - refLink.GetCamera().getyOffset()), width, height, null);
     }
 
@@ -110,5 +108,4 @@ public class SoldierNPC extends Character{
             moveTimer = 0; // resetăm timerul ca să nu se blocheze
         }
     }
-
 }

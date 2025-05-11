@@ -8,7 +8,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.sql.SQLOutput;
 
-public class StaticNPC extends Character{
+public class StaticNPC extends Character {
     private String[] dialogues;
     private int currentDialogue;
     private boolean isShowingMessage;
@@ -33,34 +33,33 @@ public class StaticNPC extends Character{
         direction = 0;
         animationIndex = 0;
     }
+
     @Override
-    public void Update(){
+    public void Update() {
         //verific distanta fata de erou
         Hero hero = refLink.GetHero();
         float dx = x - hero.GetX();
         float dy = y - hero.GetY();
-        float distance = (float) Math.sqrt(dx*dx + dy*dy);
+        float distance = (float) Math.sqrt(dx * dx + dy * dy);
 
-        if(distance < detectionRange){
-            if(!isShowingMessage){
+        if (distance < detectionRange) {
+            if (!isShowingMessage) {
                 interact();
             }
             isShowingMessage = true;
             updateDirectionToHero();
-        }
-        else
-        {
-            if(isShowingMessage)
+        } else {
+            if (isShowingMessage)
                 isShowingMessage = false;
         }
         //System.out.println("NPC: "+GetX()+"x"+GetY());
     }
+
     @Override
-    public void Draw(Graphics g)
-    {
+    public void Draw(Graphics g) {
         g.drawImage(animations[direction][animationIndex],
-                (int)(x - refLink.GetCamera().getxOffset()),
-                (int)(y- refLink.GetCamera().getyOffset()),
+                (int) (x - refLink.GetCamera().getxOffset()),
+                (int) (y - refLink.GetCamera().getyOffset()),
                 width, height, null);
         if (isShowingMessage) {
             drawSpeechBubble(g);
@@ -80,13 +79,13 @@ public class StaticNPC extends Character{
         int bubbleHeight = 40;
         int arrowHeight = 10;
 
-        int bubbleX = (int)(x - refLink.GetCamera().getxOffset() + width/2 - bubbleWidth/2);
-        int bubbleY = (int)(y - refLink.GetCamera().getyOffset() - bubbleHeight - arrowHeight);
+        int bubbleX = (int) (x - refLink.GetCamera().getxOffset() + width / 2 - bubbleWidth / 2);
+        int bubbleY = (int) (y - refLink.GetCamera().getyOffset() - bubbleHeight - arrowHeight);
 
         g.setColor(Color.WHITE);
         g.fillRoundRect(bubbleX, bubbleY, bubbleWidth, bubbleHeight, 20, 20);
 
-        int[] xPoints = {bubbleX + bubbleWidth/2 - 5, bubbleX + bubbleWidth/2 + 5, bubbleX + bubbleWidth/2};
+        int[] xPoints = {bubbleX + bubbleWidth / 2 - 5, bubbleX + bubbleWidth / 2 + 5, bubbleX + bubbleWidth / 2};
         int[] yPoints = {bubbleY + bubbleHeight, bubbleY + bubbleHeight, bubbleY + bubbleHeight + arrowHeight};
         g.fillPolygon(xPoints, yPoints, 3);
 
@@ -95,7 +94,7 @@ public class StaticNPC extends Character{
         g.drawPolygon(xPoints, yPoints, 3);
 
         int textX = bubbleX + (bubbleWidth - textWidth) / 2;
-        int textY = bubbleY + bubbleHeight/2 + fm.getAscent()/2 - 2;
+        int textY = bubbleY + bubbleHeight / 2 + fm.getAscent() / 2 - 2;
         g.setFont(new Font("Arial", Font.PLAIN, 12));
         g.drawString(message, textX, textY);
     }
@@ -104,6 +103,7 @@ public class StaticNPC extends Character{
     public void Move() {
         // NPC-ul static nu se mișcă
     }
+
     private void updateDirectionToHero() {
         Hero hero = refLink.GetHero();
         float dx = hero.GetX() - x;

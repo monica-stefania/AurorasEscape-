@@ -18,6 +18,11 @@ public class LevelManager {
         loadLevel(currentLevelNumber);
     }
     public void loadLevel(int levelNumber){
+        if (currentLevel != null)
+            currentLevel.cleanUp(); // Curăță resursele nivelului anterior
+        Assets.Init(levelNumber);
+        TileManager.Init(levelNumber);
+
         switch (levelNumber){
             case 1:
                 currentLevel = new Level1(refLinks);
@@ -31,8 +36,7 @@ public class LevelManager {
             default:
                 throw new IllegalArgumentException("Nivel invalid: " + levelNumber);
         }
-        Assets.Init(levelNumber);
-        TileManager.Init(levelNumber);
+
         currentLevelNumber = levelNumber;
 
         // Centrare camera doar daca avem erou

@@ -1,18 +1,28 @@
 package PaooGame.Levels;
 
+import PaooGame.Items.SoldierNPC;
 import PaooGame.Items.StaticNPC;
 import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
+import PaooGame.Items.AttackNPC;
 
 import java.awt.*;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Random;
 
 public class Level3 extends Level{
     private StaticNPC npc;
+    private List<AttackNPC> skelletons;
+    private Random random;
 
     public Level3(RefLinks refLinks){
         super(refLinks);
+        skelletons = new ArrayList<>();
+        random = new Random();
         loadLevel();
+        spawnSkelletons();
     }
     @Override
     public void loadLevel(){
@@ -40,6 +50,12 @@ public class Level3 extends Level{
         if (npc != null) {
             npc.Update();
         }
+        for(AttackNPC skelleton : skelletons)
+            skelleton.Update();
+
+        if (refLinks.GetKeyManager().space) {
+            refLinks.GetHero().attack(skelletons);
+        }
     }
 
     @Override
@@ -48,9 +64,33 @@ public class Level3 extends Level{
         if (npc != null) {
             npc.Draw(g);
         }
+        for(AttackNPC skelleton : skelletons)
+            if(skelleton.isAlive())
+                skelleton.Draw(g);
     }
     @Override
     public Point getHeroStartPosition(){
-        return new Point(2*Tile.TILE_WIDTH, 21*Tile.TILE_HEIGHT);
+        return new Point(1*Tile.TILE_WIDTH, 20*Tile.TILE_HEIGHT);
+    }
+
+    private void spawnSkelletons(){
+        for (int i = 0; i < 100; i++){
+            float x = random.nextInt(refLinks.GetMap().GetWidth() * Tile.TILE_WIDTH);
+            float y = random.nextInt(refLinks.GetMap().GetHeight() * Tile.TILE_HEIGHT);
+
+            Rectangle bounds = new Rectangle(
+                    (int)(x+10),
+                    (int)(y+10),
+                    38,
+                    38
+            );
+            if(!refLinks.GetMap().checkCollision(bounds))
+                skelletons.add(new AttackNPC(refLinks,x,y));
+        }
+    }
+
+    @Override
+    public void cleanUp() {
+        skelletons.clear();
     }
 }

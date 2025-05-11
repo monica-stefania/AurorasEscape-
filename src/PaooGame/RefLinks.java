@@ -85,6 +85,9 @@ public class RefLinks
     {
         return map;
     }
+    public void SetMap(Map map){
+        this.map = map;
+    }
     public int GetMapWidth(){ return map.GetWidth(); }
     public int GetMapHeight(){ return map.GetHeight(); }
     public void SetMapWidth(int width) {
@@ -99,9 +102,7 @@ public class RefLinks
 
         \param map Referinta catre harta curenta.
      */
-    public void SetMap(Map map){
-        this.map = map;
-    }
+
 
     public Camera GetCamera() {
         return camera;

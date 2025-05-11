@@ -9,6 +9,7 @@ import PaooGame.GameWindow.Camera;
 import PaooGame.RefLinks;
 import PaooGame.Graphics.Assets;
 
+
 /*! \class public class Hero extends Character
     \brief Implementeaza notiunea de erou/player (caracterul controlat de jucator).
 
@@ -166,6 +167,7 @@ public class Hero extends Character
                 y = newY;
             }
         }
+
         // Debug: afișează doar dacă există coliziune
         if (refLink.GetMap().checkCollision(new Rectangle(
                 (int)(x + bounds.x),
@@ -201,6 +203,21 @@ public class Hero extends Character
                     System.out.println("Eroul a fost atins! Viață rămasă: " + life);
                     lastHitTime = now;
                 }
+            }
+        }
+    }
+
+    public void attack(List<AttackNPC> enemies) {
+        Rectangle attackArea = new Rectangle(
+                (int)(x + attackBounds.x),
+                (int)(y + attackBounds.y),
+                attackBounds.width,
+                attackBounds.height
+        );
+
+        for (AttackNPC enemy : enemies) {
+            if (enemy.isAlive() && enemy.getBounds().intersects(attackArea)) {
+                enemy.takeDamage();
             }
         }
     }
