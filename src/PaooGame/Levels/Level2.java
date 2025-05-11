@@ -14,6 +14,7 @@ public class Level2 extends Level{
     @Override
     public void loadLevel(){
         currentMap = new Map(refLinks, "map2");
+        refLinks.SetMap(currentMap);
         refLinks.SetMapWidth(currentMap.GetWidth());
         refLinks.SetMapHeight(currentMap.GetHeight());
     }

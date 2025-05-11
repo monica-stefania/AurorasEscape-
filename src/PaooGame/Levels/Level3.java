@@ -17,6 +17,7 @@ public class Level3 extends Level{
     @Override
     public void loadLevel(){
         currentMap = new Map(refLinks, "map3");
+        refLinks.SetMap(currentMap);
         refLinks.SetMapWidth(currentMap.GetWidth());
         refLinks.SetMapHeight(currentMap.GetHeight());
         String[] npcDialogues = {
