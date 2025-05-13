@@ -140,7 +140,6 @@ public class Hero extends Character
     }
     @Override
     public void Move() {
-
         if (refLink.GetMap() == null) return;
 
         float newX = x + xMove;
@@ -172,14 +171,6 @@ public class Hero extends Character
             if (!refLink.GetMap().checkCollision(futureBounds)) {
                 y = newY;
             }
-
-//            boolean canMove = true;
-//            for (SoldierNPC soldier : refLink.GetSoldiers())
-//                if (futureBounds.intersects(soldier.getBounds())) {
-//                    canMove = false;
-//                    break;
-//                }
-
         }
 
 
@@ -188,7 +179,13 @@ public class Hero extends Character
 
     @Override
     public Rectangle getBounds() {
-        return new Rectangle((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+        // Returnează poziția relativă la cameră
+        return new Rectangle(
+                (int) (x - refLink.GetCamera().getxOffset()),
+                (int) (y - refLink.GetCamera().getyOffset()),
+                width,
+                height
+        );
     }
     public int getLife(){ return life; }
     public void setLife(int life){
@@ -213,6 +210,9 @@ public class Hero extends Character
                 }
             }
         }
+    }
+    public void increaseHealth(int amount) {
+        this.life = Math.min(this.life + amount, maxLife);  // Crește viața fără a depăși MAX_HEALTH
     }
 
     public void attack(List<AttackNPC> enemies) {

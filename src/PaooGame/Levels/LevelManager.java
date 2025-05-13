@@ -54,7 +54,6 @@ public class LevelManager {
     }
     public void update() {
         currentLevel.update();
-
         //verific daca nivelul este completat
         if(currentLevel.isCompleted()){
             goToNextLevel();

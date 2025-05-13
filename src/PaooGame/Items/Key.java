@@ -34,7 +34,12 @@ public class Key extends Item{
     @Override
     public Rectangle getBounds()
     {
-        return new Rectangle((int)(x+bounds.x),(int)(y+bounds.y),bounds.width,bounds.height);
+        return new Rectangle(
+                (int) (x - refLink.GetCamera().getxOffset()),
+                (int) (y - refLink.GetCamera().getyOffset()),
+                width,
+                height
+        );
     }
 
     @Override
