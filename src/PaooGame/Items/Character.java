@@ -25,9 +25,11 @@ public abstract class Character extends Item
 
 
     protected BufferedImage[][] animations;/*!< Referinta catre imaginea curenta a eroului.*/
+    protected BufferedImage[][] attackAnimations;
     protected int animationIndex;
     protected int animationTick;
     protected int animationSpeed = 15;
+    protected int attackAnimationSpeed = 3;
     protected int direction; // 0-down, 1-left, 2-right, 3-up
     /*! \fn public Character(RefLinks refLink, float x, float y, int width, int height)
         \brief Constructor de initializare al clasei Character
@@ -78,10 +80,12 @@ public abstract class Character extends Item
         y += yMove;
     }
 
-    public void updateAnimation()
+    public void updateAnimation(boolean isAttacking)
     {
         animationTick++;
-        if(animationTick >= animationSpeed)
+        int currentSpeed = isAttacking ? attackAnimationSpeed : animationSpeed;
+
+        if(animationTick >= currentSpeed)
         {
             animationTick = 0;
             animationIndex++;
@@ -92,6 +96,10 @@ public abstract class Character extends Item
 
     public void initAnimations(BufferedImage[][] assets) {
         this.animations = assets;
+    }
+
+    public void initAttackAnimations(BufferedImage[][] assets) {
+        this.attackAnimations = assets;
     }
 
     /*! \fn public int GetLife()

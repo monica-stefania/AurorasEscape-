@@ -19,6 +19,11 @@ public class Assets {
     public static BufferedImage princessLeft3, princessRight3, princessFront3, princessBack3;
     public static BufferedImage princessLeft4, princessRight4, princessFront4, princessBack4;
 
+    public static BufferedImage princessAttackLeft1, princessAttackRight1, princessAttackFront1, princessAttackBack1;
+    public static BufferedImage princessAttackLeft2, princessAttackRight2, princessAttackFront2, princessAttackBack2;
+    public static BufferedImage princessAttackLeft3, princessAttackRight3, princessAttackFront3, princessAttackBack3;
+    public static BufferedImage princessAttackLeft4, princessAttackRight4, princessAttackFront4, princessAttackBack4;
+
     public static BufferedImage soldierLeft1, soldierRight1, soldierFront1, soldierBack1;
     public static BufferedImage soldierLeft2, soldierRight2, soldierFront2, soldierBack2;
     public static BufferedImage soldierLeft3, soldierRight3, soldierFront3, soldierBack3;
@@ -48,6 +53,7 @@ public class Assets {
         SpriteSheet keySheet = new SpriteSheet(ImageLoader.LoadImage("/textures/key.png"));
         SpriteSheet oldWomanSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/batrana_spritesheet.png"));
         SpriteSheet skelletonSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/skelleton.png"));
+        SpriteSheet princessAttackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/slash.png"));
         // Încarcă tileset-ul
         if (level == 1)
             tileset = ImageLoader.LoadImage("/textures/interior.png");
@@ -139,6 +145,26 @@ public class Assets {
         skelletonRight4 = skelletonSheet.crop(3, 1);
         skelletonFront4 = skelletonSheet.crop(3, 2);
         skelletonBack4 = skelletonSheet.crop(3, 0);
+
+        princessAttackLeft1 = princessAttackSheet.crop(0, 1);
+        princessAttackRight1 = princessAttackSheet.crop(0, 3);
+        princessAttackFront1 = princessAttackSheet.crop(0, 2);
+        princessAttackBack1 = princessAttackSheet.crop(0, 0);
+
+        princessAttackLeft2 = princessAttackSheet.crop(1, 1);
+        princessAttackRight2 = princessAttackSheet.crop(1, 3);
+        princessAttackFront2 = princessAttackSheet.crop(1, 2);
+        princessAttackBack2 = princessAttackSheet.crop(1, 0);
+
+        princessAttackLeft3 = princessAttackSheet.crop(2, 1);
+        princessAttackRight3 = princessAttackSheet.crop(2, 3);
+        princessAttackFront3 = princessAttackSheet.crop(2, 2);
+        princessAttackBack3 = princessAttackSheet.crop(2, 0);
+
+        princessAttackLeft4 = princessAttackSheet.crop(3, 1);
+        princessAttackRight4 = princessAttackSheet.crop(3, 3);
+        princessAttackFront4 = princessAttackSheet.crop(3, 2);
+        princessAttackBack4 = princessAttackSheet.crop(3, 0);
     }
 
 }

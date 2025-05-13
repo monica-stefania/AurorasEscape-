@@ -46,7 +46,7 @@ public class SoldierNPC extends Character {
             moveTimer = 0;
         }
 
-        updateAnimation();
+        updateAnimation(false);
         Move();
     }
 
@@ -61,10 +61,6 @@ public class SoldierNPC extends Character {
         else if (yMove < 0) direction = 3;  // Up
         else if (yMove > 0) direction = 0;  // Down
 
-        if (xMove != 0 || yMove != 0)
-            updateAnimation();
-        else
-            animationIndex = 0;
     }
 
     @Override
@@ -84,8 +80,7 @@ public class SoldierNPC extends Character {
 //    }
 
     @Override
-    public void Move()
-    {
+    public void Move() {
         // Propune noile poziții
         float newX = x + xMove;
         float newY = y + yMove;

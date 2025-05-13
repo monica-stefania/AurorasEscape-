@@ -9,14 +9,14 @@ import PaooGame.GameWindow.Camera;
 import PaooGame.Input.KeyManager;
 
 import java.util.List;
+import java.util.ArrayList;
 
 /*! \class public class RefLinks
     \brief Clasa ce retine o serie de referinte ale unor elemente pentru a fi usor accesibile.
 
     Altfel ar trebui ca functiile respective sa aiba o serie intreaga de parametri si ar ingreuna programarea.
  */
-public class RefLinks
-{
+public class RefLinks {
     private Game game;          /*!< Referinta catre obiectul Game.*/
     private LevelManager level; /*!< Referinta catre nivelul curent.*/
     private Camera camera;      /*! Referinta catre camera*/
@@ -24,47 +24,44 @@ public class RefLinks
     private SoldierNPC soldier;
     private Map map;
     private List<SoldierNPC> soldiers;
+
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.
 
         \param game Referinta catre obiectul game.
      */
-    public RefLinks(Game game)
-    {
+    public RefLinks(Game game) {
         this.game = game;
-        this.camera = new Camera(this,0,0);
-        //this.level = new LevelManager(this);  // initializare LevelManager
+        this.camera = new Camera(this, 0, 0);
+        this.soldiers = new ArrayList<>();
+
     }
 
     /*! \fn public KeyManager GetKeyManager()
         \brief Returneaza referinta catre managerul evenimentelor de tastatura.
      */
-    public KeyManager GetKeyManager()
-    {
+    public KeyManager GetKeyManager() {
         return game.GetKeyManager();
     }
 
     /*! \fn public int GetWidth()
         \brief Returneaza latimea ferestrei jocului.
      */
-    public int GetWidth()
-    {
+    public int GetWidth() {
         return game.GetWidth();
     }
 
     /*! \fn public int GetHeight()
         \brief Returneaza inaltimea ferestrei jocului.
      */
-    public int GetHeight()
-    {
+    public int GetHeight() {
         return game.GetHeight();
     }
 
     /*! \fn public Game GetGame()
         \brief Intoarce referinta catre obiectul Game.
      */
-    public Game GetGame()
-    {
+    public Game GetGame() {
         return game;
     }
 
@@ -73,27 +70,34 @@ public class RefLinks
 
         \param game Referinta obiectului Game.
      */
-    public void SetGame(Game game)
-    {
+    public void SetGame(Game game) {
         this.game = game;
     }
 
     /*! \fn public Map GetMap()
         \brief Intoarce referinta catre harta curenta.
      */
-    public Map GetMap()
-    {
+    public Map GetMap() {
         return map;
     }
-    public void SetMap(Map map){
+
+    public void SetMap(Map map) {
         this.map = map;
     }
-    public int GetMapWidth(){ return map.GetWidth(); }
-    public int GetMapHeight(){ return map.GetHeight(); }
+
+    public int GetMapWidth() {
+        return map.GetWidth();
+    }
+
+    public int GetMapHeight() {
+        return map.GetHeight();
+    }
+
     public void SetMapWidth(int width) {
         map.SetWidth(width);
 
     }
+
     public void SetMapHeight(int height) {
         map.SetHeight(height);
     }
@@ -108,8 +112,7 @@ public class RefLinks
         return camera;
     }
 
-    public void SetCamera(Camera camera)
-    {
+    public void SetCamera(Camera camera) {
         this.camera = camera;
     }
 
@@ -131,6 +134,7 @@ public class RefLinks
     public void SetSoldier(SoldierNPC soldier) {
         this.soldier = soldier;
     }
+
     /*! \brief Obține nivelul curent. */
     public Level GetCurrentLevel() {
         return level.getCurrentLevel();
@@ -140,7 +144,8 @@ public class RefLinks
     public LevelManager GetLevelManager() {
         return level;
     }
-    public void SetLevelManager(LevelManager levelManager){
+
+    public void SetLevelManager(LevelManager levelManager) {
         this.level = levelManager;
     }
 
