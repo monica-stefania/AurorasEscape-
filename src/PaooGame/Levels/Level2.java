@@ -87,7 +87,7 @@ public class Level2 extends Level {
     }
 
     private void spawnSoldiers() {
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 100; i++) {
             float x = random.nextInt(refLinks.GetMap().GetWidth() * Tile.TILE_WIDTH);
             float y = random.nextInt(refLinks.GetMap().GetHeight() * Tile.TILE_HEIGHT);
 

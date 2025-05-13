@@ -13,10 +13,13 @@ public class AttackNPC extends Character {
     private float moveTimer;
     private float changeDirectionTime;
     private boolean isAlive = true;
+    private int health;
+    private static final int MAX_HEALTH = 5; // Moare după 5 lovituri
 
     public AttackNPC(RefLinks refLink, float x, float y) {
         super(refLink, x, y, Tile.TILE_WIDTH, Tile.TILE_HEIGHT);
 
+        health = MAX_HEALTH;
         speed = 1.0f;
         random = new Random();
         moveTimer = 0;
@@ -46,7 +49,7 @@ public class AttackNPC extends Character {
             moveTimer = 0;
         }
 
-        updateAnimation();
+        updateAnimation(false);
         Move();
     }
 
@@ -58,15 +61,15 @@ public class AttackNPC extends Character {
         if (yMove < 0) direction = 3;  // Up
         else if (yMove > 0) direction = 0;  // Down
 
-        if (yMove != 0)
-            updateAnimation();
-        else
-            animationIndex = 0;
     }
 
     @Override
     public void Draw(Graphics g) {
         g.drawImage(animations[direction][animationIndex], (int) (x - refLink.GetCamera().getxOffset()), (int) (y - refLink.GetCamera().getyOffset()), width, height, null);
+
+        if (isAlive && health < MAX_HEALTH) {
+            drawHealthBar(g);
+        }
     }
 
 //    private boolean checkTileCollision(float xOffset, float yOffset)
@@ -93,11 +96,6 @@ public class AttackNPC extends Character {
                 bounds.height
         );
 
-        // Blochează mișcarea dacă iese din hartă
-        if (newY < 0) newY = 0;
-        if (newY + height > refLink.GetMap().GetHeight() * Tile.TILE_HEIGHT)
-            newY = refLink.GetMap().GetHeight() * Tile.TILE_HEIGHT - height;
-
         if (!refLink.GetMap().checkCollision(futureBounds)) {
             x = newX;
             y = newY;
@@ -113,7 +111,9 @@ public class AttackNPC extends Character {
     }
 
     public void takeDamage() {
-        isAlive = false;
+        health--; // Scade HP-ul cu 1 la fiecare lovitură
+        if(health <= 0)
+            isAlive = false;
     }
 
     @Override
@@ -121,4 +121,28 @@ public class AttackNPC extends Character {
         return new Rectangle((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
     }
 
+    public int getHealth() {
+        return health;
+    }
+
+    public void drawHealthBar(Graphics g) {
+        int xPos = (int) (x - refLink.GetCamera().getxOffset());
+        int yPos = (int) (y - refLink.GetCamera().getyOffset()) - 10;
+
+        int barWidth = 40; // Lățimea barei de HP
+        int barHeight = 5;  // Înălțimea barei
+        int healthWidth = (int) ((float) health / MAX_HEALTH * barWidth); // Lungimea curentă a HP
+
+        // Desenează fundalul barei (roșu - HP pierdut)
+        g.setColor(Color.RED);
+        g.fillRect(xPos, yPos, barWidth, barHeight);
+
+        // Desenează HP curent (verde)
+        g.setColor(Color.GREEN);
+        g.fillRect(xPos, yPos, healthWidth, barHeight);
+
+        // Contur negru pentru claritate
+        g.setColor(Color.BLACK);
+        g.drawRect(xPos, yPos, barWidth, barHeight);
+    }
 }

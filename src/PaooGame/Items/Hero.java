@@ -24,6 +24,7 @@ public class Hero extends Character
     protected int life = DEFAULT_LIFE;
     private long lastHitTime = 0;
     private final int hitCooldown = 1000; //1 secunda
+    private final int attackCooldown = 500; //1 secunda
     /*! \fn public Hero(RefLinks refLink, float x, float y)
         \brief Constructorul de initializare al clasei Hero.
 
@@ -54,7 +55,15 @@ public class Hero extends Character
         heroAssets[2] = new BufferedImage[]{Assets.princessRight1, Assets.princessRight2, Assets.princessRight3, Assets.princessRight4};
         heroAssets[3] = new BufferedImage[]{Assets.princessBack1, Assets.princessBack2, Assets.princessBack3, Assets.princessBack4};
 
+        BufferedImage[][] heroAttackAssets = new BufferedImage[4][4];
+        heroAttackAssets[0] = new BufferedImage[]{Assets.princessAttackFront1, Assets.princessAttackFront2, Assets.princessAttackFront3, Assets.princessAttackFront4};
+        heroAttackAssets[1] = new BufferedImage[]{Assets.princessAttackLeft1, Assets.princessAttackLeft2, Assets.princessAttackLeft3, Assets.princessAttackLeft4};
+        heroAttackAssets[2] = new BufferedImage[]{Assets.princessAttackRight1, Assets.princessAttackRight2, Assets.princessAttackRight3, Assets.princessAttackRight4};
+        heroAttackAssets[3] = new BufferedImage[]{Assets.princessAttackBack1, Assets.princessAttackBack2, Assets.princessAttackBack3, Assets.princessAttackBack4};
+
+
         initAnimations(heroAssets);
+        initAttackAnimations(heroAttackAssets);
     }
 
     /*! \fn public void Update()
@@ -75,8 +84,9 @@ public class Hero extends Character
         else if (yMove < 0) direction = 3; //up
         else if (yMove > 0) direction = 0; //down
 
-        if(xMove != 0 || yMove != 0)
-            updateAnimation();
+        boolean isAttacking = refLink.GetKeyManager().space;
+        if(xMove != 0 || yMove != 0 || isAttacking)
+            updateAnimation(isAttacking);
         else
             animationIndex = 0;
 
@@ -123,7 +133,10 @@ public class Hero extends Character
     public void Draw(Graphics g)
     {
         Camera camera = refLink.GetCamera();
-        g.drawImage(animations[direction][animationIndex], (int)(x - camera.getxOffset()), (int)(y - camera.getyOffset()), width, height, null);
+        if(!refLink.GetKeyManager().space)
+            g.drawImage(animations[direction][animationIndex], (int)(x - camera.getxOffset()), (int)(y - camera.getyOffset()), width, height, null);
+        else
+            g.drawImage(attackAnimations[direction][animationIndex], (int)(x - camera.getxOffset()), (int)(y - camera.getyOffset()), width, height, null);
     }
     @Override
     public void Move() {
@@ -160,14 +173,8 @@ public class Hero extends Character
             }
         }
 
-        // Debug: afișează doar dacă există coliziune
-        if (refLink.GetMap().checkCollision(new Rectangle(
-                (int)(x + bounds.x),
-                (int)(y + bounds.y),
-                bounds.width,
-                bounds.height))) {
-            System.out.println("COLIZIUNE DETECTATĂ la: " + x + "," + y);
-        }
+
+
     }
 
     @Override
@@ -209,6 +216,16 @@ public class Hero extends Character
     }
 
     public void attack(List<AttackNPC> enemies) {
+
+        long currentTime = System.currentTimeMillis();
+
+        // Verifică dacă a trecut suficient timp de la ultimul atac
+        if (currentTime - lastHitTime < attackCooldown) {
+            return; // Încă e în cooldown, nu poate ataca
+        }
+
+        // Dacă cooldown-ul a expirat, execută atacul
+        lastHitTime = currentTime; // Resetează timerul
         Rectangle attackArea = new Rectangle(
                 (int)(x + attackBounds.x),
                 (int)(y + attackBounds.y),
