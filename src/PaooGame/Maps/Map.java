@@ -10,21 +10,24 @@ import java.io.FileNotFoundException;
 import java.sql.SQLOutput;
 import java.util.Scanner;
 
-/*! \class public class Map
-    \brief Implementeaza notiunea de harta a jocului.
+/**
+ * Clasa {@code Map} reprezintă o hartă a jocului, alcătuită din mai multe layere de dale (tiles).
+ * <p>
+ * Conține logica de inițializare, desenare, verificare a coliziunilor și încărcare din fișiere.
  */
 public class Map {
-    private RefLinks refLink;   /*!< O referinte catre un obiect "shortcut", obiect ce contine o serie de referinte utile in program.*/
-    private int width;          /*!< Latimea hartii in numar de dale.*/
-    private int height;         /*!< Inaltimea hartii in numar de dale.*/
-    private int[][] baseLayer;     /*!< Referinta catre o matrice cu codurile dalelor ce vor construi harta.*/
+    private RefLinks refLink;       /**< O referinte catre un obiect "shortcut", obiect ce contine o serie de referinte utile in program.*/
+    private int width;              /**< Latimea hartii in numar de dale.*/
+    private int height;             /**< Inaltimea hartii in numar de dale.*/
+    private int[][] baseLayer;      /**< Referinta catre o matrice cu codurile dalelor ce vor construi harta.*/
     private int[][] objectLayer;
     private int[][] objectLayer2;
 
-    /*! \fn public Map(RefLinks refLink)
-        \brief Constructorul de initializare al clasei.
-
-        \param refLink O referinte catre un obiect "shortcut", obiect ce contine o serie de referinte utile in program.
+    /**
+     * Constructorul clasei {@code Map}.
+     *
+     * @param refLink Referință la obiectul de tip {@code RefLinks}, ce conține referințe utile în aplicație.
+     * @param mapName Numele hărții care trebuie încărcată (folosit pentru a accesa fișierele de hartă).
      */
     public Map(RefLinks refLink, String mapName) {
         /// Retine referinta "shortcut".
@@ -34,17 +37,17 @@ public class Map {
         System.out.println(width + "x" + height);
     }
 
-    /*! \fn public  void Update()
-        \brief Actualizarea hartii in functie de evenimente (un copac a fost taiat)
+    /**
+     * Actualizează starea hărții. (placeholder pentru viitoare modificări dinamice)
      */
     public void Update() {
 
     }
 
-    /*! \fn public void Draw(Graphics g)
-        \brief Functia de desenare a hartii.
-
-        \param g Contextl grafi in care se realizeaza desenarea.
+    /**
+     * Desenează harta pe ecran, ținând cont de poziția camerei.
+     *
+     * @param g Obiectul grafic folosit pentru desenare.
      */
     public void Draw(Graphics g) {
         Camera camera = refLink.GetCamera();
@@ -89,11 +92,12 @@ public class Map {
         }
     }
 
-    /*! \fn public Tile GetTile(int x, int y)
-        \brief Intoarce o referinta catre dala aferenta codului din matrice de dale.
-
-        In situatia in care dala nu este gasita datorita unei erori ce tine de cod dala, coordonate gresite etc se
-        intoarce o dala predefinita (ex. grassTile, mountainTile)
+    /**
+     * Returnează dala de bază aflată la coordonatele (x, y).
+     *
+     * @param x Coloana în matrice.
+     * @param y Linia în matrice.
+     * @return Obiect de tip {@code Tile} sau o dală default dacă indexul este invalid.
      */
     public Tile GetBaseTile(int x, int y) {
         if (x < 0 || y < 0 || x >= baseLayer.length || y >= baseLayer[0].length) {
@@ -105,7 +109,14 @@ public class Map {
         }
         return t;
     }
-
+    /**
+     * Returnează o dală dintr-un anumit layer la coordonatele (x, y).
+     *
+     * @param x      Coloana.
+     * @param y      Linia.
+     * @param layer  Layer-ul din care se ia dala.
+     * @return Dala sau {@code null} dacă nu există.
+     */
     public Tile GetObjectTile(int x, int y, int[][] layer) {
         if (x < 0 || y < 0 || x >= layer.length || y >= layer[0].length) {
             return null;
@@ -119,9 +130,10 @@ public class Map {
         return (t != null) ? t : null;
     }
 
-    /*! \fn private void LoadWorld()
-        \brief Functie de incarcare a hartii jocului.
-        Aici se poate genera sau incarca din fisier harta. Momentan este incarcata static.
+    /**
+     * Încarcă o hartă din fișiere și construiește layerele.
+     *
+     * @param mapName Numele hărții.
      */
     private void LoadWorld(String mapName) {
         //atentie latimea si inaltimea trebuiesc corelate cu dimensiunile ferestrei sau
@@ -144,7 +156,12 @@ public class Map {
         LoadTileMatrix("res/maps/" + mapName + "/map02.txt", objectLayer);
         LoadTileMatrix("res/maps/" + mapName + "/map03.txt", objectLayer2);
     }
-
+    /**
+     * Citește dimensiunea hărții din fișier.
+     *
+     * @param path Calea către fișierul de hartă.
+     * @return Array de 2 elemente: {width, height}.
+     */
     private int[] readMapSize(String path) {
         try {
             Scanner sc = new Scanner(new File(path));
@@ -157,7 +174,12 @@ public class Map {
             return new int[]{30, 20}; // fallback
         }
     }
-
+    /**
+     * Încarcă conținutul unei matrice de tile-uri dintr-un fișier.
+     *
+     * @param path   Calea către fișier.
+     * @param matrix Matricea în care se vor încărca valorile.
+     */
     private void LoadTileMatrix(String path, int[][] matrix) {
         try {
             Scanner sc = new Scanner(new File(path));
@@ -175,25 +197,33 @@ public class Map {
             e.printStackTrace();
         }
     }
-
+    /** @return Lățimea hărții în tile-uri. */
     public int GetWidth() {
         return width;
     }
 
+    /** @return Înălțimea hărții în tile-uri. */
     public int GetHeight() {
         return height;
     }
 
+    /** @param width Lățimea de setat pentru hartă. */
     public void SetWidth(int width) {
         this.width = width;
     }
 
+    /** @param height Înălțimea de setat pentru hartă. */
     public void SetHeight(int height) {
         this.height = height;
     }
 
     /**
-     * Verifică dacă un tile specific dintr-un layer este solid
+     * Verifică dacă un tile este solid.
+     *
+     * @param x     Coordonata x în tile-uri.
+     * @param y     Coordonata y în tile-uri.
+     * @param layer Layer-ul în care se caută.
+     * @return {@code true} dacă dala este solidă.
      */
     private boolean isTileSolid(int x, int y, int[][] layer) {
         if (x < 0 || y < 0 || x >= layer.length || y >= layer[0].length) {
@@ -210,7 +240,10 @@ public class Map {
     }
 
     /**
-     * Verifică coliziunea pentru un dreptunghi (entitate/jucător)
+     * Verifică dacă un dreptunghi se ciocnește de dale solide de pe hartă.
+     *
+     * @param bounds Dreptunghiul de coliziune (de exemplu, al jucătorului).
+     * @return {@code true} dacă există coliziune.
      */
     public boolean checkCollision(Rectangle bounds) {
         // Verifică marginile hărții

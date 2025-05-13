@@ -124,14 +124,6 @@ public class Hero extends Character
     {
         Camera camera = refLink.GetCamera();
         g.drawImage(animations[direction][animationIndex], (int)(x - camera.getxOffset()), (int)(y - camera.getyOffset()), width, height, null);
-        // DEBUG: Desenează hitbox-ul
-        g.setColor(new Color(255, 0, 0, 100));
-        g.fillRect(
-                (int)(x + bounds.x - camera.getxOffset()),
-                (int)(y + bounds.y - camera.getyOffset()),
-                bounds.width,
-                bounds.height
-        );
     }
     @Override
     public void Move() {
@@ -180,7 +172,13 @@ public class Hero extends Character
 
     @Override
     public Rectangle getBounds() {
-        return new Rectangle((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+        // Returnează poziția relativă la cameră
+        return new Rectangle(
+                (int) (x - refLink.GetCamera().getxOffset()),
+                (int) (y - refLink.GetCamera().getyOffset()),
+                width,
+                height
+        );
     }
     public int getLife(){ return life; }
     public void setLife(int life){
@@ -205,6 +203,9 @@ public class Hero extends Character
                 }
             }
         }
+    }
+    public void increaseHealth(int amount) {
+        this.life = Math.min(this.life + amount, maxLife);  // Crește viața fără a depăși MAX_HEALTH
     }
 
     public void attack(List<AttackNPC> enemies) {

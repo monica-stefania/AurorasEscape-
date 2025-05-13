@@ -25,6 +25,7 @@ public class Assets {
     public static BufferedImage soldierLeft4, soldierRight4, soldierFront4, soldierBack4;
 
     public static BufferedImage key;
+    public static BufferedImage healthPotion;
     public static BufferedImage oldWomanLeft1, oldWomanRight1, oldWomanFront1, oldWomanBack1;
     public static BufferedImage oldWomanLeft2, oldWomanRight2, oldWomanFront2, oldWomanBack2;
     public static BufferedImage oldWomanLeft3, oldWomanRight3, oldWomanFront3, oldWomanBack3;
@@ -48,6 +49,7 @@ public class Assets {
         SpriteSheet keySheet = new SpriteSheet(ImageLoader.LoadImage("/textures/key.png"));
         SpriteSheet oldWomanSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/batrana_spritesheet.png"));
         SpriteSheet skelletonSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/skelleton.png"));
+        SpriteSheet potion = new SpriteSheet(ImageLoader.LoadImage("/textures/potions.png"));
         // Încarcă tileset-ul
         if (level == 1)
             tileset = ImageLoader.LoadImage("/textures/interior.png");
@@ -99,6 +101,7 @@ public class Assets {
         soldierBack4 = soldierSheet.crop(3, 0);
 
         key = keySheet.crop(0, 0);
+        healthPotion = potion.crop(1,1);
 
         oldWomanLeft1 = oldWomanSheet.crop(0, 3);
         oldWomanRight1 = oldWomanSheet.crop(0, 1);
