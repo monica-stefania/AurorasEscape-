@@ -1,25 +1,34 @@
 package PaooGame.Levels;
 
+import PaooGame.Effects.FloatingText;
+import PaooGame.Items.HealthPotion;
+import PaooGame.Items.Key;
 import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
 import PaooGame.Items.SoldierNPC;
 
 import java.awt.*;
+import java.util.Iterator;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Random;
 
 public class Level2 extends Level {
     private List<SoldierNPC> soldiers;
+    private List<HealthPotion> potions;
+    protected List<FloatingText> floatingTexts;
     private Random random;
 
     public Level2(RefLinks refLinks) {
         super(refLinks);
         soldiers = new ArrayList<>();
+        potions = new ArrayList<>();
+        floatingTexts = new ArrayList<>();
         random = new Random();
         loadLevel();
         spawnSoldiers();
+        spawnHealthPotions();
     }
 
     @Override
@@ -41,6 +50,22 @@ public class Level2 extends Level {
         super.update();
         for (SoldierNPC soldier : soldiers)
             soldier.Update();
+        Iterator<HealthPotion> iterator = potions.iterator();
+        while (iterator.hasNext()) {
+            HealthPotion potion = iterator.next();
+            potion.Update();
+            if (potion.isCollected()) {
+                // Adaugă textul plutitor exact unde era poțiunea
+                String hpText = "+" + potion.getHealthAmount() + " HP";
+                floatingTexts.add(new FloatingText(hpText, potion.GetX(), potion.GetY()));
+                iterator.remove(); // Elimină poțiunea
+            }
+        }
+        floatingTexts.removeIf(FloatingText::isFinished);
+        for (FloatingText ft : floatingTexts) {
+            ft.update();
+        }
+
     }
 
     @Override
@@ -48,6 +73,12 @@ public class Level2 extends Level {
         super.draw(g);
         for (SoldierNPC soldier : soldiers)
             soldier.Draw(g);
+        for (HealthPotion potion : potions) {
+            potion.Draw(g);
+        }
+        for (FloatingText ft : floatingTexts) {
+            ft.draw(g,refLinks.GetCamera());
+        }
     }
 
     @Override
@@ -70,8 +101,22 @@ public class Level2 extends Level {
             if(!refLinks.GetMap().checkCollision(bounds))
                 soldiers.add(new SoldierNPC(refLinks, x, y));
         }
+        refLinks.SetSoldiers(soldiers);
     }
 
+    private void spawnHealthPotions() {
+        int potiuni=0;
+        for (int i = 0; i < 10; i++) {
+            int x = random.nextInt(refLinks.GetMap().GetWidth()*Tile.TILE_WIDTH);
+            int y = random.nextInt(refLinks.GetMap().GetHeight() * Tile.TILE_HEIGHT);
+            Rectangle bounds = new Rectangle((int)x, (int)y, 48, 48);
+            if(!refLinks.GetMap().checkCollision(bounds)) {
+                potions.add(new HealthPotion(refLinks, x, y));
+                potiuni++;
+            }
+        }
+        System.out.println("Cate potiuni" + potiuni);
+    }
     @Override
     public void cleanUp() {
         soldiers.clear();

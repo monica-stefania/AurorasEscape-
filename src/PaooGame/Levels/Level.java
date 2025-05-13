@@ -1,5 +1,6 @@
 package PaooGame.Levels;
 
+import PaooGame.Effects.FloatingText;
 import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
 
@@ -33,5 +34,4 @@ public abstract class Level {
     public int GetHeight(){
         return currentMap.GetHeight();
     }
-
 }

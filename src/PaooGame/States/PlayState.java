@@ -1,14 +1,10 @@
 package PaooGame.States;
 
+import PaooGame.HUD.HealthBar;
 import PaooGame.Items.Hero;
-import PaooGame.Items.SoldierNPC;
-import PaooGame.Items.Key;
 import PaooGame.Levels.LevelManager;
 import PaooGame.RefLinks;
-import PaooGame.Tiles.Tile;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.awt.*;
 
 
@@ -18,7 +14,8 @@ import java.awt.*;
 public class PlayState extends State
 {
     private Hero hero;  /*!< Referinta catre obiectul animat erou (controlat de utilizator).*/
-    private LevelManager level;    /*!< Referinta catre nivelul curent.*/
+    private LevelManager level;/*!< Referinta catre nivelul curent.*/
+    private HealthBar healthBar;
     /*! \fn public PlayState(RefLinks refLink)
         \brief Constructorul de initializare al clasei
 
@@ -35,7 +32,8 @@ public class PlayState extends State
         ///Construieste harta jocului
         level = new LevelManager(refLink);
 
-
+        // Inițializăm HealthBar cu referința la erou
+        healthBar = new HealthBar(hero);
     }
 
 
@@ -47,7 +45,10 @@ public class PlayState extends State
     {
         level.update();
         hero.Update();
-
+        if (hero.getLife() <= 0) {
+            State.SetState(new DeathState(refLink));  // trecem la DeathState
+            return;
+        }
     }
 
     /*! \fn public void Draw(Graphics g)
@@ -60,6 +61,7 @@ public class PlayState extends State
     {
         level.draw(g);
         hero.Draw(g);
-
+        // Desenăm bara de viață
+        healthBar.Draw(g);  // Desenăm bara de viață după desenarea eroului
     }
 }
