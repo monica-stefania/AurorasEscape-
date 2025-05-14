@@ -1,5 +1,6 @@
 package PaooGame;
 
+import PaooGame.Items.AttackNPC;
 import PaooGame.Items.Hero;
 import PaooGame.Items.SoldierNPC;
 import PaooGame.Levels.Level;
@@ -24,6 +25,8 @@ public class RefLinks {
     private SoldierNPC soldier;
     private Map map;
     private List<SoldierNPC> soldiers;
+    private AttackNPC skelleton;
+    private List<AttackNPC> skelletons;
 
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.
@@ -34,7 +37,7 @@ public class RefLinks {
         this.game = game;
         this.camera = new Camera(this, 0, 0);
         this.soldiers = new ArrayList<>();
-
+        this.skelletons = new ArrayList<>();
     }
 
     /*! \fn public KeyManager GetKeyManager()
@@ -155,5 +158,13 @@ public class RefLinks {
 
     public List<SoldierNPC> GetSoldiers() {
         return soldiers;
+    }
+
+    public void SetSkelletons(List<AttackNPC> skelletons) {
+        this.skelletons = skelletons;
+    }
+
+    public List<AttackNPC> GetSkelletons() {
+        return skelletons;
     }
 }

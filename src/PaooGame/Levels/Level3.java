@@ -74,7 +74,10 @@ public class Level3 extends Level{
     }
 
     private void spawnSkelletons(){
-        for (int i = 0; i < 100; i++){
+        int count = 0;
+        int maxAttempts = 1000;
+        int attempts = 0;
+        while (count < 20 && attempts < maxAttempts){
             float x = random.nextInt(refLinks.GetMap().GetWidth() * Tile.TILE_WIDTH);
             float y = random.nextInt(refLinks.GetMap().GetHeight() * Tile.TILE_HEIGHT);
 
@@ -84,9 +87,15 @@ public class Level3 extends Level{
                     38,
                     38
             );
-            if(!refLinks.GetMap().checkCollision(bounds))
-                skelletons.add(new AttackNPC(refLinks,x,y));
+            if(!refLinks.GetMap().checkCollision(bounds)) {
+                skelletons.add(new AttackNPC(refLinks, x, y));
+                count++;
+            }
+            if(count == 20)
+                break;
+            attempts++;
         }
+        refLinks.SetSkelletons(skelletons);
     }
 
     @Override

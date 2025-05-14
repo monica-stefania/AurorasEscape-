@@ -26,10 +26,10 @@ public class AttackNPC extends Character {
         changeDirectionTime = 4.0f; // schimba directia la fiecare 2 secunde
 
 
-        normalBounds.x = 8;
+        normalBounds.x = 10;
         normalBounds.y =  16;
-        normalBounds.width  = 32;
-        normalBounds.height = 32;
+        normalBounds.width  = 28;
+        normalBounds.height = 30;
 
         BufferedImage[][] skelletonAssets = new BufferedImage[4][4];
         skelletonAssets[0] = new BufferedImage[]{Assets.skelletonFront1, Assets.skelletonFront2, Assets.skelletonFront3, Assets.skelletonFront4};

@@ -19,12 +19,12 @@ import PaooGame.Graphics.Assets;
         atacul (nu este implementat momentan)
         dreptunghiul de coliziune
  */
-public class Hero extends Character
-{
+public class Hero extends Character {
     protected int life = DEFAULT_LIFE;
     private long lastHitTime = 0;
     private final int hitCooldown = 1000; //1 secunda
     private final int attackCooldown = 500; //1 secunda
+
     /*! \fn public Hero(RefLinks refLink, float x, float y)
         \brief Constructorul de initializare al clasei Hero.
 
@@ -32,15 +32,14 @@ public class Hero extends Character
         \param x Pozitia initiala pe axa X a eroului.
         \param y Pozitia initiala pe axa Y a eroului.
      */
-    public Hero(RefLinks refLink, float x, float y)
-    {
+    public Hero(RefLinks refLink, float x, float y) {
         ///Apel al constructorului clasei de baza
-        super(refLink, x,y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
+        super(refLink, x, y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
         ///Seteaza imaginea de start a eroului
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
         normalBounds.x = 8; // Offset față de marginea stângă a sprite-ului
-        normalBounds.y =  16; // Offset față de marginea de sus a sprite-ului
-        normalBounds.width  = 32;  // Lățime hitbox
+        normalBounds.y = 16; // Offset față de marginea de sus a sprite-ului
+        normalBounds.width = 32;  // Lățime hitbox
         normalBounds.height = 32; // Înălțime hitbox
 
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea de atac
@@ -70,8 +69,7 @@ public class Hero extends Character
         \brief Actualizeaza pozitia si imaginea eroului.
      */
     @Override
-    public void Update()
-    {
+    public void Update() {
         ///Verifica daca a fost apasata o tasta
         GetInput();
         ///Actualizeaza pozitia
@@ -79,47 +77,43 @@ public class Hero extends Character
 
         refLink.GetCamera().centerOnEntity(this);
         ///Actualizeaza imaginea
-        if(xMove < 0) direction = 1; //left
+        if (xMove < 0) direction = 1; //left
         else if (xMove > 0) direction = 2; //right
         else if (yMove < 0) direction = 3; //up
         else if (yMove > 0) direction = 0; //down
 
         boolean isAttacking = refLink.GetKeyManager().space;
-        if(xMove != 0 || yMove != 0 || isAttacking)
+        if (xMove != 0 || yMove != 0 || isAttacking)
             updateAnimation(isAttacking);
         else
             animationIndex = 0;
 
         checkProximityToSoldiers();
+        //checkProximityToSkelletons();
     }
 
 
     /*! \fn private void GetInput()
         \brief Verifica daca a fost apasata o tasta din cele stabilite pentru controlul eroului.
      */
-    private void GetInput()
-    {
+    private void GetInput() {
         ///Implicit eroul nu trebuie sa se deplaseze daca nu este apasata o tasta
         xMove = 0;
         yMove = 0;
         ///Verificare apasare tasta "sus"
-        if(refLink.GetKeyManager().up)
-        {
+        if (refLink.GetKeyManager().up) {
             yMove = -speed;
         }
         ///Verificare apasare tasta "jos"
-        if(refLink.GetKeyManager().down)
-        {
+        if (refLink.GetKeyManager().down) {
             yMove = speed;
         }
         ///Verificare apasare tasta "left"
-        if(refLink.GetKeyManager().left)
-        {
+        if (refLink.GetKeyManager().left) {
             xMove = -speed;
         }
         ///Verificare apasare tasta "dreapta"
-        if(refLink.GetKeyManager().right)
-        {
+        if (refLink.GetKeyManager().right) {
             xMove = speed;
         }
     }
@@ -130,14 +124,14 @@ public class Hero extends Character
         \brief g Contextul grafi in care trebuie efectuata desenarea eroului.
      */
     @Override
-    public void Draw(Graphics g)
-    {
+    public void Draw(Graphics g) {
         Camera camera = refLink.GetCamera();
-        if(!refLink.GetKeyManager().space)
-            g.drawImage(animations[direction][animationIndex], (int)(x - camera.getxOffset()), (int)(y - camera.getyOffset()), width, height, null);
+        if (!refLink.GetKeyManager().space)
+            g.drawImage(animations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
         else
-            g.drawImage(attackAnimations[direction][animationIndex], (int)(x - camera.getxOffset()), (int)(y - camera.getyOffset()), width, height, null);
+            g.drawImage(attackAnimations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
     }
+
     @Override
     public void Move() {
         if (refLink.GetMap() == null) return;
@@ -147,8 +141,8 @@ public class Hero extends Character
 
         // Creează un nou dreptunghi pentru viitoarea poziție
         Rectangle futureBounds = new Rectangle(
-                (int)(newX + bounds.x),
-                (int)(newY + bounds.y),
+                (int) (newX + bounds.x),
+                (int) (newY + bounds.y),
                 bounds.width,
                 bounds.height
         );
@@ -157,22 +151,20 @@ public class Hero extends Character
         if (!refLink.GetMap().checkCollision(futureBounds)) {
             x = newX;
             y = newY;
-        }
-        else {
+        } else {
             // Încearcă doar mișcarea pe X
-            futureBounds.y = (int)(y + bounds.y);
+            futureBounds.y = (int) (y + bounds.y);
             if (!refLink.GetMap().checkCollision(futureBounds)) {
                 x = newX;
             }
 
             // Încearcă doar mișcarea pe Y
-            futureBounds.x = (int)(x + bounds.x);
-            futureBounds.y = (int)(newY + bounds.y);
+            futureBounds.x = (int) (x + bounds.x);
+            futureBounds.y = (int) (newY + bounds.y);
             if (!refLink.GetMap().checkCollision(futureBounds)) {
                 y = newY;
             }
         }
-
 
 
     }
@@ -187,8 +179,12 @@ public class Hero extends Character
                 height
         );
     }
-    public int getLife(){ return life; }
-    public void setLife(int life){
+
+    public int getLife() {
+        return life;
+    }
+
+    public void setLife(int life) {
         this.life = life;
     }
 
@@ -211,6 +207,27 @@ public class Hero extends Character
             }
         }
     }
+
+    private void checkProximityToSkelletons() {
+        List<AttackNPC> skelletons = refLink.GetSkelletons();
+        if (skelletons == null) return;
+
+        for (AttackNPC skelleton : skelletons) {
+            float dx = this.x - skelleton.GetX();
+            float dy = this.y - skelleton.GetY();
+            double distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < 38) {
+                long now = System.currentTimeMillis();
+                if (now - lastHitTime >= hitCooldown) {
+                    life -= 5;
+                    System.out.println("Eroul a fost atins! Viață rămasă: " + life);
+                    lastHitTime = now;
+                }
+            }
+        }
+    }
+
     public void increaseHealth(int amount) {
         this.life = Math.min(this.life + amount, maxLife);  // Crește viața fără a depăși MAX_HEALTH
     }
@@ -227,8 +244,8 @@ public class Hero extends Character
         // Dacă cooldown-ul a expirat, execută atacul
         lastHitTime = currentTime; // Resetează timerul
         Rectangle attackArea = new Rectangle(
-                (int)(x + attackBounds.x),
-                (int)(y + attackBounds.y),
+                (int) (x + attackBounds.x),
+                (int) (y + attackBounds.y),
                 attackBounds.width,
                 attackBounds.height
         );
