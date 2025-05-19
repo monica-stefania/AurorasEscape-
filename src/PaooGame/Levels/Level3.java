@@ -50,12 +50,17 @@ public class Level3 extends Level{
         if (npc != null) {
             npc.Update();
         }
-        for(AttackNPC skelleton : skelletons)
+
+        for(AttackNPC skelleton : skelletons) {
             skelleton.Update();
+        }
+
 
         if (refLinks.GetKeyManager().space) {
             refLinks.GetHero().attack(skelletons);
         }
+
+        skelletons.removeIf(skelleton -> !skelleton.isAlive());
     }
 
     @Override

@@ -89,7 +89,7 @@ public class Hero extends Character {
             animationIndex = 0;
 
         checkProximityToSoldiers();
-        //checkProximityToSkelletons();
+        checkProximityToSkelletons();
     }
 
 
@@ -217,7 +217,7 @@ public class Hero extends Character {
             float dy = this.y - skelleton.GetY();
             double distance = Math.sqrt(dx * dx + dy * dy);
 
-            if (distance < 38) {
+            if (distance < 48) {
                 long now = System.currentTimeMillis();
                 if (now - lastHitTime >= hitCooldown) {
                     life -= 5;

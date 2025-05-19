@@ -68,16 +68,6 @@ public class SoldierNPC extends Character {
         g.drawImage(animations[direction][animationIndex], (int) (x - refLink.GetCamera().getxOffset()), (int) (y - refLink.GetCamera().getyOffset()), width, height, null);
     }
 
-//    private boolean checkTileCollision(float xOffset, float yOffset)
-//    {
-//        //verificam coliziunile cu tileurile solide
-//        int nextX = (int) (x + xOffset + bounds.x) / Tile.TILE_WIDTH;
-//        int nextY = (int) (y + yOffset + bounds.y) / Tile.TILE_HEIGHT;
-//
-//        // verifica daca tileul urmator este solid
-//        Tile nextTile = refLink.GetMap().GetBaseTile(nextX, nextY);
-//        return nextTile != null && nextTile.IsSolid();
-//    }
 
     @Override
     public void Move() {

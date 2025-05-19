@@ -19,6 +19,7 @@ public class KeyManager implements KeyListener {
     public boolean esc;
     public boolean enter;
     public boolean space;
+    public boolean f5;
 
     /*! \fn public KeyManager()
         \brief Constructorul clasei.
@@ -37,6 +38,7 @@ public class KeyManager implements KeyListener {
         esc = keys[KeyEvent.VK_ESCAPE];
         enter = keys[KeyEvent.VK_ENTER];
         space = keys[KeyEvent.VK_SPACE];
+        f5 = keys[KeyEvent.VK_F5];
     }
 
 

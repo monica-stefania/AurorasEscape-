@@ -6,6 +6,7 @@ import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
 import PaooGame.Items.Key;
 
+
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +24,6 @@ public class Level1 extends Level{
         collectedKeys = 0;
         loadLevel();
         spawnKeys();
-        System.out.println("Keys spawned: " + keys.size()); // Debug
     }
     @Override
     public void loadLevel(){
@@ -50,19 +50,21 @@ public class Level1 extends Level{
         keys.add(new Key(refLinks, 5 * Tile.TILE_WIDTH, 3 * Tile.TILE_HEIGHT));
         keys.add(new Key(refLinks, 15 * Tile.TILE_WIDTH, 8 * Tile.TILE_HEIGHT));
         keys.add(new Key(refLinks, 10 * Tile.TILE_WIDTH, 15 * Tile.TILE_HEIGHT));
+        refLinks.SetKeys(keys);
     }
     @Override
     public void update() {
         super.update();
-        List<Key> keysToRemove = new ArrayList<>();
         for (Key key : keys) {
             key.Update();
             if (key.isCollected()) {
                 collectedKeys++;
-                keysToRemove.add(key);
             }
         }
-        keys.removeAll(keysToRemove);
+
+        keys.removeIf(key-> key.isCollected());
+        System.out.println(keys.size());
+
         // Verificare dacă jucătorul încearcă să iasă fără suficiente chei
         if (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT && collectedKeys < 3) {
             message = "Ai nevoie de 3 chei pentru a trece la nivelul urmator!";
@@ -115,5 +117,6 @@ public class Level1 extends Level{
     public void cleanUp() {
         keys.clear();
     }
+    
 
 }

@@ -2,12 +2,12 @@ package PaooGame;
 
 import PaooGame.GameWindow.Camera;
 import PaooGame.GameWindow.GameWindow;
-import PaooGame.Graphics.Assets;
 import PaooGame.Input.KeyManager;
 import PaooGame.Levels.LevelManager;
 import PaooGame.States.*;
-import PaooGame.Tiles.Tile;
-import PaooGame.Tiles.TileManager;
+import PaooGame.Items.Hero;
+import PaooGame.DataBase.database;
+import PaooGame.Levels.*;
 
 import java.awt.*;
 import java.awt.image.BufferStrategy;
@@ -104,6 +104,7 @@ public class Game implements Runnable
         Sunt construite elementele grafice (assets): dale, player, elemente active si pasive.
 
      */
+
     private void InitGame()
     {
         /// Este construita fereastra grafica.
@@ -112,7 +113,7 @@ public class Game implements Runnable
         wnd.GetWndFrame().addKeyListener(keyManager);
         ///Se construieste obiectul de tip shortcut ce va retine o serie de referinte catre elementele importante din program.
         refLink = new RefLinks(this);
-        refLink.SetLevelManager(new LevelManager(refLink));
+        refLink.SetLevelManager(new LevelManager(refLink, 1, true));
         camera = new Camera(refLink, 0, 0);
         refLink.SetCamera(camera);
 

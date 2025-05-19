@@ -2,8 +2,10 @@ package PaooGame;
 
 import PaooGame.Items.AttackNPC;
 import PaooGame.Items.Hero;
+import PaooGame.Items.Key;
 import PaooGame.Items.SoldierNPC;
 import PaooGame.Levels.Level;
+import PaooGame.Levels.Level1;
 import PaooGame.Levels.LevelManager;
 import PaooGame.Maps.Map;
 import PaooGame.GameWindow.Camera;
@@ -25,8 +27,8 @@ public class RefLinks {
     private SoldierNPC soldier;
     private Map map;
     private List<SoldierNPC> soldiers;
-    private AttackNPC skelleton;
     private List<AttackNPC> skelletons;
+    private List<Key> keys;
 
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.
@@ -167,4 +169,13 @@ public class RefLinks {
     public List<AttackNPC> GetSkelletons() {
         return skelletons;
     }
+
+    public void SetKeys(List<Key> keys) {
+        this.keys = keys;
+    }
+
+    public List<Key> GetKeys() {
+        return keys;
+    }
+
 }
