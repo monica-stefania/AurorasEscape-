@@ -1,5 +1,6 @@
 package PaooGame.Maps;
 
+import PaooGame.Items.SoldierNPC;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
 import PaooGame.Tiles.TileManager;

@@ -30,9 +30,9 @@ public class HealthPotion extends Item{
     @Override
     public void Update() {
         // Verifică dacă eroul colectează elixirul (intersecție cu eroarea)
-        bounds.x = (int) (x - refLink.GetCamera().getxOffset()) + normalBounds.x;
-        bounds.y = (int) (y - refLink.GetCamera().getyOffset()) + normalBounds.y;
-        if (refLink.GetHero().getBounds().intersects(this.bounds) && !collected) {
+        //bounds.x = (int) (x - refLink.GetCamera().getxOffset()) + normalBounds.x;
+        //bounds.y = (int) (y - refLink.GetCamera().getyOffset()) + normalBounds.y;
+        if (refLink.GetHero().getBounds().intersects(bounds) && !collected) {
             collected = true;
             refLink.GetHero().increaseHealth(healthAmount);// Crește viața eroului
         }
