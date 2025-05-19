@@ -147,7 +147,7 @@ public class Map {
         ///Se stabileste inaltimea hartii in numar de dale
         height = size[1];
 
-        System.out.println("Dimensiuni hartă: " + width + "x" + height);
+//        System.out.println("Dimensiuni hartă: " + width + "x" + height);
 
         ///Se construieste matricea de coduri de dale
         baseLayer = new int[width][height];

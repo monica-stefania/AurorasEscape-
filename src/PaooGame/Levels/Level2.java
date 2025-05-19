@@ -87,7 +87,10 @@ public class Level2 extends Level {
     }
 
     private void spawnSoldiers() {
-        for (int i = 0; i < 50; i++) {
+        int count = 0;
+        int maxAttempts = 1000;
+        int attempts = 0;
+        while (count < 50 && attempts < maxAttempts) {
             float x = random.nextInt(refLinks.GetMap().GetWidth() * Tile.TILE_WIDTH);
             float y = random.nextInt(refLinks.GetMap().GetHeight() * Tile.TILE_HEIGHT);
 
@@ -97,8 +100,14 @@ public class Level2 extends Level {
                     28,
                     30
             );
-            if(!refLinks.GetMap().checkCollision(bounds) && !bounds.intersects(refLinks.GetHero().getBounds()))
+
+            if(!refLinks.GetMap().checkCollision(bounds) && !bounds.intersects(refLinks.GetHero().getBounds())) {
                 soldiers.add(new SoldierNPC(refLinks, x, y));
+                count++;
+            }
+            if(count == 50)
+                break;
+            attempts++;
         }
         refLinks.SetSoldiers(soldiers);
     }

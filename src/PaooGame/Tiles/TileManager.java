@@ -21,7 +21,7 @@ public class TileManager {
         try {
             // Resetăm toate tile-urile înainte de a încărca noi tile-uri
             Tile.resetTiles();
-            System.out.println("Tile-uri resetate pentru nivelul " + level);
+//            System.out.println("Tile-uri resetate pentru nivelul " + level);
             // Încarcă tile-urile normale
             Tile.loadTilesFromTileset(Assets.tileset);
             // Încarcă proprietățile solide din fișierul JSON al tileset-ului
