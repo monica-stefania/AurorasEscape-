@@ -1,23 +1,31 @@
 package PaooGame.Items;
 
 import PaooGame.Graphics.Assets;
+import PaooGame.Questions.Question;
+import PaooGame.Questions.QuestionBank;
 import PaooGame.RefLinks;
+import PaooGame.States.QuestionState;
+import PaooGame.States.State;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
+import java.util.List;
 
 public class Key extends Item{
     private boolean collected;
     private BufferedImage imgKey;
+    private boolean isNearHero = false;
+    private static final QuestionBank questionBank = new QuestionBank();
+
 
     public Key(RefLinks refLink, float x, float y)
     {
         super(refLink, x, y, Assets.key.getWidth(), Assets.key.getHeight());
         collected = false;
         imgKey = Assets.key;
-
         //Setam bounds-ul pentru coliziune
-        normalBounds = new Rectangle(8,8,width-16,height-16);
+        normalBounds = new Rectangle(8,8,width-8,height-8);
         bounds = normalBounds;
     }
 
@@ -34,25 +42,45 @@ public class Key extends Item{
     @Override
     public Rectangle getBounds()
     {
-        return new Rectangle(
-                (int) (x - refLink.GetCamera().getxOffset()),
-                (int) (y - refLink.GetCamera().getyOffset()),
-                width,
-                height
-        );
+        return new Rectangle((int)x + bounds.x , (int)y + bounds.y, bounds.width, bounds.height);
+
     }
 
     @Override
     public void Update()
     {
-        if(!collected && refLink.GetHero().getBounds().intersects(getBounds()))
-            collect();
+        if(!collected) {
+            isNearHero = refLink.GetHero().getBounds().intersects(getBounds());
+            if (isNearHero && refLink.GetKeyManager().e) {
+                Question question = questionBank.getRandomQuestion();
+                if (question != null) {
+                    State.SetPreviousState(State.GetState());
+                    State.SetState(new QuestionState(refLink, question, this));
+                }
+            }
+        }
     }
 
     @Override
     public void Draw(Graphics g)
     {
-        if(!collected)
-            g.drawImage(imgKey,(int)(x - refLink.GetCamera().getxOffset()),(int)(y - refLink.GetCamera().getyOffset()),width,height,null);
+        if(!collected) {
+            g.setColor(Color.RED);
+            Rectangle keyBounds = getBounds();
+            g.drawRect((int)(keyBounds.x - refLink.GetCamera().getxOffset()),
+                    (int)(keyBounds.y - refLink.GetCamera().getyOffset()),
+                    keyBounds.width, keyBounds.height);
+            g.drawImage(imgKey, (int) (x - refLink.GetCamera().getxOffset()), (int) (y - refLink.GetCamera().getyOffset()), width, height, null);
+        }
+
+       // Afișăm un mesaj dacă jucătorul este aproape
+        if (isNearHero) {
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("Arial", Font.BOLD, 20));
+            g.drawString("Apasă E pentru a răspunde la întrebare!",
+                    (int) (x - refLink.GetCamera().getxOffset()),
+                    (int) (y - refLink.GetCamera().getyOffset() - 20)
+            );
+        }
     }
 }
