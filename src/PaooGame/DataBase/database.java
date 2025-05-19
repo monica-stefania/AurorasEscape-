@@ -4,7 +4,7 @@ package PaooGame.DataBase;
 import java.sql.*;
 
 public class database {
-    private static final String SAVE_URL = "jdbc:sqlite:D:/AN2/Joc/paoo-proiect-1211b_luca_talmaciu/src/gameProgress.db";
+    private static final String SAVE_URL = "jdbc:sqlite:gameProgress.db";
 
     public static void initializeTable() {
         Connection conn = null;
@@ -18,8 +18,8 @@ public class database {
                     "level INTEGER NOT NULL," +
                     "hero_x REAL NOT NULL," +
                     "hero_y REAL NOT NULL," +
-                    "hero_life INTEGER NOT NULL,"+
-                    "lvl1_keys INTEGER NOT NULL)";
+                    "hero_life INTEGER NOT NULL)";
+                    //"lvl1_keys INTEGER NOT NULL)";
 
             stmt.execute(sql);
             System.out.println("Baza de date creata cu succes");
