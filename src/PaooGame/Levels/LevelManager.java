@@ -2,8 +2,11 @@ package PaooGame.Levels;
 
 import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
+import PaooGame.States.MenuState;
 import PaooGame.Tiles.TileManager;
+import PaooGame.DataBase.database;
 
+import javax.swing.*;
 import java.awt.*;
 
 public class LevelManager {
@@ -12,12 +15,16 @@ public class LevelManager {
     private int currentLevelNumber;
 
     private static final int maxLevels = 3;
-    public LevelManager(RefLinks refLinks){
+
+    public LevelManager(RefLinks refLinks, int startingLevel , boolean resetPosition){
         this.refLinks = refLinks;
-        this.currentLevelNumber = 1;
-        loadLevel(currentLevelNumber);
+        this.currentLevelNumber = startingLevel;
+        loadLevel(startingLevel, resetPosition);
     }
-    public void loadLevel(int levelNumber){
+
+
+    public void loadLevel(int levelNumber, boolean resetPosition){
+
         if (currentLevel != null)
             currentLevel.cleanUp(); // Curăță resursele nivelului anterior
         Assets.Init(levelNumber);
@@ -37,19 +44,20 @@ public class LevelManager {
                 throw new IllegalArgumentException("Nivel invalid: " + levelNumber);
         }
 
+
         currentLevelNumber = levelNumber;
 
         // Centrare camera doar daca avem erou
-        if (refLinks.GetHero() != null) {
+        if (refLinks.GetHero() != null && resetPosition) {
             Point startPos = currentLevel.getHeroStartPosition();
             refLinks.GetHero().SetX(startPos.x);
             refLinks.GetHero().SetY(startPos.y);
             refLinks.GetCamera().centerOnEntity(refLinks.GetHero());
         }
-        System.out.println("Încărcat nivel " + levelNumber +
-                " cu dimensiuni: " +
-                currentLevel.getCurrentMap().GetWidth() + "x" +
-                currentLevel.getCurrentMap().GetHeight());
+//        System.out.println("Încărcat nivel " + levelNumber +
+//                " cu dimensiuni: " +
+//                currentLevel.getCurrentMap().GetWidth() + "x" +
+//                currentLevel.getCurrentMap().GetHeight());
 
     }
     public void update() {
@@ -66,7 +74,7 @@ public class LevelManager {
             return;
         }
         currentLevelNumber++;
-        loadLevel(currentLevelNumber);
+        loadLevel(currentLevelNumber, true);
     }
     public void draw(Graphics g) {
         currentLevel.draw(g);

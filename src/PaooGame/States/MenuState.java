@@ -1,7 +1,9 @@
 package PaooGame.States;
-import PaooGame.GameWindow.GameWindow;
 import PaooGame.Graphics.ImageLoader;
 import PaooGame.RefLinks;
+import PaooGame.DataBase.LoadGame;
+import PaooGame.DataBase.database;
+
 import java.awt.*;
 import java.awt.image.BufferedImage;
 /*! \class public class MenuState extends State
@@ -21,7 +23,6 @@ public class MenuState extends State
     private long lastKeyPressTime = 0; //intarzieri miscare prin meniu
     private final long keyCooldown = 250; //intarzieri miscare prin meniu
 
-    private int width;
     /*! \fn public MenuState(RefLinks refLink)
         \brief Constructorul de initializare al clasei.
 
@@ -34,6 +35,7 @@ public class MenuState extends State
         super(refLink);
         titleFont = new Font("Times New Roman", Font.BOLD, 48);
         optionFont = new Font("Times New Roman", Font.PLAIN, 24);
+        database.initializeTable();
     }
     /*! \fn public void Update()
         \brief Actualizeaza starea curenta a meniului.
@@ -71,7 +73,12 @@ public class MenuState extends State
                 State.SetState(new PlayState(refLink));
                 break;
             case 1:
-                System.out.println("Load Game");
+                LoadGame savedGame = database.loadLatestSave();
+                if (savedGame != null) {
+                    State.SetState(new PlayState(refLink, savedGame));
+                } else {
+                    System.out.println("No saved game found!");
+                }
                 break;
             case 2:
                 System.exit(0);

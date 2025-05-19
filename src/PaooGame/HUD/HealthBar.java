@@ -60,11 +60,11 @@ public class HealthBar {
      */
     private Color getLifeColor(int lifePercentage) {
         if (lifePercentage > 60) {
-            return new Color(46, 204, 113); // Verde (sănătos)
+            return new Color(46, 204, 113); // Verde
         } else if (lifePercentage > 30) {
-            return new Color(241, 196, 15); // Galben (risc)
+            return new Color(241, 196, 15); // Galben
         } else {
-            return new Color(231, 76, 60); // Roșu (critica)
+            return new Color(231, 76, 60); // Roșu
         }
     }
 }

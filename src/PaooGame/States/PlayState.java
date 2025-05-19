@@ -4,6 +4,8 @@ import PaooGame.HUD.HealthBar;
 import PaooGame.Items.Hero;
 import PaooGame.Levels.LevelManager;
 import PaooGame.RefLinks;
+import PaooGame.DataBase.LoadGame;
+import PaooGame.DataBase.database;
 
 import java.awt.*;
 
@@ -30,9 +32,23 @@ public class PlayState extends State
         refLink.SetHero(hero);
 
         ///Construieste harta jocului
-        level = new LevelManager(refLink);
+        level = new LevelManager(refLink, 1, true);
 
         // Inițializăm HealthBar cu referința la erou
+        healthBar = new HealthBar(hero);
+    }
+
+    // constructor pentru joc salvat
+    public PlayState(RefLinks refLink, LoadGame savedGame) {
+        super(refLink);
+
+        // Create hero with saved position and health
+        hero = new Hero(refLink, savedGame.getDbHeroX(), savedGame.getDbHeroY());
+        hero.setLife(savedGame.getDbHeroHealth());
+        refLink.SetHero(hero);
+
+        // Load the saved level
+        level = new LevelManager(refLink, savedGame.getDblevel(), false);
         healthBar = new HealthBar(hero);
     }
 
@@ -45,10 +61,26 @@ public class PlayState extends State
     {
         level.update();
         hero.Update();
+
+        if (refLink.GetKeyManager().f5) {
+            saveGame();
+        }
+
         if (hero.getLife() <= 0) {
             State.SetState(new DeathState(refLink));  // trecem la DeathState
-            return;
+            level.getCurrentLevel().cleanUp();
         }
+    }
+
+    private void saveGame() {
+        int currentLevel = level.getCurrentLevelNumber();
+        LoadGame saveData = new LoadGame(
+                level.getCurrentLevelNumber(),
+                hero.GetX(),
+                hero.GetY(),
+                hero.getLife()
+        );
+        database.saveGame(saveData);
     }
 
     /*! \fn public void Draw(Graphics g)

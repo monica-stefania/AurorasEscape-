@@ -1,10 +1,12 @@
 package PaooGame;
 
+import PaooGame.Items.AttackNPC;
 import PaooGame.Items.Hero;
-import PaooGame.Items.Item;
+import PaooGame.Items.Key;
 import PaooGame.Items.SoldierNPC;
 import PaooGame.Items.StaticNPC;
 import PaooGame.Levels.Level;
+import PaooGame.Levels.Level1;
 import PaooGame.Levels.LevelManager;
 import PaooGame.Maps.Map;
 import PaooGame.GameWindow.Camera;
@@ -26,7 +28,8 @@ public class RefLinks {
     private SoldierNPC soldier;
     private Map map;
     private List<SoldierNPC> soldiers;
-    private List<Item> items;
+    private List<AttackNPC> skelletons;
+    private List<Key> keys;
     private StaticNPC staticNPC;
 
     /*! \fn public RefLinks(Game game)
@@ -38,7 +41,8 @@ public class RefLinks {
         this.game = game;
         this.camera = new Camera(this, 0, 0);
         this.soldiers = new ArrayList<>();
-        this.items = new ArrayList<>();
+        this.skelletons = new ArrayList<>();
+        this.keys = new ArrayList<>();
     }
 
     /*! \fn public KeyManager GetKeyManager()
@@ -167,4 +171,21 @@ public class RefLinks {
     public void SetStaticNPC(StaticNPC staticNPC) {
         this.staticNPC = staticNPC;
     }
+
+    public void SetSkelletons(List<AttackNPC> skelletons) {
+        this.skelletons = skelletons;
+    }
+
+    public List<AttackNPC> GetSkelletons() {
+        return skelletons;
+    }
+
+    public void SetKeys(List<Key> keys) {
+        this.keys = keys;
+    }
+
+    public List<Key> GetKeys() {
+        return keys;
+    }
+
 }
