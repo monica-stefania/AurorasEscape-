@@ -7,11 +7,17 @@ import PaooGame.Tiles.Tile;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.Random;
+import java.util.List;
 
 public class SoldierNPC extends Character {
     private Random random;
     private float moveTimer;
     private float changeDirectionTime;
+
+    private boolean isChasing = false;
+    private float chaseTimer = 0.0f;
+    private float maxChaseTime = 5.0f; // urmărire timp de 5 secunde
+
 
     public SoldierNPC(RefLinks refLink, float x, float y) {
         super(refLink, x, y, Tile.TILE_WIDTH, Tile.TILE_HEIGHT);
@@ -19,14 +25,14 @@ public class SoldierNPC extends Character {
         speed = 1.0f;
         random = new Random();
         moveTimer = 0;
-        changeDirectionTime = 4.0f; // schimba directia la fiecare 2 secunde
+        changeDirectionTime = 2.0f; // schimba directia la fiecare 2 secunde
 
-
-        normalBounds.x = 10;
-        normalBounds.y = 16;
-        normalBounds.width = 28;
-        normalBounds.height = 30;
-        setRandomDirection();
+        normalBounds.x = 8;
+        normalBounds.y = 8;
+        normalBounds.width = 32;
+        normalBounds.height = 32;
+        bounds = normalBounds;
+        //setRandomDirection();
 
         BufferedImage[][] soldierAssets = new BufferedImage[4][4];
         soldierAssets[0] = new BufferedImage[]{Assets.soldierFront1, Assets.soldierFront2, Assets.soldierFront3, Assets.soldierFront4};
@@ -39,11 +45,25 @@ public class SoldierNPC extends Character {
 
     @Override
     public void Update() {
-        moveTimer += 0.05f;
+        if (!isChasing && isHeroNearby()) {
+            startChasing();
+        }
+        if (isChasing) {
+            chaseTimer += 0.05f;
+            //setRandomDirection();
+            chaseHero(); // urmează eroul
 
-        if (moveTimer >= changeDirectionTime) {
-            setRandomDirection();
-            moveTimer = 0;
+            if (chaseTimer >= maxChaseTime) {
+                isChasing = false; // oprește urmărirea
+                moveTimer = changeDirectionTime; // forțează schimbarea direcției
+            }
+        } else {
+            moveTimer += 0.05f;
+
+            if (moveTimer >= changeDirectionTime) {
+                setRandomDirection();
+                moveTimer = 0;
+            }
         }
 
         updateAnimation(false);
@@ -66,8 +86,28 @@ public class SoldierNPC extends Character {
     @Override
     public void Draw(Graphics g) {
         g.drawImage(animations[direction][animationIndex], (int) (x - refLink.GetCamera().getxOffset()), (int) (y - refLink.GetCamera().getyOffset()), width, height, null);
+
+        // Desenează bounds-ul pentru debug
+        g.setColor(Color.RED);
+        g.drawRect(
+                (int)(x + bounds.x - refLink.GetCamera().getxOffset()),
+                (int)(y + bounds.y - refLink.GetCamera().getyOffset()),
+                bounds.width,
+                bounds.height
+        );
+
+        // Afișează direcția curentă
+        g.setColor(Color.WHITE);
+        g.drawString("Dir: " + direction,
+                (int)(x - refLink.GetCamera().getxOffset()),
+                (int)(y - refLink.GetCamera().getyOffset() - 10));
     }
 
+
+   @Override
+    public Rectangle getBounds() {
+        return new Rectangle((int) x + bounds.x, (int) y + bounds.y, bounds.width, bounds.height);
+    }
 
     @Override
     public void Move() {
@@ -83,14 +123,76 @@ public class SoldierNPC extends Character {
                 bounds.height
         );
 
+        Rectangle heroBounds = refLink.GetHero().getBounds();
+        boolean collidesWithHero = futureBounds.intersects(heroBounds);
+
         // Dacă nu există coliziune, aplică mișcarea
-        if (!refLink.GetMap().checkCollision(futureBounds)) {
+        if (!refLink.GetMap().checkCollision(futureBounds) &&
+                !checkCollisionWithOtherNPCs(futureBounds)) {
+            x = newX;
+            y = newY;
+        } else if (collidesWithHero) {
+            // Dacă se ciocnește DOAR cu eroul, continuă urmărirea
             x = newX;
             y = newY;
         } else {
-            // Coliziune -> schimbă direcția
             setRandomDirection();
-            moveTimer = 0; // resetăm timerul ca să nu se blocheze
+            moveTimer = 0;
+        }
+
+        System.out.println("Soldat x=" + x + ", y=" + y + ", se poate mișca: " + !refLink.GetMap().checkCollision(futureBounds));
+        System.out.println("Future bounds: " + futureBounds);
+        System.out.println("Tile collision: " + refLink.GetMap().checkCollision(futureBounds));
+        System.out.println("NPC collision: " + checkCollisionWithOtherNPCs(futureBounds));
+
+    }
+
+    private boolean checkCollisionWithOtherNPCs(Rectangle futureBounds) {
+        List<SoldierNPC> soldiers = refLink.GetSoldiers();
+        if (soldiers == null) return false;
+
+        for (SoldierNPC npc : soldiers) {
+            if (npc != this && npc.getBounds().intersects(futureBounds)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void startChasing() {
+        isChasing = true;
+        chaseTimer = 0;
+    }
+    private void chaseHero() {
+        float heroX = refLink.GetHero().GetX();
+        float heroY = refLink.GetHero().GetY();
+
+        float dx = heroX - x;
+        float dy = heroY - y;
+
+        float length = (float)Math.sqrt(dx * dx + dy * dy);
+
+        if (length != 0) {
+            xMove = (dx / length) * speed;
+            yMove = (dy / length) * speed;
+        }
+
+        // Actualizează direcția pentru animații
+        if (Math.abs(dx) > Math.abs(dy)) {
+            direction = (xMove < 0) ? 1 : 2; // stânga/dreapta
+        } else {
+            direction = (yMove < 0) ? 3 : 0; // sus/jos
         }
     }
+    private boolean isHeroNearby() {
+        float heroX = refLink.GetHero().GetX();
+        float heroY = refLink.GetHero().GetY();
+
+        float dx = heroX - x;
+        float dy = heroY - y;
+
+        float distance = (float) Math.sqrt(dx * dx + dy * dy);
+        return distance < 100; // distanță de detecție (ex: 100 pixeli)
+    }
+
 }

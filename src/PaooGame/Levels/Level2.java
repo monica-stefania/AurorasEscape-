@@ -101,7 +101,7 @@ public class Level2 extends Level {
                     30
             );
 
-            if(!refLinks.GetMap().checkCollision(bounds)) {
+            if(!refLinks.GetMap().checkCollision(bounds) && !bounds.intersects(refLinks.GetHero().getBounds())) {
                 soldiers.add(new SoldierNPC(refLinks, x, y));
                 count++;
             }

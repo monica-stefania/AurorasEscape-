@@ -19,7 +19,8 @@ import PaooGame.Graphics.Assets;
         atacul (nu este implementat momentan)
         dreptunghiul de coliziune
  */
-public class Hero extends Character {
+public class Hero extends Character
+{
     protected int life = DEFAULT_LIFE;
     private long lastHitTime = 0;
     private final int hitCooldown = 1000; //1 secunda
@@ -41,6 +42,7 @@ public class Hero extends Character {
         normalBounds.y = 16; // Offset față de marginea de sus a sprite-ului
         normalBounds.width = 32;  // Lățime hitbox
         normalBounds.height = 32; // Înălțime hitbox
+        bounds = normalBounds;
 
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea de atac
         attackBounds.x = 10;
@@ -130,6 +132,11 @@ public class Hero extends Character {
             g.drawImage(animations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
         else
             g.drawImage(attackAnimations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
+        g.setColor(Color.RED);
+        Rectangle keyBounds = getBounds();
+        g.drawRect((int)(keyBounds.x - refLink.GetCamera().getxOffset()),
+                (int)(keyBounds.y - refLink.GetCamera().getyOffset()),
+                keyBounds.width, keyBounds.height);
     }
 
     @Override
@@ -148,20 +155,20 @@ public class Hero extends Character {
         );
 
         // Verifică coliziunile
-        if (!refLink.GetMap().checkCollision(futureBounds)) {
+        if (!refLink.GetMap().checkCollision(futureBounds) && !checkCollisionWithNPCs(futureBounds)) {
             x = newX;
             y = newY;
         } else {
             // Încearcă doar mișcarea pe X
-            futureBounds.y = (int) (y + bounds.y);
-            if (!refLink.GetMap().checkCollision(futureBounds)) {
+            futureBounds.y = (int)(y + bounds.y);
+            if (!refLink.GetMap().checkCollision(futureBounds) && !checkCollisionWithNPCs(futureBounds)) {
                 x = newX;
             }
 
             // Încearcă doar mișcarea pe Y
-            futureBounds.x = (int) (x + bounds.x);
-            futureBounds.y = (int) (newY + bounds.y);
-            if (!refLink.GetMap().checkCollision(futureBounds)) {
+            futureBounds.x = (int)(x + bounds.x);
+            futureBounds.y = (int)(newY + bounds.y);
+            if (!refLink.GetMap().checkCollision(futureBounds) && !checkCollisionWithNPCs(futureBounds)) {
                 y = newY;
             }
         }
@@ -171,18 +178,10 @@ public class Hero extends Character {
 
     @Override
     public Rectangle getBounds() {
-        // Returnează poziția relativă la cameră
-        return new Rectangle(
-                (int) (x - refLink.GetCamera().getxOffset()),
-                (int) (y - refLink.GetCamera().getyOffset()),
-                width,
-                height
-        );
+        return new Rectangle((int)x + bounds.x, (int)y + bounds.y, bounds.width, bounds.height);
     }
 
-    public int getLife() {
-        return life;
-    }
+    public int getLife(){ return life; }
 
     public void setLife(int life) {
         this.life = life;
@@ -255,5 +254,24 @@ public class Hero extends Character {
                 enemy.takeDamage();
             }
         }
+    }
+
+    private boolean checkCollisionWithNPCs(Rectangle futureBounds) {
+        List<SoldierNPC> soldiers = refLink.GetSoldiers();
+        if (soldiers == null) return false;
+
+        for (SoldierNPC npc : soldiers) {
+            if (npc.getBounds().intersects(futureBounds)) {
+                return true;
+            }
+        }
+
+        StaticNPC npc = refLink.GetStaticNPC();
+        if(npc == null) return false;
+        if (npc.getBounds().intersects(futureBounds)) {
+                return true;
+        }
+
+        return false;
     }
 }

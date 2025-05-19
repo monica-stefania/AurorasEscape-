@@ -32,6 +32,15 @@ public abstract class State
         currentState = state;
     }
 
+    public static void SetPreviousState(State state)
+    {
+        previousState = state;
+        //currentState = state;
+    }
+    public static State GetPreviousState() {
+        return previousState;
+    }
+
     public static State GetState()
     {
         return currentState;

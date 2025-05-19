@@ -63,7 +63,6 @@ public class Level1 extends Level{
         }
 
         keys.removeIf(key-> key.isCollected());
-        System.out.println(keys.size());
 
         // Verificare dacă jucătorul încearcă să iasă fără suficiente chei
         if (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT && collectedKeys < 3) {

@@ -12,6 +12,7 @@ import java.awt.event.KeyListener;
  */
 public class KeyManager implements KeyListener {
     private boolean[] keys; /*!< Vector de flaguri pentru toate tastele. Tastele vor fi regasite dupa cod [0 - 255]*/
+    private char typedChar = 0;
     public boolean up;      /*!< Flag pentru tasta "sus" apasata.*/
     public boolean down;    /*!< Flag pentru tasta "jos" apasata.*/
     public boolean left;    /*!< Flag pentru tasta "stanga" apasata.*/
@@ -20,7 +21,7 @@ public class KeyManager implements KeyListener {
     public boolean enter;
     public boolean space;
     public boolean f5;
-
+    public boolean e;
     /*! \fn public KeyManager()
         \brief Constructorul clasei.
      */
@@ -39,6 +40,7 @@ public class KeyManager implements KeyListener {
         enter = keys[KeyEvent.VK_ENTER];
         space = keys[KeyEvent.VK_SPACE];
         f5 = keys[KeyEvent.VK_F5];
+        e = keys[KeyEvent.VK_E];
     }
 
 
@@ -70,6 +72,14 @@ public class KeyManager implements KeyListener {
      */
     @Override
     public void keyTyped(KeyEvent e) {
-
+        typedChar = e.getKeyChar();
+    }
+    public char getTypedCharacter() {
+        char c = typedChar;
+        typedChar = 0;
+        return c;
+    }
+    public void resetTypedCharacter() {
+        typedChar = 0;
     }
 }

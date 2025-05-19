@@ -37,7 +37,8 @@ public class Level3 extends Level{
                 "Succes, prințeso!"
         };
 
-        this.npc = new StaticNPC(refLinks, (float)2* Tile.TILE_WIDTH, (float)22*Tile.TILE_HEIGHT, npcDialogues);
+        this.npc = new StaticNPC(refLinks, (float)2* Tile.TILE_WIDTH, (float)21*Tile.TILE_HEIGHT, npcDialogues);
+        refLinks.SetStaticNPC(npc);
     }
     @Override
     public boolean isCompleted() {

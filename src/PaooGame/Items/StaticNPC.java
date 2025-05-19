@@ -19,11 +19,11 @@ public class StaticNPC extends Character {
         this.dialogues = dialogues;
         this.currentDialogue = 0;
         this.isShowingMessage = false;
-        normalBounds.x = 10;
-        normalBounds.y = 16;
-        normalBounds.width = 28;
-        normalBounds.height = 30;
-
+        normalBounds.x = 8;
+        normalBounds.y = 8;
+        normalBounds.width = 32;
+        normalBounds.height = 32;
+        bounds = normalBounds;
         BufferedImage[][] npcAssets = new BufferedImage[4][4];
         npcAssets[0] = new BufferedImage[]{Assets.oldWomanFront1, Assets.oldWomanFront2, Assets.oldWomanFront3, Assets.oldWomanFront4};
         npcAssets[1] = new BufferedImage[]{Assets.oldWomanLeft1, Assets.oldWomanLeft2, Assets.oldWomanLeft3, Assets.oldWomanLeft4};
@@ -64,6 +64,11 @@ public class StaticNPC extends Character {
         if (isShowingMessage) {
             drawSpeechBubble(g);
         }
+        g.setColor(Color.RED);
+        Rectangle keyBounds = getBounds();
+        g.drawRect((int)(keyBounds.x - refLink.GetCamera().getxOffset()),
+                (int)(keyBounds.y - refLink.GetCamera().getyOffset()),
+                keyBounds.width, keyBounds.height);
     }
 
     public void interact() {
@@ -72,29 +77,29 @@ public class StaticNPC extends Character {
     }
 
     private void drawSpeechBubble(Graphics g) {
-        String message = dialogues[currentDialogue];
+        String message = dialogues[currentDialogue]; //ia textul curent din lista de dialoguri
         FontMetrics fm = g.getFontMetrics();
-        int textWidth = fm.stringWidth(message);
+        int textWidth = fm.stringWidth(message);     //masoara latimea textului in pixeli
         int bubbleWidth = Math.max(textWidth + 20, 100);
         int bubbleHeight = 40;
         int arrowHeight = 10;
-
+        //calculam pozitia bubble speech-ului pe ecran pentru a fi pozitionat deasupra npc-ului
         int bubbleX = (int) (x - refLink.GetCamera().getxOffset() + width / 2 - bubbleWidth / 2);
         int bubbleY = (int) (y - refLink.GetCamera().getyOffset() - bubbleHeight - arrowHeight);
-
+        //desenam dreptunghiul alb cu colturile rotunjite
         g.setColor(Color.WHITE);
         g.fillRoundRect(bubbleX, bubbleY, bubbleWidth, bubbleHeight, 20, 20);
-
+        //desenam o sageata triunghiulara orientata in jos, care ies din balon si arata spre npc
         int[] xPoints = {bubbleX + bubbleWidth / 2 - 5, bubbleX + bubbleWidth / 2 + 5, bubbleX + bubbleWidth / 2};
         int[] yPoints = {bubbleY + bubbleHeight, bubbleY + bubbleHeight, bubbleY + bubbleHeight + arrowHeight};
         g.fillPolygon(xPoints, yPoints, 3);
-
+        //adauga contur negru balonului si sagetii
         g.setColor(Color.BLACK);
         g.drawRoundRect(bubbleX, bubbleY, bubbleWidth, bubbleHeight, 20, 20);
         g.drawPolygon(xPoints, yPoints, 3);
-
-        int textX = bubbleX + (bubbleWidth - textWidth) / 2;
-        int textY = bubbleY + bubbleHeight / 2 + fm.getAscent() / 2 - 2;
+        //calculam pozitia la care trebuie scris textul, astfel incat sa fie centrat in balon
+        int textX = bubbleX + (bubbleWidth - textWidth) / 2;    //cât să înceapa textul ca să fie centrat pe orizontala
+        int textY = bubbleY + bubbleHeight / 2 + fm.getAscent() / 2 - 2; //vertical, se folosește fm.getAscent() pentru a-l alinia inauntru.
         g.setFont(new Font("Arial", Font.PLAIN, 12));
         g.drawString(message, textX, textY);
     }
@@ -115,4 +120,10 @@ public class StaticNPC extends Character {
             direction = (dy > 0) ? 0 : 3; // Down : Up
         }
     }
+
+    @Override
+    public Rectangle getBounds() {
+        return new Rectangle((int) x + bounds.x, (int) y + bounds.y, bounds.width, bounds.height);
+    }
+
 }
