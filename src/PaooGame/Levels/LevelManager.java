@@ -4,7 +4,6 @@ import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
 import PaooGame.States.MenuState;
 import PaooGame.Tiles.TileManager;
-import PaooGame.DataBase.database;
 
 import javax.swing.*;
 import java.awt.*;

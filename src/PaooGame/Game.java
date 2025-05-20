@@ -6,7 +6,6 @@ import PaooGame.Input.KeyManager;
 import PaooGame.Levels.LevelManager;
 import PaooGame.States.*;
 import PaooGame.Items.Hero;
-import PaooGame.DataBase.database;
 import PaooGame.Levels.*;
 
 import java.awt.*;

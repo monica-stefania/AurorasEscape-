@@ -2,12 +2,16 @@ package PaooGame.States;
 
 import PaooGame.HUD.HealthBar;
 import PaooGame.Items.Hero;
+import PaooGame.Levels.Level3;
 import PaooGame.Levels.LevelManager;
 import PaooGame.RefLinks;
 import PaooGame.DataBase.LoadGame;
 import PaooGame.DataBase.database;
+import PaooGame.Levels.Level1;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /*! \class public class PlayState extends State
@@ -49,6 +53,18 @@ public class PlayState extends State
 
         // Load the saved level
         level = new LevelManager(refLink, savedGame.getDblevel(), false);
+
+        if (level.getCurrentLevel() instanceof Level1) {
+            List<Boolean> loadedKeysState = new ArrayList<>();
+            loadedKeysState.add(savedGame.isKeyCollected(0));
+            loadedKeysState.add(savedGame.isKeyCollected(1));
+            loadedKeysState.add(savedGame.isKeyCollected(2));
+            ((Level1)level.getCurrentLevel()).setCollectedKeys(loadedKeysState);
+        }
+        else if(level.getCurrentLevel() instanceof Level3){
+            ((Level3) level.getCurrentLevel()).setSkeletonsState(savedGame.getDbSkelletonsRemaining());
+        }
+
         healthBar = new HealthBar(hero);
     }
 
@@ -73,12 +89,33 @@ public class PlayState extends State
     }
 
     private void saveGame() {
-        int currentLevel = level.getCurrentLevelNumber();
+        List<Boolean> collectedKeys = new ArrayList<>();
+        int skeletonsRemaining = 20;
+
+        if (level.getCurrentLevel() instanceof Level1) {
+            Level1 level1 = (Level1) level.getCurrentLevel();
+            collectedKeys = level1.getCollectedKeys();
+        } else {
+            // Dacă nu e Level1, asigură-te că lista de chei are 3 elemente false
+            // pentru a evita IndexOutOfBoundsException la crearea LoadGame
+            collectedKeys.add(false);
+            collectedKeys.add(false);
+            collectedKeys.add(false);
+        }
+
+        if (level.getCurrentLevel() instanceof Level3) {
+            Level3 level3 = (Level3) level.getCurrentLevel();
+            skeletonsRemaining = level3.getSkeletonsRemaining();
+        }
         LoadGame saveData = new LoadGame(
                 level.getCurrentLevelNumber(),
                 hero.GetX(),
                 hero.GetY(),
-                hero.getLife()
+                hero.getLife(),
+                collectedKeys.get(0),
+                collectedKeys.get(1),
+                collectedKeys.get(2),
+                skeletonsRemaining
         );
         database.saveGame(saveData);
     }
