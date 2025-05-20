@@ -16,19 +16,25 @@ import java.util.Random;
 public class Key extends Item{
     private boolean collected;
     private BufferedImage imgKey;
+    private final int keyIndex; // Indexul cheii
     private boolean isNearHero = false;
     private static final QuestionBank questionBank = new QuestionBank();
     private int keyValue;
 
-    public Key(RefLinks refLink, float x, float y)
+    public Key(RefLinks refLink, float x, float y, int keyIndex)
     {
         super(refLink, x, y, Assets.key.getWidth(), Assets.key.getHeight());
+        this.keyIndex = keyIndex;
         collected = false;
         imgKey = Assets.key;
         //Setam bounds-ul pentru coliziune
         normalBounds = new Rectangle(8,8,width-8,height-8);
         bounds = normalBounds;
         this.keyValue = -1;
+    }
+
+    public int getKeyIndex() {
+        return keyIndex;
     }
 
     public void collect()

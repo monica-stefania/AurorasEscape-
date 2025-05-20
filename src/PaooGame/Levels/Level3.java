@@ -13,20 +13,22 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Random;
 
-public class Level3 extends Level{
+public class Level3 extends Level {
     private StaticNPC npc;
     private List<AttackNPC> skelletons;
     private Random random;
+    private int initialSkelletonsCount = 20;
 
-    public Level3(RefLinks refLinks){
+    public Level3(RefLinks refLinks) {
         super(refLinks);
         skelletons = new ArrayList<>();
         random = new Random();
         loadLevel();
-        spawnSkelletons();
+        spawnSkelletons(initialSkelletonsCount);
     }
+
     @Override
-    public void loadLevel(){
+    public void loadLevel() {
         currentMap = new Map(refLinks, "map3");
         refLinks.SetMap(currentMap);
         refLinks.SetMapWidth(currentMap.GetWidth());
@@ -38,14 +40,16 @@ public class Level3 extends Level{
                 "Succes, prințeso!"
         };
 
-        this.npc = new StaticNPC(refLinks, (float)2* Tile.TILE_WIDTH, (float)21*Tile.TILE_HEIGHT, npcDialogues);
+        this.npc = new StaticNPC(refLinks, (float) 2 * Tile.TILE_WIDTH, (float) 21 * Tile.TILE_HEIGHT, npcDialogues);
         refLinks.SetStaticNPC(npc);
     }
+
     @Override
     public boolean isCompleted() {
         // Verifică dacă jucătorul a atins o poziție specifică (ex: ușa de ieșire)
         return refLinks.GetHero().GetX() > 1000; // sau altă condiție
     }
+
     @Override
     public void update() {
         super.update();
@@ -53,17 +57,20 @@ public class Level3 extends Level{
             npc.Update();
         }
 
-        for(AttackNPC skelleton : skelletons) {
+        List<AttackNPC> skelletonsToUpdate = new ArrayList<>(skelletons);
+        for (AttackNPC skelleton : skelletonsToUpdate)
             skelleton.Update();
-        }
 
 
-        if (refLinks.GetKeyManager().space) {
-            refLinks.GetHero().attack(skelletons);
-        }
+        if(refLinks.GetKeyManager().space)
 
-        skelletons.removeIf(skelleton -> !skelleton.isAlive());
+    {
+        refLinks.GetHero().attack(skelletons);
     }
+
+        skelletons.removeIf(skelleton ->!skelleton.isAlive());
+}
+
 
     @Override
     public void draw(Graphics g) {
@@ -74,18 +81,23 @@ public class Level3 extends Level{
         for(AttackNPC skelleton : skelletons)
             if(skelleton.isAlive())
                 skelleton.Draw(g);
+
+        g.setColor(Color.RED);
+        g.setFont(new Font("Times New Roman", Font.BOLD, 20));
+        g.drawString("Scheleti ramasi: " + skelletons.size(), 30, 80); // Afiseaza inamicii ramasi
     }
     @Override
     public Point getHeroStartPosition(){
         return new Point(1*Tile.TILE_WIDTH, 20*Tile.TILE_HEIGHT);
     }
 
-    private void spawnSkelletons(){
+    private void spawnSkelletons(int ccountToSpawn){
+        cleanUp();
         int count = 0;
         int maxAttempts = 1000;
         int attempts = 0;
         Hero hero = refLinks.GetHero();
-        while (count < 20 && attempts < maxAttempts){
+        while (count < ccountToSpawn && attempts < maxAttempts){
             float x = random.nextInt(refLinks.GetMap().GetWidth() * Tile.TILE_WIDTH);
             float y = random.nextInt(refLinks.GetMap().GetHeight() * Tile.TILE_HEIGHT);
 
@@ -101,8 +113,6 @@ public class Level3 extends Level{
                 hero.registerObserver(skelleton); // Înregistrează scheletul ca observator
                 count++;
             }
-            if(count == 20)
-                break;
             attempts++;
         }
         refLinks.SetSkelletons(skelletons);
@@ -116,5 +126,15 @@ public class Level3 extends Level{
         }
         skelletons.clear();
         System.out.println("Level 3 cleanUp() called");
+    }
+
+
+    public int getSkeletonsRemaining() {
+        return skelletons.size();
+    }
+
+
+    public void setSkeletonsState(int remainingSkeletons) {
+        spawnSkelletons(remainingSkeletons);
     }
 }

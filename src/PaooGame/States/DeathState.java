@@ -3,16 +3,21 @@ package PaooGame.States;
 import PaooGame.Game;
 import PaooGame.GameWindow.GameWindow;
 import PaooGame.Graphics.ImageLoader;
+import PaooGame.Items.Hero;
 import PaooGame.RefLinks;
+import PaooGame.DataBase.database;
+import PaooGame.DataBase.LoadGame;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
 public class DeathState extends State {
     private BufferedImage background = ImageLoader.LoadImage("/textures/CastleBackground.png");
+    private Hero hero;
 
-    public DeathState(RefLinks refLink) {
-        super(refLink);
+        public DeathState(RefLinks refLink) {
+            super(refLink);
+            hero = refLink.GetHero();
     }
 
     @Override
@@ -20,6 +25,8 @@ public class DeathState extends State {
         // Dacă apasă Enter, reîncepe jocul
         if (refLink.GetKeyManager().enter) {
             State.SetState(new PlayState(refLink));
+            LoadGame loadGame = new LoadGame(1, refLink.GetHero().GetX(), refLink.GetHero().GetY(), 100, false, false, false, 0);
+            database.saveGame(loadGame);
         }
     }
 
@@ -55,4 +62,5 @@ public class DeathState extends State {
 
         g.drawString(instructionText, instrX, instrY);
     }
+
 }

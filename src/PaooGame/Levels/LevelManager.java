@@ -6,7 +6,6 @@ import PaooGame.States.MenuState;
 import PaooGame.States.State;
 import PaooGame.States.WinState;
 import PaooGame.Tiles.TileManager;
-import PaooGame.DataBase.database;
 
 import javax.swing.*;
 import java.awt.*;

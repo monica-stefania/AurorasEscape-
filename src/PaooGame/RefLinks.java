@@ -11,6 +11,7 @@ import PaooGame.Levels.LevelManager;
 import PaooGame.Maps.Map;
 import PaooGame.GameWindow.Camera;
 import PaooGame.Input.KeyManager;
+import PaooGame.DataBase.LoadGame;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -30,7 +31,9 @@ public class RefLinks {
     private List<SoldierNPC> soldiers;
     private List<AttackNPC> skelletons;
     private List<Key> keys;
+    private Key key;
     private StaticNPC staticNPC;
+    private LoadGame loadGame;
 
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.
@@ -186,6 +189,18 @@ public class RefLinks {
 
     public List<Key> GetKeys() {
         return keys;
+    }
+
+    public LoadGame GetloadGame(){return loadGame;}
+
+    public void SetloadGame(LoadGame loadGame){this.loadGame = loadGame;}
+
+    public void SetKey(Key key) {
+        this.key = key;
+    }
+
+    public Key GetKey() {
+        return key;
     }
 
 }

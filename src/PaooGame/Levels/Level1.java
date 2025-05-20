@@ -12,19 +12,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Level1 extends Level{
-    private List<Key> keys;
-    private int collectedKeys;
+    private List<Key> keys = new ArrayList<>();
+    private List<Boolean> collectedKeys = new ArrayList<>();
     private String message = "";
     private long messageTimer = 0;
     private static final int MESSAGE_DURATION = 1500; // în milisecunde
 
     public Level1(RefLinks refLinks){
         super(refLinks);
-        keys = new ArrayList<>();
-        collectedKeys = 0;
+        for (int i = 0; i < 3; i++) {
+            collectedKeys.add(false);
+        }
         loadLevel();
         spawnKeys();
     }
+
+    private static final int[][] KEY_POSITIONS = {
+            {5, 3},  // Cheia 1
+            {15, 8}, // Cheia 2
+            {10, 15} // Cheia 3
+    };
     @Override
     public void loadLevel(){
         currentMap = new Map(refLinks, "map1");
@@ -35,9 +42,12 @@ public class Level1 extends Level{
 
     @Override
     public boolean isCompleted() {
-        if(collectedKeys == 0 && (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT))
-            return true;
-        return false;
+        int count = 0;
+        for (boolean collected : collectedKeys) {
+            if (collected) count++;
+        }
+        return count == 3 && (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH &&
+                refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT);
     }
 
     @Override
@@ -47,25 +57,50 @@ public class Level1 extends Level{
 
     private void spawnKeys()
     {
-        keys.add(new Key(refLinks, 5 * Tile.TILE_WIDTH, 3 * Tile.TILE_HEIGHT));
-        keys.add(new Key(refLinks, 15 * Tile.TILE_WIDTH, 8 * Tile.TILE_HEIGHT));
-        keys.add(new Key(refLinks, 10 * Tile.TILE_WIDTH, 15 * Tile.TILE_HEIGHT));
+        keys.clear(); // Ștergem toate cheile existente
+        // Adăugăm doar cheile care nu au fost colectate
+        for (int i = 0; i < KEY_POSITIONS.length; i++) {
+            if (!collectedKeys.get(i)) {
+                int x = KEY_POSITIONS[i][0] * Tile.TILE_WIDTH;
+                int y = KEY_POSITIONS[i][1] * Tile.TILE_HEIGHT;
+                Key key = new Key(refLinks, x, y, i); // Pasăm indexul cheii
+                keys.add(key);
+            }
+        }
         refLinks.SetKeys(keys);
     }
+
+    public void setKeyCollected(int index) {
+        if (index >= 0 && index < collectedKeys.size()) {
+            collectedKeys.set(index, true);
+            // Eliminăm cheia din listă
+            keys.removeIf(key -> key.getKeyIndex() == index);
+        }
+    }
+
     @Override
     public void update() {
         super.update();
-        for (Key key : keys) {
+
+        // Facem o copie a listei pentru a evita ConcurrentModificationException
+        List<Key> keysToUpdate = new ArrayList<>(keys);
+        for (Key key : keysToUpdate) {
             key.Update();
             if (key.isCollected()) {
-                collectedKeys++;
+                setKeyCollected(key.getKeyIndex());
             }
         }
 
         keys.removeIf(key-> key.isCollected());
 
         // Verificare dacă jucătorul încearcă să iasă fără suficiente chei
-        if (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT && collectedKeys < 3) {
+        int collectedCount = 0;
+        for (boolean collected : collectedKeys) {
+            if (collected) collectedCount++;
+        }
+
+        // Verificare dacă jucătorul încearcă să iasă fără suficiente chei
+        if (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT && collectedCount < 3) {
             message = "Ai nevoie de 3 chei pentru a trece la nivelul urmator!";
             messageTimer = System.currentTimeMillis();
         }
@@ -76,9 +111,15 @@ public class Level1 extends Level{
         super.draw(g);
         for(Key key : keys)
             key.Draw(g);
+
+        int collectedCount = 0;
+        for (boolean collected : collectedKeys) {
+            if (collected) collectedCount++;
+        }
+
         g.setColor(Color.YELLOW);
         g.setFont(new Font("Times New Roman", Font.BOLD, 20));
-        g.drawString("Chei colectate: " + collectedKeys + "/3", 30, 50);
+        g.drawString("Chei colectate: " + collectedCount + "/3", 30, 50);
         // Desenare popup cu mesaj, dacă este activ
         if (!message.isEmpty() && System.currentTimeMillis() - messageTimer < MESSAGE_DURATION) {
             Graphics2D g2d = (Graphics2D) g;
@@ -116,6 +157,15 @@ public class Level1 extends Level{
     public void cleanUp() {
         keys.clear();
     }
-    
+
+    // Metode pentru salvare/încărcare
+    public List<Boolean> getCollectedKeys() {
+        return new ArrayList<>(collectedKeys); // Returnăm o copie
+    }
+
+    public void setCollectedKeys(List<Boolean> collectedKeys) {
+        this.collectedKeys = new ArrayList<>(collectedKeys);
+        spawnKeys(); // Respawn cheilor pe baza noilor date
+    }
 
 }

@@ -7,12 +7,16 @@ public class LoadGame {
     private float dbHeroX;//pozitia eroului pe axa x
     private float dbHeroY;//pozitia eroului pe axa y
     private int dbHeroHealth; // viata eroului
+    private boolean[] dbkeysCollected;
+    private int dbSkelletonsRemaining;
 
-    public LoadGame(int dblevel, float dbHeroX, float dbHeroY, int dbHeroHealth) {
+    public LoadGame(int dblevel, float dbHeroX, float dbHeroY, int dbHeroHealth, boolean key1, boolean key2, boolean key3, int dbSkelletonsRemaining) {
         this.dbHeroX = dbHeroX;
         this.dbHeroY = dbHeroY;
         this.dbHeroHealth = dbHeroHealth;
         this.dblevel = dblevel;
+        this.dbkeysCollected = new boolean[]{key1, key2, key3};
+        this.dbSkelletonsRemaining = dbSkelletonsRemaining;
     }
 
     public int getDblevel() {
@@ -47,4 +51,16 @@ public class LoadGame {
         this.dbHeroHealth = dbHeroHealth;
     }
 
+    public boolean isKeyCollected(int keyIndex) {
+        return dbkeysCollected[keyIndex];
+    }
+
+    public int getDbSkelletonsRemaining() {
+        return dbSkelletonsRemaining;
+    }
+
+
+    public void setDbSkeletonsRemaining(int dbSkelletonsRemaining) {
+        this.dbSkelletonsRemaining = dbSkelletonsRemaining;
+    }
 }
