@@ -3,10 +3,13 @@ package PaooGame.Levels;
 import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
 import PaooGame.States.MenuState;
+import PaooGame.States.State;
+import PaooGame.States.WinState;
 import PaooGame.Tiles.TileManager;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
 
 public class LevelManager {
     private Level currentLevel;
@@ -26,6 +29,8 @@ public class LevelManager {
 
         if (currentLevel != null)
             currentLevel.cleanUp(); // Curăță resursele nivelului anterior
+        if(refLinks.GetHero() != null)
+            refLinks.GetHero().clearObservers();
         Assets.Init(levelNumber);
         TileManager.Init(levelNumber);
 
@@ -69,7 +74,7 @@ public class LevelManager {
     public void goToNextLevel(){
         if(currentLevelNumber >= maxLevels)
         {
-            System.out.println("Joc completat");
+            State.SetState(new WinState(refLinks));
             return;
         }
         currentLevelNumber++;

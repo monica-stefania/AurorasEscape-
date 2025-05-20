@@ -10,6 +10,7 @@ import PaooGame.Levels.*;
 
 import java.awt.*;
 import java.awt.image.BufferStrategy;
+import java.util.logging.Level;
 
 /*! \class Game
     \brief Clasa principala a intregului proiect. Implementeaza Game - Loop (Update -> Draw)
@@ -72,7 +73,8 @@ public class Game implements Runnable
     private KeyManager keyManager;      /*!< Referinta catre obiectul care gestioneaza intrarile din partea utilizatorului.*/
     private RefLinks refLink;            /*!< Referinta catre un obiect a carui sarcina este doar de a retine diverse referinte pentru a fi usor accesibile.*/
     private Camera camera;
-
+    private Hero hero;
+    private LevelManager level;
     /*! \fn public Game(String title, int width, int height)
         \brief Constructor de initializare al clasei Game.
 

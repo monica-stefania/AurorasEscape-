@@ -91,6 +91,8 @@ public class Level1 extends Level{
             }
         }
 
+        keys.removeIf(key-> key.isCollected());
+
         // Verificare dacă jucătorul încearcă să iasă fără suficiente chei
         int collectedCount = 0;
         for (boolean collected : collectedKeys) {

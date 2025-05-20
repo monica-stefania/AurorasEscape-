@@ -41,6 +41,11 @@ public class Assets {
     public static BufferedImage skelletonLeft3, skelletonRight3, skelletonFront3, skelletonBack3;
     public static BufferedImage skelletonLeft4, skelletonRight4, skelletonFront4, skelletonBack4;
 
+    public static BufferedImage skelletonAttackFront1, skelletonAttackFront2, skelletonAttackFront3, skelletonAttackFront4;
+    public static BufferedImage skelletonAttackLeft1, skelletonAttackLeft2, skelletonAttackLeft3, skelletonAttackLeft4;
+    public static BufferedImage skelletonAttackRight1, skelletonAttackRight2, skelletonAttackRight3, skelletonAttackRight4;
+    public static BufferedImage skelletonAttackBack1, skelletonAttackBack2, skelletonAttackBack3, skelletonAttackBack4;
+
 
     /*! \fn public static void Init()
         \brief Functia initializaza referintele catre elementele grafice utilizate.
@@ -56,6 +61,7 @@ public class Assets {
         SpriteSheet skelletonSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/skelleton.png"));
         SpriteSheet princessAttackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/slash.png"));
         SpriteSheet potion = new SpriteSheet(ImageLoader.LoadImage("/textures/potions.png"));
+        SpriteSheet skelletonAttackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/skelleton_attack.png"));
         // Încarcă tileset-ul
         if (level == 1)
             tileset = ImageLoader.LoadImage("/textures/interior.png");
@@ -168,6 +174,27 @@ public class Assets {
         princessAttackRight4 = princessAttackSheet.crop(3, 3);
         princessAttackFront4 = princessAttackSheet.crop(3, 2);
         princessAttackBack4 = princessAttackSheet.crop(3, 0);
+
+        skelletonAttackLeft1 = skelletonAttackSheet.crop(0,1);
+        skelletonAttackRight1 = skelletonAttackSheet.crop(0,3);
+        skelletonAttackFront1 = skelletonAttackSheet.crop(0, 2);
+        skelletonAttackBack1 = skelletonAttackSheet.crop(0,0);
+
+        skelletonAttackLeft2 = skelletonAttackSheet.crop(1, 1);
+        skelletonAttackRight2 = skelletonAttackSheet.crop(1, 3);
+        skelletonAttackFront2 = skelletonAttackSheet.crop(1, 2);
+        skelletonAttackBack2 = skelletonAttackSheet.crop(1, 0);
+
+        skelletonAttackLeft3 = skelletonAttackSheet.crop(2, 1);
+        skelletonAttackRight3 = skelletonAttackSheet.crop(2, 3);
+        skelletonAttackFront3 = skelletonAttackSheet.crop(2,2);
+        skelletonAttackBack3 = skelletonAttackSheet.crop(2, 0);
+
+        skelletonAttackLeft4 = skelletonAttackSheet.crop(3, 1);
+        skelletonAttackRight4 = skelletonAttackSheet.crop(3, 3);
+        skelletonAttackFront4 = skelletonAttackSheet.crop(3, 2);
+        skelletonAttackBack4 = skelletonAttackSheet.crop(3, 3);
+
     }
 
 }
