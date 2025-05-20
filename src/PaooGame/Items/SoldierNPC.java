@@ -1,5 +1,6 @@
 package PaooGame.Items;
 
+import PaooGame.Enemy.IEnemyObserver;
 import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
@@ -9,7 +10,7 @@ import java.awt.image.BufferedImage;
 import java.util.Random;
 import java.util.List;
 
-public class SoldierNPC extends Character {
+public class SoldierNPC extends Character implements IEnemyObserver {
     private Random random;
     private float moveTimer;
     private float changeDirectionTime;
@@ -18,6 +19,8 @@ public class SoldierNPC extends Character {
     private float chaseTimer = 0.0f;
     private float maxChaseTime = 5.0f; // urmărire timp de 5 secunde
 
+    private long lastHitTime = 0;
+    private final int hitCooldown = 1000;
 
     public SoldierNPC(RefLinks refLink, float x, float y) {
         super(refLink, x, y, Tile.TILE_WIDTH, Tile.TILE_HEIGHT);
@@ -41,31 +44,51 @@ public class SoldierNPC extends Character {
         soldierAssets[3] = new BufferedImage[]{Assets.soldierBack1, Assets.soldierBack2, Assets.soldierBack3, Assets.soldierBack4};
 
         initAnimations(soldierAssets);
+        refLink.GetHero().registerObserver(this);
+    }
+
+    @Override
+    public void Update(Hero hero) {
+        float distance = calculateDistanceToHero(hero);
+        if (distance < 48) { // Raza de atac (ajustează dacă e necesar)
+            long now = System.currentTimeMillis();
+            if (now - lastHitTime >= hitCooldown) {
+                hero.setLife(hero.getLife() - 20); // Aplică daune eroului
+                System.out.println("Soldatul a atins eroul! Viață rămasă: " + hero.getLife());
+                lastHitTime = now;
+            }
+            startChasing(); // Continuă urmărirea chiar dacă atacă
+            chaseHero();
+        } else if (distance < 100) { // Raza de detecție
+            startChasing();
+            chaseHero();
+        } else {
+            isChasing = false;
+        }
+    }
+
+    private float calculateDistanceToHero(Hero hero) {
+        float dx = hero.GetX() - x;
+        float dy = hero.GetY() - y;
+        return (float) Math.sqrt(dx * dx + dy * dy);
     }
 
     @Override
     public void Update() {
-        if (!isChasing && isHeroNearby()) {
-            startChasing();
-        }
-        if (isChasing) {
-            chaseTimer += 0.05f;
-            //setRandomDirection();
-            chaseHero(); // urmează eroul
-
-            if (chaseTimer >= maxChaseTime) {
-                isChasing = false; // oprește urmărirea
-                moveTimer = changeDirectionTime; // forțează schimbarea direcției
-            }
-        } else {
+        if (!isChasing) {
             moveTimer += 0.05f;
-
             if (moveTimer >= changeDirectionTime) {
                 setRandomDirection();
                 moveTimer = 0;
             }
+        } else {
+            chaseTimer += 0.05f;
+            chaseHero();
+            if (chaseTimer >= maxChaseTime) {
+                isChasing = false;
+                moveTimer = changeDirectionTime;
+            }
         }
-
         updateAnimation(false);
         Move();
     }
@@ -139,12 +162,14 @@ public class SoldierNPC extends Character {
             setRandomDirection();
             moveTimer = 0;
         }
-
+/*
         System.out.println("Soldat x=" + x + ", y=" + y + ", se poate mișca: " + !refLink.GetMap().checkCollision(futureBounds));
         System.out.println("Future bounds: " + futureBounds);
         System.out.println("Tile collision: " + refLink.GetMap().checkCollision(futureBounds));
         System.out.println("NPC collision: " + checkCollisionWithOtherNPCs(futureBounds));
 
+
+ */
     }
 
     private boolean checkCollisionWithOtherNPCs(Rectangle futureBounds) {
@@ -183,16 +208,6 @@ public class SoldierNPC extends Character {
         } else {
             direction = (yMove < 0) ? 3 : 0; // sus/jos
         }
-    }
-    private boolean isHeroNearby() {
-        float heroX = refLink.GetHero().GetX();
-        float heroY = refLink.GetHero().GetY();
-
-        float dx = heroX - x;
-        float dy = heroY - y;
-
-        float distance = (float) Math.sqrt(dx * dx + dy * dy);
-        return distance < 100; // distanță de detecție (ex: 100 pixeli)
     }
 
 }

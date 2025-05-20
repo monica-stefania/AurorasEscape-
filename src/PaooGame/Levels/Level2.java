@@ -2,6 +2,7 @@ package PaooGame.Levels;
 
 import PaooGame.Effects.FloatingText;
 import PaooGame.Items.HealthPotion;
+import PaooGame.Items.Hero;
 import PaooGame.Items.Key;
 import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
@@ -29,6 +30,7 @@ public class Level2 extends Level {
         loadLevel();
         spawnSoldiers();
         spawnHealthPotions();
+        registerEnemyObservers();
     }
 
     @Override
@@ -90,7 +92,7 @@ public class Level2 extends Level {
         int count = 0;
         int maxAttempts = 1000;
         int attempts = 0;
-        while (count < 50 && attempts < maxAttempts) {
+        while (count < 20 && attempts < maxAttempts) {
             float x = random.nextInt(refLinks.GetMap().GetWidth() * Tile.TILE_WIDTH);
             float y = random.nextInt(refLinks.GetMap().GetHeight() * Tile.TILE_HEIGHT);
 
@@ -125,8 +127,22 @@ public class Level2 extends Level {
         }
         System.out.println("Cate potiuni" + potiuni);
     }
+
+    private void registerEnemyObservers() {
+        Hero hero = refLinks.GetHero();
+        for (SoldierNPC soldier : soldiers) {
+            hero.registerObserver(soldier);
+        }
+    }
     @Override
     public void cleanUp() {
+        Hero hero = refLinks.GetHero();
+        for (SoldierNPC soldier : soldiers) {
+            hero.removeObserver(soldier);
+        }
         soldiers.clear();
+        potions.clear();
+        floatingTexts.clear();
+        System.out.println("Level 2 cleanUp() called");
     }
 }

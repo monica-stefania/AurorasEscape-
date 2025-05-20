@@ -11,13 +11,14 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 
 public class Key extends Item{
     private boolean collected;
     private BufferedImage imgKey;
     private boolean isNearHero = false;
     private static final QuestionBank questionBank = new QuestionBank();
-
+    private int keyValue;
 
     public Key(RefLinks refLink, float x, float y)
     {
@@ -27,11 +28,14 @@ public class Key extends Item{
         //Setam bounds-ul pentru coliziune
         normalBounds = new Rectangle(8,8,width-8,height-8);
         bounds = normalBounds;
+        this.keyValue = -1;
     }
 
     public void collect()
     {
         collected = true;
+        Random rand = new Random();
+        this.keyValue = rand.nextInt(10);
     }
 
     public boolean isCollected()
@@ -45,7 +49,9 @@ public class Key extends Item{
         return new Rectangle((int)x + bounds.x , (int)y + bounds.y, bounds.width, bounds.height);
 
     }
-
+    public int getKeyValue() {
+        return keyValue;
+    }
     @Override
     public void Update()
     {
@@ -81,6 +87,11 @@ public class Key extends Item{
                     (int) (x - refLink.GetCamera().getxOffset()),
                     (int) (y - refLink.GetCamera().getyOffset() - 20)
             );
+        }
+        if (collected) {
+            g.setColor(Color.BLUE);
+            g.setFont(new Font("Arial", Font.BOLD, 20));
+            g.drawString("Cheie: " + keyValue, (int) (x - refLink.GetCamera().getxOffset()), (int) (y - refLink.GetCamera().getyOffset() + 50));
         }
     }
 }
