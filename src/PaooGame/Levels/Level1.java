@@ -35,7 +35,7 @@ public class Level1 extends Level{
 
     @Override
     public boolean isCompleted() {
-        if(collectedKeys == 3 && (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT))
+        if(collectedKeys == 0 && (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT))
             return true;
         return false;
     }

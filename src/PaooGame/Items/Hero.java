@@ -2,9 +2,12 @@ package PaooGame.Items;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.List;
 
 
+import PaooGame.Enemy.IEnemyObserver;
+import PaooGame.Enemy.IObservableEnemy;
 import PaooGame.GameWindow.Camera;
 import PaooGame.RefLinks;
 import PaooGame.Graphics.Assets;
@@ -19,13 +22,16 @@ import PaooGame.Graphics.Assets;
         atacul (nu este implementat momentan)
         dreptunghiul de coliziune
  */
-public class Hero extends Character
+public class Hero extends Character implements IObservableEnemy
 {
     protected int life = DEFAULT_LIFE;
     private long lastHitTime = 0;
     private final int hitCooldown = 1000; //1 secunda
     private final int attackCooldown = 500; //1 secunda
-
+    private List<IEnemyObserver> observers = new ArrayList<>();
+    private boolean isAttacking = false;
+    private long attackStartTime = 0;
+    private final int attackDuration = 500;
     /*! \fn public Hero(RefLinks refLink, float x, float y)
         \brief Constructorul de initializare al clasei Hero.
 
@@ -66,7 +72,29 @@ public class Hero extends Character
         initAnimations(heroAssets);
         initAttackAnimations(heroAttackAssets);
     }
+    @Override
+    public void registerObserver(IEnemyObserver observer) {
+        observers.add(observer);
+    }
 
+    @Override
+    public void removeObserver(IEnemyObserver observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers() {
+        for (IEnemyObserver observer : observers) {
+            observer.Update(this);
+        }
+    }
+    public void clearObservers() {
+        observers.clear();
+        System.out.println("All observers have been cleared from the Hero.");
+    }
+    private void heroStateChanged() {
+        notifyObservers();
+    }
     /*! \fn public void Update()
         \brief Actualizeaza pozitia si imaginea eroului.
      */
@@ -84,14 +112,24 @@ public class Hero extends Character
         else if (yMove < 0) direction = 3; //up
         else if (yMove > 0) direction = 0; //down
 
-        boolean isAttacking = refLink.GetKeyManager().space;
+        isAttacking = refLink.GetKeyManager().space;
+        if (isAttacking && attackStartTime == 0) {
+            attackStartTime = System.currentTimeMillis();
+        }
+        // Resetăm starea de atac dacă a trecut durata atacului
+        if (isAttacking && System.currentTimeMillis() - attackStartTime > attackDuration) {
+            isAttacking = false;
+            attackStartTime = 0;
+        }
         if (xMove != 0 || yMove != 0 || isAttacking)
             updateAnimation(isAttacking);
         else
             animationIndex = 0;
 
-        checkProximityToSoldiers();
-        checkProximityToSkelletons();
+        //checkProximityToSoldiers();
+       //checkProximityToSkelletons();
+
+        heroStateChanged();
     }
 
 
@@ -186,7 +224,7 @@ public class Hero extends Character
     public void setLife(int life) {
         this.life = life;
     }
-
+/*
     private void checkProximityToSoldiers() {
         List<SoldierNPC> soldiers = refLink.GetSoldiers();
         if (soldiers == null) return;
@@ -227,6 +265,8 @@ public class Hero extends Character
         }
     }
 
+
+ */
     public void increaseHealth(int amount) {
         this.life = Math.min(this.life + amount, maxLife);  // Crește viața fără a depăși MAX_HEALTH
     }
@@ -273,5 +313,9 @@ public class Hero extends Character
         }
 
         return false;
+    }
+
+    public boolean isAttacking() {
+        return isAttacking;
     }
 }

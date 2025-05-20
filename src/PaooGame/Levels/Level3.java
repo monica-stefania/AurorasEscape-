@@ -1,5 +1,6 @@
 package PaooGame.Levels;
 
+import PaooGame.Items.Hero;
 import PaooGame.Items.SoldierNPC;
 import PaooGame.Items.StaticNPC;
 import PaooGame.Maps.Map;
@@ -83,6 +84,7 @@ public class Level3 extends Level{
         int count = 0;
         int maxAttempts = 1000;
         int attempts = 0;
+        Hero hero = refLinks.GetHero();
         while (count < 20 && attempts < maxAttempts){
             float x = random.nextInt(refLinks.GetMap().GetWidth() * Tile.TILE_WIDTH);
             float y = random.nextInt(refLinks.GetMap().GetHeight() * Tile.TILE_HEIGHT);
@@ -94,7 +96,9 @@ public class Level3 extends Level{
                     38
             );
             if(!refLinks.GetMap().checkCollision(bounds)) {
-                skelletons.add(new AttackNPC(refLinks, x, y));
+                AttackNPC skelleton = new AttackNPC(refLinks, x, y);
+                skelletons.add(skelleton);
+                hero.registerObserver(skelleton); // Înregistrează scheletul ca observator
                 count++;
             }
             if(count == 20)
@@ -106,6 +110,11 @@ public class Level3 extends Level{
 
     @Override
     public void cleanUp() {
+        Hero hero = refLinks.GetHero();
+        for (AttackNPC skelleton : skelletons) {
+            hero.removeObserver(skelleton);
+        }
         skelletons.clear();
+        System.out.println("Level 3 cleanUp() called");
     }
 }

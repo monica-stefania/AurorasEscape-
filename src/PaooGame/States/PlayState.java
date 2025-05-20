@@ -68,7 +68,7 @@ public class PlayState extends State
 
         if (hero.getLife() <= 0) {
             State.SetState(new DeathState(refLink));  // trecem la DeathState
-            level.getCurrentLevel().cleanUp();
+            //level.getCurrentLevel().cleanUp();
         }
     }
 
