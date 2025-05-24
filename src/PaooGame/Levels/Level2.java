@@ -6,6 +6,8 @@ import PaooGame.Items.Hero;
 import PaooGame.Items.Key;
 import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
+import PaooGame.States.CombinationState;
+import PaooGame.States.State;
 import PaooGame.Tiles.Tile;
 import PaooGame.Items.SoldierNPC;
 
@@ -20,6 +22,8 @@ public class Level2 extends Level {
     private List<HealthPotion> potions;
     protected List<FloatingText> floatingTexts;
     private Random random;
+    private boolean combinationInitiated = false;
+    private List<Key> collectedKeys;
 
     public Level2(RefLinks refLinks) {
         super(refLinks);
@@ -27,6 +31,7 @@ public class Level2 extends Level {
         potions = new ArrayList<>();
         floatingTexts = new ArrayList<>();
         random = new Random();
+        collectedKeys = refLinks.GetCollectedKeys();
         loadLevel();
         spawnSoldiers();
         spawnHealthPotions();
@@ -44,7 +49,8 @@ public class Level2 extends Level {
     @Override
     public boolean isCompleted() {
         // Verifică dacă jucătorul a atins o poziție specifică (ex: ușa de ieșire)
-        return refLinks.GetHero().GetX() >= 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 11 * Tile.TILE_HEIGHT; // sau altă condiție
+        //return refLinks.GetHero().GetX() >= 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 11 * Tile.TILE_HEIGHT; // sau altă condiție
+        return combinationInitiated;
     }
 
     @Override
@@ -66,6 +72,11 @@ public class Level2 extends Level {
         floatingTexts.removeIf(FloatingText::isFinished);
         for (FloatingText ft : floatingTexts) {
             ft.update();
+        }
+        if (!combinationInitiated && refLinks.GetHero().GetX() >= 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 11 * Tile.TILE_HEIGHT) {
+            combinationInitiated = true;
+            State.SetPreviousState(State.GetState());
+            State.SetState(new CombinationState(refLinks, collectedKeys));
         }
 
     }

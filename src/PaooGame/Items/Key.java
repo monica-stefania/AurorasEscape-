@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Random;
 
 public class Key extends Item{
+    private String id;
     private boolean collected;
     private BufferedImage imgKey;
     private final int keyIndex; // Indexul cheii
@@ -21,9 +22,10 @@ public class Key extends Item{
     private static final QuestionBank questionBank = new QuestionBank();
     private int keyValue;
 
-    public Key(RefLinks refLink, float x, float y, int keyIndex)
+    public Key(RefLinks refLink, String id, float x, float y, int keyIndex)
     {
         super(refLink, x, y, Assets.key.getWidth(), Assets.key.getHeight());
+        this.id = id;
         this.keyIndex = keyIndex;
         collected = false;
         imgKey = Assets.key;
@@ -32,7 +34,9 @@ public class Key extends Item{
         bounds = normalBounds;
         this.keyValue = -1;
     }
-
+    public String getId() {
+        return id;
+    }
     public int getKeyIndex() {
         return keyIndex;
     }
@@ -42,6 +46,7 @@ public class Key extends Item{
         collected = true;
         Random rand = new Random();
         this.keyValue = rand.nextInt(10);
+        System.out.println("Cheia " + id + " colectată! Valoare: " + keyValue); // Pentru debugging
     }
 
     public boolean isCollected()
@@ -57,6 +62,13 @@ public class Key extends Item{
     }
     public int getKeyValue() {
         return keyValue;
+    }
+    public void setCollected(boolean collected) {
+        this.collected = collected;
+    }
+
+    public void setKeyValue(int keyValue) {
+        this.keyValue = keyValue;
     }
     @Override
     public void Update()

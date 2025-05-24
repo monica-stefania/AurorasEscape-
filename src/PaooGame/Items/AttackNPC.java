@@ -8,6 +8,7 @@ import PaooGame.Tiles.Tile;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.util.List;
 import java.util.Random;
 
 public class AttackNPC extends Character implements IEnemyObserver {
@@ -36,8 +37,8 @@ public class AttackNPC extends Character implements IEnemyObserver {
         changeDirectionTime = 4.0f; // schimba directia la fiecare 2 secunde
 
         normalBounds.x = 10;
-        normalBounds.y =  16;
-        normalBounds.width  = 28;
+        normalBounds.y = 16;
+        normalBounds.width = 28;
         normalBounds.height = 30;
 
         skelletonAssets = new BufferedImage[4][4];
@@ -130,9 +131,7 @@ public class AttackNPC extends Character implements IEnemyObserver {
             g.drawImage(attackAnimations[direction][attackAnimationIndex],
                     (int) (x - refLink.GetCamera().getxOffset()),
                     (int) (y - refLink.GetCamera().getyOffset()), width, height, null);
-        }
-        else
-        {
+        } else {
             g.drawImage(animations[direction][attackAnimationIndex],
                     (int) (x - refLink.GetCamera().getxOffset()),
                     (int) (y - refLink.GetCamera().getyOffset()), width, height, null);
@@ -155,7 +154,7 @@ public class AttackNPC extends Character implements IEnemyObserver {
                 bounds.height
         );
 
-        if (!refLink.GetMap().checkCollision(futureBounds)) {
+        if (!refLink.GetMap().checkCollision(futureBounds) && !checkCollisionWithOtherNPCs(futureBounds)) {
             x = newX;
             y = newY;
         } else {
@@ -171,8 +170,7 @@ public class AttackNPC extends Character implements IEnemyObserver {
 
     public void takeDamage() {
         health--; // Scade HP-ul cu 1 la fiecare lovitură
-        if(health <= 0)
-        {
+        if (health <= 0) {
             isAlive = false;
             refLink.GetHero().removeObserver(this);
         }
@@ -180,7 +178,7 @@ public class AttackNPC extends Character implements IEnemyObserver {
 
     @Override
     public Rectangle getBounds() {
-        return new Rectangle((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+        return new Rectangle((int) (x + bounds.x), (int) (y + bounds.y), bounds.width, bounds.height);
     }
 
     public int getHealth() {
@@ -206,5 +204,16 @@ public class AttackNPC extends Character implements IEnemyObserver {
         // Contur negru pentru claritate
         g.setColor(Color.BLACK);
         g.drawRect(xPos, yPos, barWidth, barHeight);
+    }
+    private boolean checkCollisionWithOtherNPCs(Rectangle futureBounds) {
+        List<AttackNPC> skelletons = refLink.GetSkelletons();
+        if (skelletons== null) return false;
+
+        for (AttackNPC npc : skelletons) {
+            if (npc != this && npc.getBounds().intersects(futureBounds)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

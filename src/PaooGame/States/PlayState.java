@@ -133,4 +133,13 @@ public class PlayState extends State
         // Desenăm bara de viață
         healthBar.Draw(g);  // Desenăm bara de viață după desenarea eroului
     }
+    public void cleanUp() {
+        if (level != null) {
+            level.getCurrentLevel().cleanUp();
+        }
+        if (hero != null) {
+            hero.cleanUp();
+        }
+        refLink.resetAllKeys();
+    }
 }
