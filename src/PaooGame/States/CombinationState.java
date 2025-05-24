@@ -2,6 +2,7 @@ package PaooGame.States;
 
 import PaooGame.Effects.SoundPlayer;
 import PaooGame.Items.Key;
+import PaooGame.Items.Lock;
 import PaooGame.RefLinks;
 
 import java.awt.*;
@@ -10,6 +11,7 @@ import java.util.stream.Collectors;
 
 public class CombinationState extends State {
     private final List<Key> collectedKeys;
+    private Lock lock;
     private String currentInput = "";
     private String correctCombination = "";
     private boolean combinationFound = false;
@@ -22,10 +24,11 @@ public class CombinationState extends State {
     private boolean warningSoundPlayed = false;
     private String message = "Introdu combinația (numai cifre):";
 
-    public CombinationState(RefLinks refLinks, List<Key> collectedKeys) {
+    public CombinationState(RefLinks refLinks, Lock lock, List<Key> collectedKeys) {
         super(refLinks);
         this.collectedKeys = collectedKeys;
         this.startTime = System.currentTimeMillis();
+        this.lock = lock;
         generateCorrectCombination(); // Generăm combinația corectă la inițializare
         refLink.GetKeyManager().resetTypedCharacter(); // Resetăm buffer-ul tastaturii
         currentInput = "";
@@ -76,7 +79,8 @@ public class CombinationState extends State {
                 combinationFound = true;
                 message = "Combinație corectă!";
                 shouldExit = true;
-                refLink.GetLevelManager().loadLevel(3, true);
+                lock.setCollected(true);
+                State.SetState(GetPreviousState());
                 refLink.GetKeyManager().enter = false;
             } else {
                 message = "Combinatie gresita! Penalizare -5 sec";
@@ -143,5 +147,15 @@ public class CombinationState extends State {
         g.setFont(new Font("Arial", Font.PLAIN, 18));
         g.setColor(Color.YELLOW);
         g.drawString("Timp rămas: " + remaining + "s", rectX + textOffsetX, rectY + textOffsetY + 200);
+
+        // Bară de timp
+        int barWidth = 500;
+        int timeBar = (int) (((double) remaining / timeLimitSeconds) * barWidth);
+        g.setColor(Color.GRAY);
+        g.fillRect(rectX + textOffsetX, rectY + textOffsetY + 180, barWidth, 20);
+        g.setColor(Color.GREEN);
+        g.fillRect(rectX + textOffsetX, rectY + textOffsetY + 180, timeBar, 20);
+        g.setColor(Color.WHITE);
+        g.drawRect(rectX + textOffsetX, rectY + textOffsetY + 180, barWidth, 20);
     }
 }

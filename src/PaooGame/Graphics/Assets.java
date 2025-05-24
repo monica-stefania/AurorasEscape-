@@ -55,6 +55,7 @@ public class Assets {
     public static BufferedImage princeAttackLeft2, princeAttackRight2, princeAttackFront2, princeAttackBack2;
     public static BufferedImage princeAttackLeft3, princeAttackRight3, princeAttackFront3, princeAttackBack3;
     public static BufferedImage princeAttackLeft4, princeAttackRight4, princeAttackFront4, princeAttackBack4;
+    public static BufferedImage lock;
 
 
     /*! \fn public static void Init()
@@ -74,6 +75,7 @@ public class Assets {
         SpriteSheet skelletonAttackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/skelleton_attack.png"));
         SpriteSheet princeWalkSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/print_walk.png"));
         SpriteSheet princeSlashSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/print_slash.png"));
+        SpriteSheet lockSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/lock.png"));
         // Încarcă tileset-ul
         if (level == 1)
             tileset = ImageLoader.LoadImage("/textures/interior.png");
@@ -246,6 +248,8 @@ public class Assets {
         princeAttackRight4 = princeSlashSheet.crop(3, 3);
         princeAttackFront4 = princeSlashSheet.crop(3, 2);
         princeAttackBack4 = princeSlashSheet.crop(3, 0);
+
+        lock = lockSheet.crop(0,0);
 
     }
 
