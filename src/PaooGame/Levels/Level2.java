@@ -1,15 +1,12 @@
 package PaooGame.Levels;
 
 import PaooGame.Effects.FloatingText;
-import PaooGame.Items.HealthPotion;
-import PaooGame.Items.Hero;
-import PaooGame.Items.Key;
+import PaooGame.Items.*;
 import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
 import PaooGame.States.CombinationState;
 import PaooGame.States.State;
 import PaooGame.Tiles.Tile;
-import PaooGame.Items.SoldierNPC;
 
 import java.awt.*;
 import java.util.Iterator;
@@ -22,8 +19,8 @@ public class Level2 extends Level {
     private List<HealthPotion> potions;
     protected List<FloatingText> floatingTexts;
     private Random random;
-    private boolean combinationInitiated = false;
-    private List<Key> collectedKeys;
+    private boolean lockCollected = false;
+    private Lock lock;
 
     public Level2(RefLinks refLinks) {
         super(refLinks);
@@ -31,7 +28,12 @@ public class Level2 extends Level {
         potions = new ArrayList<>();
         floatingTexts = new ArrayList<>();
         random = new Random();
-        collectedKeys = refLinks.GetCollectedKeys();
+        List<Key> keysCollected= refLinks.GetCollectedKeys();
+        /*for(int i=0; i<keysCollected.size(); i++){
+            System.out.println("Collected key: " + keysCollected.get(i).getKeyValue());
+        }
+         */
+        lock = new Lock(refLinks, 25 * Tile.TILE_WIDTH, 10 * Tile.TILE_HEIGHT, keysCollected);
         loadLevel();
         spawnSoldiers();
         spawnHealthPotions();
@@ -49,8 +51,7 @@ public class Level2 extends Level {
     @Override
     public boolean isCompleted() {
         // Verifică dacă jucătorul a atins o poziție specifică (ex: ușa de ieșire)
-        //return refLinks.GetHero().GetX() >= 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 11 * Tile.TILE_HEIGHT; // sau altă condiție
-        return combinationInitiated;
+        return refLinks.GetHero().GetX() >= 40 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 11 * Tile.TILE_HEIGHT && lock.isCollected(); // sau altă condiție
     }
 
     @Override
@@ -73,10 +74,8 @@ public class Level2 extends Level {
         for (FloatingText ft : floatingTexts) {
             ft.update();
         }
-        if (!combinationInitiated && refLinks.GetHero().GetX() >= 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 11 * Tile.TILE_HEIGHT) {
-            combinationInitiated = true;
-            State.SetPreviousState(State.GetState());
-            State.SetState(new CombinationState(refLinks, collectedKeys));
+        if (lock != null && !lock.isCollected()) {
+            lock.Update();
         }
 
     }
@@ -91,6 +90,9 @@ public class Level2 extends Level {
         }
         for (FloatingText ft : floatingTexts) {
             ft.draw(g,refLinks.GetCamera());
+        }
+        if (lock != null && !lock.isCollected()) { // Desenează doar dacă nu e deblocat
+            lock.Draw(g);
         }
     }
 

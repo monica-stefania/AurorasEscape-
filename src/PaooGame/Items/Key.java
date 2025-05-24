@@ -9,13 +9,11 @@ import PaooGame.States.State;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Random;
 
 public class Key extends Item{
     private String id;
-    private boolean collected;
+    private boolean collected = false;
     private BufferedImage imgKey;
     private final int keyIndex; // Indexul cheii
     private boolean isNearHero = false;
@@ -27,8 +25,7 @@ public class Key extends Item{
         super(refLink, x, y, Assets.key.getWidth(), Assets.key.getHeight());
         this.id = id;
         this.keyIndex = keyIndex;
-        collected = false;
-        imgKey = Assets.key;
+        this.imgKey = Assets.key;
         //Setam bounds-ul pentru coliziune
         normalBounds = new Rectangle(8,8,width-8,height-8);
         bounds = normalBounds;

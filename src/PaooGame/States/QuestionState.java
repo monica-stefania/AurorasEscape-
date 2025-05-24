@@ -15,9 +15,9 @@ public class QuestionState extends State {
     private Key key;
 
     private long startTime;
-    private int timeLimitSeconds = 20; // exemplu: 20 de secunde
-    private int penaltySeconds = 5;    // penalizare la răspuns greșit
-    private boolean timeExpired = false;
+    private static final int timeLimitSeconds = 20; // exemplu: 20 de secunde
+    private static final int penaltySeconds = 5;    // penalizare la răspuns greșit
+    boolean timeExpired = false;
     private boolean shouldExit = false;
     private boolean enterProcessed = false;
     private boolean warningSoundPlayed = false;// folosit pentru controlul ticăitului
@@ -40,7 +40,7 @@ public class QuestionState extends State {
 
         int remaining = Math.max(0, timeLimitSeconds - elapsedSeconds);
 
-        if (remaining <= 5 && remaining>=0 && !warningSoundPlayed) {
+        if (remaining <= 5 && remaining >= 0 && !warningSoundPlayed) {
             SoundPlayer.playSound("res/sounds/ticking.wav"); // Un sunet care are toate ticăiturile
             warningSoundPlayed = true;
         }

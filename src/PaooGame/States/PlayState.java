@@ -153,6 +153,6 @@ public class PlayState extends State
         if (hero != null) {
             hero.cleanUp();
         }
-        refLink.resetAllKeys();
+        //refLink.resetAllKeys();
     }
 }
