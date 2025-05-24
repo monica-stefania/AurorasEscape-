@@ -12,8 +12,9 @@ public class LoadGame {
     private float dbBossX;//pozitia bossului pe axa x
     private float dbBossY;//pozitia bossului pe axa y
     private int dbBossHealth; // viata bossului final
+    private int[] dbkeysID;
 
-    public LoadGame(int dblevel, float dbHeroX, float dbHeroY, int dbHeroHealth, boolean key1, boolean key2, boolean key3, int dbSkelletonsRemaining, float dbBossX, float dbBossY, int dbBossHealth) {
+    public LoadGame(int dblevel, float dbHeroX, float dbHeroY, int dbHeroHealth, boolean key1, boolean key2, boolean key3, int dbSkelletonsRemaining, float dbBossX, float dbBossY, int dbBossHealth, int key1ID, int key2ID, int key3ID) {
         this.dbHeroX = dbHeroX;
         this.dbHeroY = dbHeroY;
         this.dbHeroHealth = dbHeroHealth;
@@ -23,6 +24,7 @@ public class LoadGame {
         this.dbBossX = dbBossX;
         this.dbBossY = dbBossY;
         this.dbBossHealth = dbBossHealth;
+        this.dbkeysID = new int[]{key1ID, key2ID, key3ID};
     }
 
     public int getDblevel() {
@@ -87,5 +89,9 @@ public class LoadGame {
 
     public void setDbBossHealth(int dbBossHealth) {
         this.dbBossHealth = dbBossHealth;
+    }
+
+    public int getDbkeysID(int keyIndex) {
+        return dbkeysID[keyIndex];
     }
 }

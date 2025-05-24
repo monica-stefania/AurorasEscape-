@@ -14,6 +14,7 @@ import java.util.List;
 public class Level1 extends Level{
     private List<Key> keys = new ArrayList<>();
     private List<Boolean> collectedKeys = new ArrayList<>();
+    private List<Integer> keyValues = new ArrayList<>();
     private String message = "";
     private long messageTimer = 0;
     private static final int MESSAGE_DURATION = 1500; // în milisecunde
@@ -22,6 +23,7 @@ public class Level1 extends Level{
         super(refLinks);
         for (int i = 0; i < 3; i++) {
             collectedKeys.add(false);
+            keyValues.add(-1);
         }
         loadLevel();
         spawnKeys();
@@ -75,7 +77,6 @@ public class Level1 extends Level{
         if (index >= 0 && index < collectedKeys.size()) {
             collectedKeys.set(index, true);
             // Eliminăm cheia din listă
-            keys.removeIf(key -> key.getKeyIndex() == index);
         }
     }
 
@@ -89,6 +90,7 @@ public class Level1 extends Level{
             key.Update();
             if (key.isCollected()) {
                 setKeyCollected(key.getKeyIndex());
+                keyValues.set(key.getKeyIndex(), key.getKeyValue());
             }
         }
 
@@ -169,4 +171,11 @@ public class Level1 extends Level{
         spawnKeys(); // Respawn cheilor pe baza noilor date
     }
 
+    public List<Integer> getKeyValues() {
+        return new ArrayList<>(keyValues);
+    }
+
+    public void setKeyValues(List<Integer> keyValues) {
+        this.keyValues = new ArrayList<>(keyValues);
+    }
 }
