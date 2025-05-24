@@ -13,6 +13,7 @@ import PaooGame.Tiles.Tile;
 
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 
@@ -70,6 +71,12 @@ public class PlayState extends State
             loadedKeysState.add(savedGame.isKeyCollected(1));
             loadedKeysState.add(savedGame.isKeyCollected(2));
             ((Level1)level.getCurrentLevel()).setCollectedKeys(loadedKeysState);
+
+            List<Integer> loadedKeyValues = new ArrayList<>();
+            loadedKeyValues.add(savedGame.getDbkeysID(0));
+            loadedKeyValues.add(savedGame.getDbkeysID(1));
+            loadedKeyValues.add(savedGame.getDbkeysID(2));
+            ((Level1)level.getCurrentLevel()).setKeyValues(loadedKeyValues);
         }
         else if(level.getCurrentLevel() instanceof Level3){
             ((Level3) level.getCurrentLevel()).setSkeletonsState(savedGame.getDbSkelletonsRemaining());
@@ -100,17 +107,25 @@ public class PlayState extends State
 
     private void saveGame() {
         List<Boolean> collectedKeys = new ArrayList<>();
+        List<Integer> keyValues = new ArrayList<>(Arrays.asList(-1, -1, -1));
         int skeletonsRemaining = 20;
 
         if (level.getCurrentLevel() instanceof Level1) {
             Level1 level1 = (Level1) level.getCurrentLevel();
             collectedKeys = level1.getCollectedKeys();
+            keyValues = level1.getKeyValues();
         } else {
             // Dacă nu e Level1, asigură-te că lista de chei are 3 elemente false
             // pentru a evita IndexOutOfBoundsException la crearea LoadGame
             collectedKeys.add(false);
             collectedKeys.add(false);
             collectedKeys.add(false);
+            LoadGame existingSave = database.loadLatestSave();
+            if (existingSave != null) {
+                keyValues.set(0, existingSave.getDbkeysID(0));
+                keyValues.set(1, existingSave.getDbkeysID(1));
+                keyValues.set(2, existingSave.getDbkeysID(2));
+            }
         }
 
         if (level.getCurrentLevel() instanceof Level3) {
@@ -128,7 +143,10 @@ public class PlayState extends State
                 skeletonsRemaining,
                 boss.GetX(),
                 boss.GetY(),
-                boss.getHealth()
+                boss.getHealth(),
+                keyValues.get(0),
+                keyValues.get(1),
+                keyValues.get(2)
         );
         database.saveGame(saveData);
     }

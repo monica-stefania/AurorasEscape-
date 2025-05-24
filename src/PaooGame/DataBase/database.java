@@ -25,7 +25,10 @@ public class database {
                     "skelletons_remaining INTEGER NOT NULL DEFAULT 20," +
                     "boss_x REAL NOT NULL," +
                     "boss_y REAL NOT NULL," +
-                    "boss_life INTEGER NOT NULL)";
+                    "boss_life INTEGER NOT NULL,"+
+                    "key1_value INTEGER NOT NULL," +
+                    "key2_value INTEGER NOT NULL," +
+                    "key3_value INTEGER NOT NULL)";
             stmt.execute(sql);
             System.out.println("Baza de date creata cu succes");
         } catch (Exception e) {
@@ -50,7 +53,7 @@ public class database {
             conn = DriverManager.getConnection(SAVE_URL);
             stmt = conn.createStatement();
             stmt.executeUpdate("DELETE FROM GAMESAVES ");
-            String sql = "INSERT INTO GAMESAVES(level, hero_x, hero_y, hero_life, key1_collected, key2_collected, key3_collected, skelletons_remaining, boss_x, boss_y, boss_life) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+            String sql = "INSERT INTO GAMESAVES(level, hero_x, hero_y, hero_life, key1_collected, key2_collected, key3_collected, skelletons_remaining, boss_x, boss_y, boss_life, key1_value, key2_value, key3_value) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             pstmt=conn.prepareStatement(sql);
             pstmt.setInt(1, loadGame.getDblevel());
             pstmt.setFloat(2, loadGame.getDbHeroX());
@@ -63,6 +66,9 @@ public class database {
             pstmt.setFloat(9, loadGame.getDbBossX());
             pstmt.setFloat(10, loadGame.getDbBossY());
             pstmt.setInt(11, loadGame.getDbBossHealth());
+            pstmt.setInt(12, loadGame.getDbkeysID(0));
+            pstmt.setInt(13, loadGame.getDbkeysID(1));
+            pstmt.setInt(14, loadGame.getDbkeysID(2));
 
             pstmt.executeUpdate();
             System.out.println("Date salvate cu succes!");
@@ -103,7 +109,10 @@ public class database {
                         rs.getInt("skelletons_remaining"),
                         rs.getFloat("boss_x"),
                         rs.getFloat("boss_y"),
-                        rs.getInt("boss_life")
+                        rs.getInt("boss_life"),
+                        rs.getInt("key1_value"),
+                        rs.getInt("key2_value"),
+                        rs.getInt("key3_value")
                 );
             }
         } catch (Exception e) {

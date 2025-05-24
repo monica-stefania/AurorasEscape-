@@ -71,6 +71,8 @@ public class MenuState extends State
         {
             case 0:
                 State.SetState(new PlayState(refLink));
+                LoadGame loadGame = new LoadGame(1, refLink.GetHero().GetX(), refLink.GetHero().GetY(), 100, false, false, false, 0, refLink.GetBoss().GetX(), refLink.GetBoss().GetY(), 200,-1,-1,-1);
+                database.saveGame(loadGame);
                 break;
             case 1:
                 LoadGame savedGame = database.loadLatestSave();
