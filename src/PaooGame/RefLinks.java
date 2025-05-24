@@ -2,6 +2,7 @@ package PaooGame;
 
 import PaooGame.Items.AttackNPC;
 import PaooGame.Items.Hero;
+import PaooGame.Items.Boss;
 import PaooGame.Items.Key;
 import PaooGame.Items.SoldierNPC;
 import PaooGame.Items.StaticNPC;
@@ -26,11 +27,13 @@ public class RefLinks {
     private LevelManager level; /*!< Referinta catre nivelul curent.*/
     private Camera camera;      /*! Referinta catre camera*/
     private Hero hero;          /*! Referinta catre erou, adica printesa*/
+    private Boss boss;
     private SoldierNPC soldier;
     private Map map;
     private List<SoldierNPC> soldiers;
     private List<AttackNPC> skelletons;
     private List<Key> keys;
+    private Key key;
     private StaticNPC staticNPC;
     private LoadGame loadGame;
 
@@ -197,6 +200,7 @@ public class RefLinks {
     public void AddKey(Key key) {
         this.keys.add(key);
     }
+
     public List<Key> GetCollectedKeys() {
         List<Key> collected = new ArrayList<>();
         for (Key key : keys) {
@@ -206,10 +210,21 @@ public class RefLinks {
         }
         return collected;
     }
+
     public void resetAllKeys() { // Redenumit pentru claritate
         for (Key key : keys) {
             key.setCollected(false);
             key.setKeyValue(-1); // Resetează valoarea cheii
         }
     }
+
+    public Boss GetBoss() {
+        return boss;
+    }
+
+
+    public void SetBoss(Boss boss) {
+        this.boss = boss;
+    }
+
 }

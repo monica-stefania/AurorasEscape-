@@ -23,7 +23,7 @@ public class SoldierNPC extends Character implements IEnemyObserver {
     private final int hitCooldown = 1000;
 
     public SoldierNPC(RefLinks refLink, float x, float y) {
-        super(refLink, x, y, Tile.TILE_WIDTH, Tile.TILE_HEIGHT);
+        super(refLink, x, y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
 
         speed = 1.0f;
         random = new Random();

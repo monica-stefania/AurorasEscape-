@@ -24,11 +24,12 @@ public class AttackNPC extends Character implements IEnemyObserver {
     private boolean isAttacking = false;
     private BufferedImage[][] skelletonAttack;
     private int attackAnimationIndex = 0;
-    private float attackAnimationSpeed = 0.3f; // Viteza animației de atac
     private float attackTimer = 0;
+    private float attackAnimationSpeed = 0.6f;
+
 
     public AttackNPC(RefLinks refLink, float x, float y) {
-        super(refLink, x, y, Tile.TILE_WIDTH, Tile.TILE_HEIGHT);
+        super(refLink, x, y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
 
         health = MAX_HEALTH;
         speed = 1.0f;
@@ -68,11 +69,9 @@ public class AttackNPC extends Character implements IEnemyObserver {
         }
         float distance = calculateDistanceToHero(hero);
 
-        if (distance < 24) { // Raza de atac
+        if (distance < 40) { // Raza de atac
             isAttacking = true;
             attackTimer += 0.05f;
-
-            // Actualizează animația de atac
             if (attackTimer >= attackAnimationSpeed) {
                 attackAnimationIndex++;
                 if (attackAnimationIndex >= attackAnimations[direction].length) {

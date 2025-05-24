@@ -4,6 +4,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import PaooGame.Tiles.Tile;
 
 
 import PaooGame.Enemy.IEnemyObserver;
@@ -26,7 +27,6 @@ public class Hero extends Character implements IObservableEnemy
 {
     protected int life = DEFAULT_LIFE;
     private long lastHitTime = 0;
-    private final int hitCooldown = 1000; //1 secunda
     private final int attackCooldown = 500; //1 secunda
     private List<IEnemyObserver> observers = new ArrayList<>();
     private boolean isAttacking = false;
@@ -42,7 +42,6 @@ public class Hero extends Character implements IObservableEnemy
     public Hero(RefLinks refLink, float x, float y) {
         ///Apel al constructorului clasei de baza
         super(refLink, x, y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
-        ///Seteaza imaginea de start a eroului
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
         normalBounds.x = 8; // Offset față de marginea stângă a sprite-ului
         normalBounds.y = 16; // Offset față de marginea de sus a sprite-ului
@@ -170,6 +169,19 @@ public class Hero extends Character implements IObservableEnemy
             g.drawImage(animations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
         else
             g.drawImage(attackAnimations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
+        // Draw attack bounds for debugging
+        if (refLink.GetKeyManager().space) {
+            Rectangle attackBounds = getActualAttackBounds();
+            g.setColor(new Color(255, 0, 0, 100)); // Semi-transparent red
+            g.fillRect(
+                    (int)(attackBounds.x - camera.getxOffset()),
+                    (int)(attackBounds.y - camera.getyOffset()),
+                    attackBounds.width,
+                    attackBounds.height
+            );
+        }
+
+        //normal bounds
         g.setColor(Color.RED);
         Rectangle keyBounds = getBounds();
         g.drawRect((int)(keyBounds.x - refLink.GetCamera().getxOffset()),
@@ -224,54 +236,12 @@ public class Hero extends Character implements IObservableEnemy
     public void setLife(int life) {
         this.life = life;
     }
-/*
-    private void checkProximityToSoldiers() {
-        List<SoldierNPC> soldiers = refLink.GetSoldiers();
-        if (soldiers == null) return;
 
-        for (SoldierNPC soldier : soldiers) {
-            float dx = this.x - soldier.GetX();
-            float dy = this.y - soldier.GetY();
-            double distance = Math.sqrt(dx * dx + dy * dy);
-
-            if (distance < 48) {
-                long now = System.currentTimeMillis();
-                if (now - lastHitTime >= hitCooldown) {
-                    life -= 20;
-                    System.out.println("Eroul a fost atins! Viață rămasă: " + life);
-                    lastHitTime = now;
-                }
-            }
-        }
-    }
-
-    private void checkProximityToSkelletons() {
-        List<AttackNPC> skelletons = refLink.GetSkelletons();
-        if (skelletons == null) return;
-
-        for (AttackNPC skelleton : skelletons) {
-            float dx = this.x - skelleton.GetX();
-            float dy = this.y - skelleton.GetY();
-            double distance = Math.sqrt(dx * dx + dy * dy);
-
-            if (distance < 48) {
-                long now = System.currentTimeMillis();
-                if (now - lastHitTime >= hitCooldown) {
-                    life -= 5;
-                    System.out.println("Eroul a fost atins! Viață rămasă: " + life);
-                    lastHitTime = now;
-                }
-            }
-        }
-    }
-
-
- */
     public void increaseHealth(int amount) {
         this.life = Math.min(this.life + amount, maxLife);  // Crește viața fără a depăși MAX_HEALTH
     }
 
-    public void attack(List<AttackNPC> enemies) {
+    public void attack(List<AttackNPC> enemies, Boss boss) {
 
         long currentTime = System.currentTimeMillis();
 
@@ -282,17 +252,17 @@ public class Hero extends Character implements IObservableEnemy
 
         // Dacă cooldown-ul a expirat, execută atacul
         lastHitTime = currentTime; // Resetează timerul
-        Rectangle attackArea = new Rectangle(
-                (int) (x + attackBounds.x),
-                (int) (y + attackBounds.y),
-                attackBounds.width,
-                attackBounds.height
-        );
+        Rectangle attackArea = getActualAttackBounds();
 
         for (AttackNPC enemy : enemies) {
             if (enemy.isAlive() && enemy.getBounds().intersects(attackArea)) {
                 enemy.takeDamage();
             }
+        }
+
+        if (boss != null && boss.isActive() && !boss.isDefeated() && boss.getBounds().intersects(attackArea)) {
+            boss.takeDamage(10); // Deal damage to boss
+
         }
     }
 
@@ -320,8 +290,6 @@ public class Hero extends Character implements IObservableEnemy
                 return true;
         }
 
-
-
         return false;
     }
 
@@ -336,5 +304,91 @@ public class Hero extends Character implements IObservableEnemy
         // Resetează poziția dacă e necesar
         this.x = 100/* poziție inițială */;
         this.y = 100/* poziție inițială */;
+    }
+
+    private Rectangle getActualAttackBounds() {
+        // Default position (front/down)
+        int offsetX = 0;
+        int offsetY = height/2;
+        int width = 40;
+        int height = 30;
+
+        switch(direction) {
+            case 0: // Down
+                offsetX = (this.width - width)/2;
+                offsetY = this.height;
+                break;
+            case 1: // Left
+                offsetX = -width;
+                offsetY = (this.height - height)/2;
+                break;
+            case 2: // Right
+                offsetX = this.width;
+                offsetY = (this.height - height)/2;
+                break;
+            case 3: // Up
+                offsetX = (this.width - width)/2;
+                offsetY = -height;
+                break;
+        }
+
+        return new Rectangle(
+                (int)x + offsetX,
+                (int)y + offsetY,
+                width,
+                height
+        );
+    }
+
+    public void pushBackFromAttack(int attackerDirection) {
+        final int pushDistance = 2 * Tile.TILE_HEIGHT; // Distanța de împingere (1 tile)
+
+        // Salvăm poziția inițială pentru a putea reveni dacă e necesar
+        float originalX = x;
+        float originalY = y;
+
+        // Calculăm noile coordonate în funcție de direcția atacatorului
+        switch(attackerDirection) {
+            case 0: // Bossul se uită în jos (împinge eroul în sus)
+                y += pushDistance;
+                break;
+            case 1: // Bossul se uită la stânga (împinge eroul la dreapta)
+                x -= pushDistance;
+                break;
+            case 2: // Bossul se uită la dreapta (împinge eroul la stânga)
+                x += pushDistance;
+                break;
+            case 3: // Bossul se uită în sus (împinge eroul în jos)
+                y -= pushDistance;
+                break;
+        }
+
+        // Verificăm coliziunile după împingere
+        Rectangle newBounds = new Rectangle(
+                (int)x + bounds.x,
+                (int)y + bounds.y,
+                bounds.width,
+                bounds.height
+        );
+
+        // Dacă noua poziție are coliziuni, revenim la poziția anterioară
+        if (refLink.GetMap().checkCollision(newBounds)) {
+            x = originalX;
+            y = originalY;
+        }
+    else {
+            // Dacă nu există coliziuni, verificăm dacă noul bounds se suprapune cu bossul
+            // pentru a preveni suprapunerea
+            Rectangle bossBounds = refLink.GetBoss().getBounds();
+            if (newBounds.intersects(bossBounds)) {
+                // Ajustăm poziția pentru a evita suprapunerea
+                switch(attackerDirection) {
+                    case 0: y = bossBounds.y - bounds.height - bounds.y; break;
+                    case 1: x = bossBounds.x + bossBounds.width - bounds.x; break;
+                    case 2: x = bossBounds.x - bounds.width - bounds.x; break;
+                    case 3: y = bossBounds.y + bossBounds.height - bounds.y; break;
+                }
+            }
+        }
     }
 }

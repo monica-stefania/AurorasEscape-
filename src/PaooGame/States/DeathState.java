@@ -25,7 +25,7 @@ public class DeathState extends State {
         // Dacă apasă Enter, reîncepe jocul
         if (refLink.GetKeyManager().enter) {
             State.SetState(new PlayState(refLink));
-            LoadGame loadGame = new LoadGame(1, refLink.GetHero().GetX(), refLink.GetHero().GetY(), 100, false, false, false, 0);
+            LoadGame loadGame = new LoadGame(1, refLink.GetHero().GetX(), refLink.GetHero().GetY(), 100, false, false, false, 0, refLink.GetBoss().GetX(), refLink.GetBoss().GetY(), 200);
             database.saveGame(loadGame);
         }
     }

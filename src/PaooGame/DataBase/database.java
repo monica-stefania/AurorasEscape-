@@ -22,7 +22,10 @@ public class database {
                     "key1_collected BOOLEAN NOT NULL," +
                     "key2_collected BOOLEAN NOT NULL," +
                     "key3_collected BOOLEAN NOT NULL," +
-                    "skelletons_remaining INTEGER NOT NULL DEFAULT 20)";
+                    "skelletons_remaining INTEGER NOT NULL DEFAULT 20," +
+                    "boss_x REAL NOT NULL," +
+                    "boss_y REAL NOT NULL," +
+                    "boss_life INTEGER NOT NULL)";
             stmt.execute(sql);
             System.out.println("Baza de date creata cu succes");
         } catch (Exception e) {
@@ -47,7 +50,7 @@ public class database {
             conn = DriverManager.getConnection(SAVE_URL);
             stmt = conn.createStatement();
             stmt.executeUpdate("DELETE FROM GAMESAVES ");
-            String sql = "INSERT INTO GAMESAVES(level, hero_x, hero_y, hero_life, key1_collected, key2_collected, key3_collected, skelletons_remaining) VALUES(?,?,?,?,?,?,?,?)";
+            String sql = "INSERT INTO GAMESAVES(level, hero_x, hero_y, hero_life, key1_collected, key2_collected, key3_collected, skelletons_remaining, boss_x, boss_y, boss_life) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
             pstmt=conn.prepareStatement(sql);
             pstmt.setInt(1, loadGame.getDblevel());
             pstmt.setFloat(2, loadGame.getDbHeroX());
@@ -57,6 +60,9 @@ public class database {
             pstmt.setBoolean(6, loadGame.isKeyCollected(1));
             pstmt.setBoolean(7, loadGame.isKeyCollected(2));
             pstmt.setInt(8, loadGame.getDbSkelletonsRemaining());
+            pstmt.setFloat(9, loadGame.getDbBossX());
+            pstmt.setFloat(10, loadGame.getDbBossY());
+            pstmt.setInt(11, loadGame.getDbBossHealth());
 
             pstmt.executeUpdate();
             System.out.println("Date salvate cu succes!");
@@ -94,7 +100,10 @@ public class database {
                         rs.getBoolean("key1_collected"),
                         rs.getBoolean("key2_collected"),
                         rs.getBoolean("key3_collected"),
-                        rs.getInt("skelletons_remaining")
+                        rs.getInt("skelletons_remaining"),
+                        rs.getFloat("boss_x"),
+                        rs.getFloat("boss_y"),
+                        rs.getInt("boss_life")
                 );
             }
         } catch (Exception e) {
@@ -110,41 +119,5 @@ public class database {
         }
         return null;
     }
-
-//    public static void saveLevel1State(int keysCollected) {
-//        Connection conn = null;
-//        PreparedStatement pstmt = null;
-//        try {
-//            String sql = "UPDATE game_saves SET level1_keys = ? " +
-//                    "WHERE id = (SELECT id FROM game_saves ORDER BY save_time DESC LIMIT 1)";
-//            conn = DriverManager.getConnection(SAVE_URL);
-//            pstmt = conn.prepareStatement(sql);
-//            pstmt.setInt(1, keysCollected);
-//            pstmt.executeUpdate();
-//        } catch (SQLException e) {
-//            System.out.println("Error saving level 1 state: " + e.getMessage());
-//        } finally {
-//            try {
-//                if (pstmt != null) pstmt.close();
-//                if (conn != null) conn.close();
-//            } catch (SQLException e) {
-//                System.out.println("Error closing database resources: " + e.getMessage());
-//            }
-//        }
-//    }
-//
-//    public static void saveLevel3State(int skeletonsRemaining) {
-//        Connection conn = null;
-//        PreparedStatement pstmt = null;
-//        try {
-//            String sql = "UPDATE game_saves SET level3_skeletons = ? " +
-//                    "WHERE id = (SELECT id FROM game_saves ORDER BY save_time DESC LIMIT 1)";
-//            conn = DriverManager.getConnection(SAVE_URL);
-//            pstmt = conn.prepareStatement(sql);
-//            pstmt.setInt(1, skeletonsRemaining);
-//            pstmt.executeUpdate();
-//        } catch (SQLException e) {
-//            System.out.println("Error saving level 3 state: " + e.getMessage());
-//        }
-//    }
+    
 }

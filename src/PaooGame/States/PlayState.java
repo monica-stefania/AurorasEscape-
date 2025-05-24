@@ -2,12 +2,14 @@ package PaooGame.States;
 
 import PaooGame.HUD.HealthBar;
 import PaooGame.Items.Hero;
+import PaooGame.Items.Boss;
 import PaooGame.Levels.Level3;
 import PaooGame.Levels.LevelManager;
 import PaooGame.RefLinks;
 import PaooGame.DataBase.LoadGame;
 import PaooGame.DataBase.database;
 import PaooGame.Levels.Level1;
+import PaooGame.Tiles.Tile;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -20,6 +22,7 @@ import java.util.List;
 public class PlayState extends State
 {
     private Hero hero;  /*!< Referinta catre obiectul animat erou (controlat de utilizator).*/
+    private Boss boss;
     private LevelManager level;/*!< Referinta catre nivelul curent.*/
     private HealthBar healthBar;
     /*! \fn public PlayState(RefLinks refLink)
@@ -34,6 +37,9 @@ public class PlayState extends State
         ///Construieste eroul
         hero = new Hero(refLink,100, 100);
         refLink.SetHero(hero);
+
+        boss = new Boss(refLink, 32 * Tile.TILE_WIDTH, 10 * Tile.TILE_HEIGHT);
+        refLink.SetBoss(boss);
 
         ///Construieste harta jocului
         level = new LevelManager(refLink, 1, true);
@@ -50,6 +56,10 @@ public class PlayState extends State
         hero = new Hero(refLink, savedGame.getDbHeroX(), savedGame.getDbHeroY());
         hero.setLife(savedGame.getDbHeroHealth());
         refLink.SetHero(hero);
+
+        boss = new Boss(refLink, savedGame.getDbBossX(), savedGame.getDbBossY());
+        boss.setHealth(savedGame.getDbBossHealth());
+        refLink.SetBoss(boss);
 
         // Load the saved level
         level = new LevelManager(refLink, savedGame.getDblevel(), false);
@@ -115,7 +125,10 @@ public class PlayState extends State
                 collectedKeys.get(0),
                 collectedKeys.get(1),
                 collectedKeys.get(2),
-                skeletonsRemaining
+                skeletonsRemaining,
+                boss.GetX(),
+                boss.GetY(),
+                boss.getHealth()
         );
         database.saveGame(saveData);
     }
