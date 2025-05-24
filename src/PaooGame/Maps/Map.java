@@ -240,6 +240,7 @@ public class Map {
         return tile != null && tile.GetIsSolid();
     }
 
+
     /**
      * Verifică dacă un dreptunghi se ciocnește de dale solide de pe hartă.
      *

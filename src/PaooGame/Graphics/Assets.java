@@ -46,6 +46,16 @@ public class Assets {
     public static BufferedImage skelletonAttackRight1, skelletonAttackRight2, skelletonAttackRight3, skelletonAttackRight4;
     public static BufferedImage skelletonAttackBack1, skelletonAttackBack2, skelletonAttackBack3, skelletonAttackBack4;
 
+    public static BufferedImage princeLeft1, princeRight1, princeFront1, princeBack1;
+    public static BufferedImage princeLeft2, princeRight2, princeFront2, princeBack2;
+    public static BufferedImage princeLeft3, princeRight3, princeFront3, princeBack3;
+    public static BufferedImage princeLeft4, princeRight4, princeFront4, princeBack4;
+
+    public static BufferedImage princeAttackLeft1, princeAttackRight1, princeAttackFront1, princeAttackBack1;
+    public static BufferedImage princeAttackLeft2, princeAttackRight2, princeAttackFront2, princeAttackBack2;
+    public static BufferedImage princeAttackLeft3, princeAttackRight3, princeAttackFront3, princeAttackBack3;
+    public static BufferedImage princeAttackLeft4, princeAttackRight4, princeAttackFront4, princeAttackBack4;
+
 
     /*! \fn public static void Init()
         \brief Functia initializaza referintele catre elementele grafice utilizate.
@@ -62,6 +72,8 @@ public class Assets {
         SpriteSheet princessAttackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/slash.png"));
         SpriteSheet potion = new SpriteSheet(ImageLoader.LoadImage("/textures/potions.png"));
         SpriteSheet skelletonAttackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/skelleton_attack.png"));
+        SpriteSheet princeWalkSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/print_walk.png"));
+        SpriteSheet princeSlashSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/print_slash.png"));
         // Încarcă tileset-ul
         if (level == 1)
             tileset = ImageLoader.LoadImage("/textures/interior.png");
@@ -194,6 +206,46 @@ public class Assets {
         skelletonAttackRight4 = skelletonAttackSheet.crop(3, 3);
         skelletonAttackFront4 = skelletonAttackSheet.crop(3, 2);
         skelletonAttackBack4 = skelletonAttackSheet.crop(3, 3);
+
+        princeLeft1 = princeWalkSheet.crop(0, 1);
+        princeRight1 = princeWalkSheet.crop(0, 3);
+        princeFront1 = princeWalkSheet.crop(0, 2);
+        princeBack1 = princeWalkSheet.crop(0, 0);
+
+        princeLeft2 = princeWalkSheet.crop(1, 1);
+        princeRight2 = princeWalkSheet.crop(1, 3);
+        princeFront2 = princeWalkSheet.crop(1, 2);
+        princeBack2 = princeWalkSheet.crop(1, 0);
+
+        princeLeft3 = princeWalkSheet.crop(2, 1);
+        princeRight3 = princeWalkSheet.crop(2, 3);
+        princeFront3 = princeWalkSheet.crop(2, 2);
+        princeBack3 = princeWalkSheet.crop(2, 0);
+
+        princeLeft4 = princeWalkSheet.crop(3, 1);
+        princeRight4 = princeWalkSheet.crop(3, 3);
+        princeFront4 = princeWalkSheet.crop(3, 2);
+        princeBack4 = princeWalkSheet.crop(3, 0);
+
+        princeAttackLeft1 = princeSlashSheet.crop(0, 1);
+        princeAttackRight1 = princeSlashSheet.crop(0, 3);
+        princeAttackFront1 = princeSlashSheet.crop(0, 2);
+        princeAttackBack1 = princeSlashSheet.crop(0, 0);
+
+        princeAttackLeft2 = princeSlashSheet.crop(1, 1);
+        princeAttackRight2 = princeSlashSheet.crop(1, 3);
+        princeAttackFront2 = princeSlashSheet.crop(1, 2);
+        princeAttackBack2 = princeSlashSheet.crop(1, 0);
+
+        princeAttackLeft3 = princeSlashSheet.crop(2, 1);
+        princeAttackRight3 = princeSlashSheet.crop(2, 3);
+        princeAttackFront3 = princeSlashSheet.crop(2, 2);
+        princeAttackBack3 = princeSlashSheet.crop(2, 0);
+
+        princeAttackLeft4 = princeSlashSheet.crop(3, 1);
+        princeAttackRight4 = princeSlashSheet.crop(3, 3);
+        princeAttackFront4 = princeSlashSheet.crop(3, 2);
+        princeAttackBack4 = princeSlashSheet.crop(3, 0);
 
     }
 

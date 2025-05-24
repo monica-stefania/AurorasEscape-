@@ -2,6 +2,7 @@ package PaooGame;
 
 import PaooGame.Items.AttackNPC;
 import PaooGame.Items.Hero;
+import PaooGame.Items.Boss;
 import PaooGame.Items.Key;
 import PaooGame.Items.SoldierNPC;
 import PaooGame.Items.StaticNPC;
@@ -26,6 +27,7 @@ public class RefLinks {
     private LevelManager level; /*!< Referinta catre nivelul curent.*/
     private Camera camera;      /*! Referinta catre camera*/
     private Hero hero;          /*! Referinta catre erou, adica printesa*/
+    private Boss boss;
     private SoldierNPC soldier;
     private Map map;
     private List<SoldierNPC> soldiers;
@@ -201,6 +203,15 @@ public class RefLinks {
 
     public Key GetKey() {
         return key;
+    }
+
+    public Boss GetBoss() {
+        return boss;
+    }
+
+
+    public void SetBoss(Boss boss) {
+        this.boss = boss;
     }
 
 }
