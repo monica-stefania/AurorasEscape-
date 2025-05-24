@@ -275,6 +275,14 @@ public class Hero extends Character implements IObservableEnemy
                 return true;
             }
         }
+        List<AttackNPC> skelletons = refLink.GetSkelletons();
+        if (skelletons== null) return false;
+
+        for (AttackNPC npc : skelletons) {
+            if (npc.getBounds().intersects(futureBounds)) {
+                return true;
+            }
+        }
 
         StaticNPC npc = refLink.GetStaticNPC();
         if(npc == null) return false;
@@ -287,6 +295,15 @@ public class Hero extends Character implements IObservableEnemy
 
     public boolean isAttacking() {
         return isAttacking;
+    }
+    public void cleanUp() {
+        // Resetează toți observerii și starea
+        observers.clear();
+        // Resetează alte stări necesare
+        this.life = 100;
+        // Resetează poziția dacă e necesar
+        this.x = 100/* poziție inițială */;
+        this.y = 100/* poziție inițială */;
     }
 
     private Rectangle getActualAttackBounds() {

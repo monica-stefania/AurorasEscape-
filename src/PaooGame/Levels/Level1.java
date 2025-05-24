@@ -46,7 +46,7 @@ public class Level1 extends Level{
         for (boolean collected : collectedKeys) {
             if (collected) count++;
         }
-        return count == 0 && (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH &&
+        return count == 3 && (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH &&
                 refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT);
     }
 
@@ -63,7 +63,8 @@ public class Level1 extends Level{
             if (!collectedKeys.get(i)) {
                 int x = KEY_POSITIONS[i][0] * Tile.TILE_WIDTH;
                 int y = KEY_POSITIONS[i][1] * Tile.TILE_HEIGHT;
-                Key key = new Key(refLinks, x, y, i); // Pasăm indexul cheii
+                Key key = new Key(refLinks, "key" + (i+1), x, y, i);// Pasăm indexul cheii
+                refLinks.AddKey(key);
                 keys.add(key);
             }
         }

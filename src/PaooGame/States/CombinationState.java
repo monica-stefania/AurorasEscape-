@@ -5,19 +5,18 @@ import PaooGame.Items.Key;
 import PaooGame.RefLinks;
 
 import java.awt.*;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class CombinationState extends State {
-    private List<Key> collectedKeys;
+    private final List<Key> collectedKeys;
     private String currentInput = "";
     private String correctCombination = "";
     private boolean combinationFound = false;
     private boolean enterProcessed = false;
     private long startTime;
-    private int timeLimitSeconds = 20; // exemplu: 20 de secunde
-    private int penaltySeconds = 5;    // penalizare la răspuns greșit
+    private static final int timeLimitSeconds = 20; // exemplu: 20 de secunde
+    private static final int penaltySeconds = 5;    // penalizare la răspuns greșit
     private boolean timeExpired = false;
     private boolean shouldExit = false;
     private boolean warningSoundPlayed = false;
@@ -33,16 +32,16 @@ public class CombinationState extends State {
     }
 
     private void generateCorrectCombination() {
-        //collectedKeys.sort((k1, k2) -> Float.compare(k1.getX(), k2.getX()));
 
-        StringBuilder sb = new StringBuilder();
-        for (Key key : collectedKeys) {
-            sb.append(key.getKeyValue());
+        if (collectedKeys.isEmpty()) {
+            correctCombination = "0000"; // Valoare default pentru test
+        } else {
+            correctCombination = collectedKeys.stream()
+                    .map(k -> String.valueOf(k.getKeyValue()))
+                    .collect(Collectors.joining());
         }
-        correctCombination = sb.toString();
-        System.out.println("Combinația corectă (DEBUG): " + correctCombination); // Pentru debugging
+        System.out.println("Combinația corectă: " + correctCombination);
     }
-
     @Override
     public void Update() {
         long currentTime = System.currentTimeMillis();
@@ -50,60 +49,57 @@ public class CombinationState extends State {
 
         int remaining = Math.max(0, timeLimitSeconds - elapsedSeconds);
 
-        if (remaining <= 5 && remaining>=0 && !warningSoundPlayed) {
-            SoundPlayer.playSound("res/sounds/ticking.wav"); // Un sunet care are toate ticăiturile
+        // PLAY TICKING
+        if (remaining <= 5 && remaining > 0 && !warningSoundPlayed) {
+            SoundPlayer.playSound("res/sounds/ticking.wav");
             warningSoundPlayed = true;
         }
 
-        // Timeout
+        // TIME EXPIRED
         if (!shouldExit && elapsedSeconds >= timeLimitSeconds) {
             timeExpired = true;
             shouldExit = true;
+            message = "Timpul a expirat!";
             State.SetState(GetPreviousState());
             return;
         }
-        if (combinationFound) {
-            return; // Nu mai procesăm input dacă s-a găsit combinația
+
+        // NU MAI PROCESA DACĂ E TERMINAT
+        if (combinationFound || timeExpired) {
+            return;
         }
 
+        // ENTER PRESSED
         if (refLink.GetKeyManager().enter && !enterProcessed) {
-            enterProcessed = true; // Setăm flag-ul pentru a preveni procesarea multiplă
-            String playerAttempt = currentInput.trim();
-
-            if (playerAttempt.equals(correctCombination)) {
+            enterProcessed = true;
+            if (currentInput.equals(correctCombination)) {
                 combinationFound = true;
-                message = "Combinație corectă! Felicitări!";
-                new java.util.Timer().schedule(
-                        new java.util.TimerTask() {
-                            @Override
-                            public void run() {
-                                State.SetState(GetPreviousState()); // Te întorci la state-ul anterior
-                            }
-                        },
-                        2000 // Așteaptă 2 secunde înainte de a părăsi state-ul
-                );
-
+                message = "Combinație corectă!";
+                shouldExit = true;
+                refLink.GetLevelManager().loadLevel(3, true);
+                refLink.GetKeyManager().enter = false;
             } else {
-                message = "Combinație incorectă. Reîncearcă!";
-                currentInput = ""; // Răspuns greșit, golește inputul
-                startTime -= penaltySeconds * 1000L; // scade timpul rămas
+                message = "Combinatie gresita! Penalizare -5 sec";
+                currentInput = "";
+                startTime -= penaltySeconds * 1000L;
                 SoundPlayer.playSound("res/sounds/wrong.wav");
             }
         } else if (!refLink.GetKeyManager().enter) {
-            enterProcessed = false; // Resetăm flag-ul când ENTER este eliberat
+            enterProcessed = false;
         }
 
-        // Procesare input de la tastatură (doar cifre)
+        // INPUT TASTAT
         char typed = refLink.GetKeyManager().getTypedCharacter();
         if (typed != 0) {
-            if (typed == '\b' && currentInput.length() > 0) { // Backspace
+            System.out.println("Received char: " + typed);
+            if (typed == '\b' && currentInput.length() > 0) {
                 currentInput = currentInput.substring(0, currentInput.length() - 1);
             } else if (Character.isDigit(typed) && currentInput.length() < correctCombination.length()) {
-                // Permitem doar cifre și limităm lungimea input-ului la lungimea combinației corecte
                 currentInput += typed;
             }
         }
     }
+
 
     @Override
     public void Draw(Graphics g) {
@@ -141,5 +137,11 @@ public class CombinationState extends State {
 
         g.setFont(new Font("Arial", Font.ITALIC, 18));
         g.drawString("Apasă ENTER pentru a verifica.", rectX + textOffsetX, rectY + textOffsetY + 160);
+        int elapsedSeconds = (int) ((System.currentTimeMillis() - startTime) / 1000);
+        int remaining = Math.max(0, timeLimitSeconds - elapsedSeconds);
+
+        g.setFont(new Font("Arial", Font.PLAIN, 18));
+        g.setColor(Color.YELLOW);
+        g.drawString("Timp rămas: " + remaining + "s", rectX + textOffsetX, rectY + textOffsetY + 200);
     }
 }

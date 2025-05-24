@@ -197,12 +197,25 @@ public class RefLinks {
 
     public void SetloadGame(LoadGame loadGame){this.loadGame = loadGame;}
 
-    public void SetKey(Key key) {
-        this.key = key;
+    public void AddKey(Key key) {
+        this.keys.add(key);
     }
 
-    public Key GetKey() {
-        return key;
+    public List<Key> GetCollectedKeys() {
+        List<Key> collected = new ArrayList<>();
+        for (Key key : keys) {
+            if (key.isCollected()) {
+                collected.add(key);
+            }
+        }
+        return collected;
+    }
+
+    public void resetAllKeys() { // Redenumit pentru claritate
+        for (Key key : keys) {
+            key.setCollected(false);
+            key.setKeyValue(-1); // Resetează valoarea cheii
+        }
     }
 
     public Boss GetBoss() {

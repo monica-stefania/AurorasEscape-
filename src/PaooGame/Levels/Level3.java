@@ -24,7 +24,7 @@ public class Level3 extends Level {
 
     public Level3(RefLinks refLinks) {
         super(refLinks);
-        skelletons = new ArrayList<>();+
+        skelletons = new ArrayList<>();
         random = new Random();
         loadLevel();
         spawnSkelletons(initialSkelletonsCount);
