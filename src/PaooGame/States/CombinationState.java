@@ -1,5 +1,7 @@
 package PaooGame.States;
 
+import PaooGame.DataBase.LoadGame;
+import PaooGame.DataBase.database;
 import PaooGame.Effects.SoundPlayer;
 import PaooGame.Items.Key;
 import PaooGame.Items.Lock;
@@ -9,11 +11,12 @@ import java.awt.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
+
 public class CombinationState extends State {
     private final List<Key> collectedKeys;
     private Lock lock;
     private String currentInput = "";
-    private String correctCombination = "";
+    private String currectCombination = "";
     private boolean combinationFound = false;
     private boolean enterProcessed = false;
     private long startTime;
@@ -23,6 +26,7 @@ public class CombinationState extends State {
     private boolean shouldExit = false;
     private boolean warningSoundPlayed = false;
     private String message = "Introdu combinația (numai cifre):";
+    private LoadGame loadGame = database.loadLatestSave();
 
     public CombinationState(RefLinks refLinks, Lock lock, List<Key> collectedKeys) {
         super(refLinks);
@@ -35,15 +39,18 @@ public class CombinationState extends State {
     }
 
     private void generateCorrectCombination() {
-
-        if (collectedKeys.isEmpty()) {
-            correctCombination = "0000"; // Valoare default pentru test
-        } else {
-            correctCombination = collectedKeys.stream()
+        if (loadGame != null) {
+            currectCombination = "";
+            for(int i=0; i < 3; i++) {
+                int keyValue = loadGame.getDbkeysID(i);
+                currectCombination += keyValue;
+            }
+        } else if(!collectedKeys.isEmpty()){
+            currectCombination = collectedKeys.stream()
                     .map(k -> String.valueOf(k.getKeyValue()))
                     .collect(Collectors.joining());
         }
-        System.out.println("Combinația corectă: " + correctCombination);
+        System.out.println("Combinația corectă: " + currectCombination);
     }
     @Override
     public void Update() {
@@ -75,7 +82,7 @@ public class CombinationState extends State {
         // ENTER PRESSED
         if (refLink.GetKeyManager().enter && !enterProcessed) {
             enterProcessed = true;
-            if (currentInput.equals(correctCombination)) {
+            if (currentInput.equals(currectCombination)) {
                 combinationFound = true;
                 message = "Combinație corectă!";
                 shouldExit = true;
@@ -98,7 +105,7 @@ public class CombinationState extends State {
             System.out.println("Received char: " + typed);
             if (typed == '\b' && currentInput.length() > 0) {
                 currentInput = currentInput.substring(0, currentInput.length() - 1);
-            } else if (Character.isDigit(typed) && currentInput.length() < correctCombination.length()) {
+            } else if (Character.isDigit(typed) && currentInput.length() < currectCombination.length()) {
                 currentInput += typed;
             }
         }
