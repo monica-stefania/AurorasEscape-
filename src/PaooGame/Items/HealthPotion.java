@@ -45,6 +45,7 @@ public class HealthPotion extends Item{
                     (int) y - (int) refLink.GetCamera().getyOffset(), width, height, null);
         }
     }
+
     // Metoda care returnează starea de colectare
     public boolean isCollected() {
         return collected;

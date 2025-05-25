@@ -8,12 +8,14 @@ public class FloatingText {
     private float x, y;
     private int timer;
     private String text;
+    private Color color;
 
-    public FloatingText(String text, float x, float y) {
+    public FloatingText(String text, float x, float y, Color color) {
         this.text = text;
         this.x = x;
         this.y = y;
         this.timer = 30;
+        this.color = color;
     }
 
     public void update() {
@@ -23,7 +25,7 @@ public class FloatingText {
 
     public void draw(Graphics g, Camera camera) {
         if (timer > 0) {
-            g.setColor(Color.GREEN);
+            g.setColor(color);
             g.setFont(new Font("Arial", Font.BOLD, 14));
             g.drawString(text, (int)(x - camera.getxOffset()), (int)(y - camera.getyOffset()));
         }

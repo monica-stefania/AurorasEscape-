@@ -15,4 +15,5 @@ public class OldWomanNPC extends StaticNPC{
         npcAssets[3] = new BufferedImage[]{ Assets.oldWomanBack4};
         initAnimations(npcAssets);
     }
+
 }

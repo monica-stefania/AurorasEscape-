@@ -5,7 +5,8 @@ import PaooGame.Items.Hero;
 import PaooGame.Items.Boss;
 import PaooGame.Items.Key;
 import PaooGame.Items.SoldierNPC;
-import PaooGame.Items.StaticNPC;
+import PaooGame.Items.HoriaNPC;
+import PaooGame.Items.OldWomanNPC;
 import PaooGame.Levels.Level;
 import PaooGame.Levels.Level1;
 import PaooGame.Levels.LevelManager;
@@ -35,7 +36,8 @@ public class RefLinks {
     private List<AttackNPC> skelletons;
     private List<Key> keys;
     private Key key;
-    private StaticNPC staticNPC;
+    private HoriaNPC horia;
+    private OldWomanNPC baba;
     private LoadGame loadGame;
     private QuestionBank questionBank; // Adaugă QuestionBank aici
     private List<Integer> collectedKeyValues; // Adaugă lista de valori ale cheilor colectate
@@ -186,13 +188,6 @@ public class RefLinks {
         }
     }
 
-    public StaticNPC GetStaticNPC() {
-        return staticNPC;
-    }
-    public void SetStaticNPC(StaticNPC staticNPC) {
-        this.staticNPC = staticNPC;
-    }
-
     public void SetSkelletons(List<AttackNPC> skelletons) {
         this.skelletons = skelletons;
     }
@@ -307,6 +302,22 @@ public class RefLinks {
             collectedKeyValues.set(i, -1);
         }
         System.out.println("RefLinks: All collected key values reset to -1.");
+    }
+
+    public HoriaNPC getHoriaNPC() {
+        return horia;
+    }
+
+    public void SetHoriaNPC(HoriaNPC horia) {
+        this.horia = horia;
+    }
+
+    public OldWomanNPC getOldWomanNPC() {
+        return baba;
+    }
+
+    public void SetOldWomanNPC(OldWomanNPC baba) {
+        this.baba = baba;
     }
 
 }

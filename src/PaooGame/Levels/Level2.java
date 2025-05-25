@@ -4,8 +4,6 @@ import PaooGame.Effects.FloatingText;
 import PaooGame.Items.*;
 import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
-import PaooGame.States.CombinationState;
-import PaooGame.States.State;
 import PaooGame.Tiles.Tile;
 
 import java.awt.*;
@@ -21,6 +19,7 @@ public class Level2 extends Level {
     private Random random;
     private boolean lockCollected = false;
     private Lock lock;
+    private OldWomanNPC baba;
     private OldWomanNPC npc;
     private String message = "";
     private long messageTimer = 0;
@@ -58,8 +57,8 @@ public class Level2 extends Level {
                 "Ai grijă, soldații sunt pe urma ta"
         };
 
-        this.npc = new OldWomanNPC(refLinks, (float) 3 * Tile.TILE_WIDTH, (float) 5 * Tile.TILE_HEIGHT, npcDialogues);
-        refLinks.SetStaticNPC(npc);
+        this.baba = new OldWomanNPC(refLinks, (float) 3 * Tile.TILE_WIDTH, (float) 5 * Tile.TILE_HEIGHT, npcDialogues);
+        refLinks.SetOldWomanNPC(baba);
     }
 
     @Override
@@ -71,8 +70,8 @@ public class Level2 extends Level {
     @Override
     public void update() {
         super.update();
-        if (npc != null) {
-            npc.Update();
+        if (baba != null) {
+            baba.Update();
         }
         for (SoldierNPC soldier : soldiers)
             soldier.Update();
@@ -83,7 +82,7 @@ public class Level2 extends Level {
             if (potion.isCollected()) {
                 // Adaugă textul plutitor exact unde era poțiunea
                 String hpText = "+" + potion.getHealthAmount() + " HP";
-                floatingTexts.add(new FloatingText(hpText, potion.GetX(), potion.GetY()));
+                floatingTexts.add(new FloatingText(hpText, potion.GetX(), potion.GetY(), Color.GREEN));
                 iterator.remove(); // Elimină poțiunea
             }
         }
@@ -104,8 +103,8 @@ public class Level2 extends Level {
     @Override
     public void draw(Graphics g) {
         super.draw(g);
-        if (npc != null) {
-            npc.Draw(g);
+        if (baba != null) {
+            baba.Draw(g);
         }
         for (SoldierNPC soldier : soldiers)
             soldier.Draw(g);
@@ -184,8 +183,6 @@ public class Level2 extends Level {
                 soldiers.add(new SoldierNPC(refLinks, x, y));
                 count++;
             }
-            if(count == 50)
-                break;
             attempts++;
         }
         refLinks.SetSoldiers(soldiers);
@@ -200,8 +197,10 @@ public class Level2 extends Level {
     }
 
     private void spawnHealthPotions() {
+        int maxAttempts = 1000;
+        int attempts = 0;
         int potiuni=0;
-        for (int i = 0; i < 10; i++) {
+        while (potiuni < 10 && attempts < maxAttempts) {
             int x = random.nextInt(refLinks.GetMap().GetWidth()*Tile.TILE_WIDTH);
             int y = random.nextInt(refLinks.GetMap().GetHeight() * Tile.TILE_HEIGHT);
             Rectangle bounds = new Rectangle((int)x, (int)y, 48, 48);
@@ -209,6 +208,7 @@ public class Level2 extends Level {
                 potions.add(new HealthPotion(refLinks, x, y));
                 potiuni++;
             }
+            attempts++;
         }
         System.out.println("Cate potiuni" + potiuni);
     }
