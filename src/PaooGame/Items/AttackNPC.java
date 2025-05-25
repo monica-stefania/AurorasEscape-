@@ -37,10 +37,11 @@ public class AttackNPC extends Character implements IEnemyObserver {
         moveTimer = 0;
         changeDirectionTime = 4.0f; // schimba directia la fiecare 2 secunde
 
-        normalBounds.x = 10;
-        normalBounds.y = 16;
-        normalBounds.width = 28;
-        normalBounds.height = 30;
+        normalBounds.x = 8;
+        normalBounds.y = 2;
+        normalBounds.width = 38;
+        normalBounds.height = 42;
+        bounds = normalBounds;
 
         skelletonAssets = new BufferedImage[4][4];
         skelletonAssets[0] = new BufferedImage[]{Assets.skelletonFront1, Assets.skelletonFront2, Assets.skelletonFront3, Assets.skelletonFront4};

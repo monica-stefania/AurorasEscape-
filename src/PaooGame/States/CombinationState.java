@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class CombinationState extends State {
-    private final List<Key> collectedKeys;
+    private final List<Integer> collectedKeys;
     private Lock lock;
     private String currentInput = "";
     private String correctCombination = "";
@@ -24,9 +24,9 @@ public class CombinationState extends State {
     private boolean warningSoundPlayed = false;
     private String message = "Introdu combinația (numai cifre):";
 
-    public CombinationState(RefLinks refLinks, Lock lock, List<Key> collectedKeys) {
+    public CombinationState(RefLinks refLinks, Lock lock) {
         super(refLinks);
-        this.collectedKeys = collectedKeys;
+        this.collectedKeys = refLinks.getCollectedKeyValues();
         this.startTime = System.currentTimeMillis();
         this.lock = lock;
         generateCorrectCombination(); // Generăm combinația corectă la inițializare
@@ -35,15 +35,11 @@ public class CombinationState extends State {
     }
 
     private void generateCorrectCombination() {
-
-        if (collectedKeys.isEmpty()) {
-            correctCombination = "0000"; // Valoare default pentru test
-        } else {
-            correctCombination = collectedKeys.stream()
-                    .map(k -> String.valueOf(k.getKeyValue()))
-                    .collect(Collectors.joining());
-        }
-        System.out.println("Combinația corectă: " + correctCombination);
+        // Combinăm valorile din collectedKeyValues pentru a forma șirul combinației
+        correctCombination = collectedKeys.stream()
+                .map(String::valueOf) // Convertim fiecare Integer la String
+                .collect(Collectors.joining()); // Unim string-urile fără separator
+        System.out.println("Combinația corectă (generată din RefLinks): " + correctCombination);
     }
     @Override
     public void Update() {
@@ -131,12 +127,12 @@ public class CombinationState extends State {
         g.setFont(new Font("Arial", Font.PLAIN, 20));
         g.drawString(message, rectX + textOffsetX, rectY + textOffsetY + 40);
 
-        // Afișăm valorile cheilor colectate pentru a ajuta jucătorul (opțional)
-        String collectedKeyValues = collectedKeys.stream()
-                .map(k -> String.valueOf(k.getKeyValue()))
+        // Afișăm valorile cheilor colectate direct din collectedKeyValues
+        String collectedKeyValuesStr = collectedKeys.stream()
+                .filter(value -> value != -1) // Filtram doar cheile colectate (unde valoarea nu e -1)
+                .map(String::valueOf)
                 .collect(Collectors.joining(" "));
-        g.drawString("Chei colectate: " + collectedKeyValues, rectX + textOffsetX, rectY + textOffsetY + 80);
-
+        g.drawString("Chei colectate: " + collectedKeyValuesStr, rectX + textOffsetX, rectY + textOffsetY + 80);
 
         g.setFont(new Font("Arial", Font.BOLD, 22));
         g.drawString("Input: " + currentInput, rectX + textOffsetX, rectY + textOffsetY + 120);

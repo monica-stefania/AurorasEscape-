@@ -13,6 +13,7 @@ import PaooGame.Maps.Map;
 import PaooGame.GameWindow.Camera;
 import PaooGame.Input.KeyManager;
 import PaooGame.DataBase.LoadGame;
+import PaooGame.Questions.QuestionBank;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -36,6 +37,8 @@ public class RefLinks {
     private Key key;
     private StaticNPC staticNPC;
     private LoadGame loadGame;
+    private QuestionBank questionBank; // Adaugă QuestionBank aici
+    private List<Integer> collectedKeyValues; // Adaugă lista de valori ale cheilor colectate
 
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.
@@ -48,6 +51,13 @@ public class RefLinks {
         this.soldiers = new ArrayList<>();
         this.skelletons = new ArrayList<>();
         this.keys = new ArrayList<>();
+        this.questionBank = new QuestionBank(); // Inițializează QuestionBank
+
+        // Inițializarea listei de valori ale cheilor la începutul jocului
+        collectedKeyValues = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            collectedKeyValues.add(-1); // -1 indică faptul că această cheie nu a fost încă colectată
+        }
     }
 
     /*! \fn public KeyManager GetKeyManager()
@@ -250,6 +260,53 @@ public class RefLinks {
         ClearSoldiers();
         ClearKeys();
         ClearSkelletons();
+    }
+    public QuestionBank GetQuestionBank() {
+        return questionBank;
+    }
+    /**
+     * Setează valoarea unei chei colectate la un anumit index.
+     * Aceasta este starea persistentă a cheii.
+     * @param keyIndex Indexul cheii (0, 1, 2)
+     * @param value Valoarea numerică a cheii
+     */
+    public void setCollectedKeyValue(int keyIndex, int value) {
+        if (keyIndex >= 0 && keyIndex < 3) {
+            collectedKeyValues.set(keyIndex, value);
+            System.out.println("RefLinks: Key " + keyIndex + " collected with value: " + value + ". Current values: " + collectedKeyValues);
+        } else {
+            System.err.println("RefLinks: Invalid key index for setCollectedKeyValue: " + keyIndex);
+        }
+    }
+    /**
+     * Returnează toate valorile cheilor colectate.
+     * Utilizat de CombinationState.
+     * @return O copie a listei de valori ale cheilor colectate.
+     */
+    public List<Integer> getCollectedKeyValues() {
+        return new ArrayList<>(collectedKeyValues); // Returnează o copie pentru siguranță
+    }
+
+    /**
+     * Verifică dacă o cheie la un anumit index a fost deja colectată (are o valoare non-default).
+     * @param keyIndex Indexul cheii.
+     * @return true dacă cheia a fost colectată, false altfel.
+     */
+    public boolean isKeyCollected(int keyIndex) {
+        if (keyIndex >= 0 && keyIndex < 3) {
+            return collectedKeyValues.get(keyIndex) != -1;
+        }
+        return false;
+    }
+    /**
+     * Resetează toate valorile cheilor colectate la starea inițială (-1),
+     * util pentru un "Nou Joc" complet.
+     */
+    public void resetAllCollectedKeys() {
+        for (int i = 0; i < 3; i++) {
+            collectedKeyValues.set(i, -1);
+        }
+        System.out.println("RefLinks: All collected key values reset to -1.");
     }
 
 }
