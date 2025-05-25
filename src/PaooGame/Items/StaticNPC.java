@@ -24,12 +24,6 @@ public class StaticNPC extends Character {
         normalBounds.width = 32;
         normalBounds.height = 32;
         bounds = normalBounds;
-        BufferedImage[][] npcAssets = new BufferedImage[4][4];
-        npcAssets[0] = new BufferedImage[]{Assets.oldWomanFront1, Assets.oldWomanFront2, Assets.oldWomanFront3, Assets.oldWomanFront4};
-        npcAssets[1] = new BufferedImage[]{Assets.oldWomanLeft1, Assets.oldWomanLeft2, Assets.oldWomanLeft3, Assets.oldWomanLeft4};
-        npcAssets[2] = new BufferedImage[]{Assets.oldWomanRight1, Assets.oldWomanRight2, Assets.oldWomanRight3, Assets.oldWomanRight4};
-        npcAssets[3] = new BufferedImage[]{Assets.oldWomanBack1, Assets.oldWomanBack2, Assets.oldWomanBack3, Assets.oldWomanBack4};
-        initAnimations(npcAssets);
         direction = 0;
         animationIndex = 0;
     }

@@ -1,6 +1,8 @@
 package PaooGame.Levels;
 
+import PaooGame.Items.OldWomanNPC;
 import PaooGame.Items.SoldierNPC;
+import PaooGame.Items.StaticNPC;
 import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
@@ -18,9 +20,11 @@ public class Level1 extends Level{
     private String message = "";
     private long messageTimer = 0;
     private static final int MESSAGE_DURATION = 1500; // în milisecunde
+    private OldWomanNPC npc;
 
     public Level1(RefLinks refLinks){
         super(refLinks);
+        System.out.println("=== Constructor Level1 ===");
         for (int i = 0; i < 3; i++) {
             collectedKeys.add(false);
             keyValues.add(-1);
@@ -36,10 +40,22 @@ public class Level1 extends Level{
     };
     @Override
     public void loadLevel(){
+        System.out.println("=== loadLevel() apelat în Level1 ===");
         currentMap = new Map(refLinks, "map1");
         refLinks.SetMap(currentMap);
         refLinks.SetMapWidth(currentMap.GetWidth());
         refLinks.SetMapHeight(currentMap.GetHeight());
+
+        String[] npcDialogues = {
+                "Bine ai venit în primul nivel!",
+                "Pentru a putea ieși din castel trebuie să colectezi 3 chei",
+                "Atunci când colectezi cheile trebuie să răspunzi la întrebări sau ghicitori",
+                "Ai grijă că ai un anumit timp!",
+                "Succes, prințeso!"
+        };
+
+        this.npc = new OldWomanNPC(refLinks, (float) 10 * Tile.TILE_WIDTH, (float) 4 * Tile.TILE_HEIGHT, npcDialogues);
+        refLinks.SetStaticNPC(npc);
     }
 
     @Override
@@ -48,7 +64,7 @@ public class Level1 extends Level{
         for (boolean collected : collectedKeys) {
             if (collected) count++;
         }
-        return count == 3 && (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH &&
+        return count == 0 && (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH &&
                 refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT);
     }
 
@@ -66,6 +82,8 @@ public class Level1 extends Level{
                 int x = KEY_POSITIONS[i][0] * Tile.TILE_WIDTH;
                 int y = KEY_POSITIONS[i][1] * Tile.TILE_HEIGHT;
                 Key key = new Key(refLinks, "key" + (i+1), x, y, i);// Pasăm indexul cheii
+                key.setCollected(false); // <- ADĂUGĂ ASTA
+                key.setKeyValue(-1);     // <- dacă ai nevoie
                 refLinks.AddKey(key);
                 keys.add(key);
             }
@@ -83,7 +101,9 @@ public class Level1 extends Level{
     @Override
     public void update() {
         super.update();
-
+        if (npc != null) {
+            npc.Update();
+        }
         // Facem o copie a listei pentru a evita ConcurrentModificationException
         List<Key> keysToUpdate = new ArrayList<>(keys);
         for (Key key : keysToUpdate) {
@@ -114,7 +134,9 @@ public class Level1 extends Level{
         super.draw(g);
         for(Key key : keys)
             key.Draw(g);
-
+        if (npc != null) {
+            npc.Draw(g);
+        }
         int collectedCount = 0;
         for (boolean collected : collectedKeys) {
             if (collected) collectedCount++;
