@@ -66,7 +66,7 @@ public class Assets {
         Aceasta functie poate fi rescrisa astfel incat elementele grafice incarcate/utilizate
         sa fie parametrizate. Din acest motiv referintele nu sunt finale.
 */
-    public static void Init(int level) {
+    public static void Init() {
         SpriteSheet princessSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/princess.png"));
         SpriteSheet soldierSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/soldat_spritesheet.png"));
         SpriteSheet keySheet = new SpriteSheet(ImageLoader.LoadImage("/textures/key.png"));
@@ -79,15 +79,6 @@ public class Assets {
         SpriteSheet princeSlashSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/print_slash.png"));
         SpriteSheet lockSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/lock.png"));
         SpriteSheet horiaSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/horia_spritesheet.png"));
-        // Încarcă tileset-ul
-        if (level == 1)
-            tileset = ImageLoader.LoadImage("/textures/interior.png");
-        else if (level == 2)
-            tileset = ImageLoader.LoadImage("/textures/castle.png");
-        else if (level == 3)
-            tileset = ImageLoader.LoadImage("/textures/exterior.png");
-        else
-            tileset = ImageLoader.LoadImage("/textures/exterior.png");
 
         princessLeft1 = princessSheet.crop(0, 1);
         princessRight1 = princessSheet.crop(0, 3);
@@ -259,6 +250,20 @@ public class Assets {
         horiaFront1 = horiaSheet.crop(3, 2);
         horiaBack1 = horiaSheet.crop(3, 0);
 
+    }
+    /*! \fn public static void InitLevelTiles(int level)
+        \brief Loads level-specific tileset image.
+    */
+    public static void InitLevelTiles(int level) {
+        // Load the tileset based on the level number
+        if (level == 1)
+            tileset = ImageLoader.LoadImage("/textures/interior.png");
+        else if (level == 2)
+            tileset = ImageLoader.LoadImage("/textures/castle.png");
+        else if (level == 3)
+            tileset = ImageLoader.LoadImage("/textures/exterior.png");
+        else
+            tileset = ImageLoader.LoadImage("/textures/exterior.png"); // Default or error case
     }
 
 }

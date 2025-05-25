@@ -31,7 +31,7 @@ public class LevelManager {
             currentLevel.cleanUp(); // Curăță resursele nivelului anterior
         if(refLinks.GetHero() != null)
             refLinks.GetHero().clearObservers();
-        Assets.Init(levelNumber);
+        Assets.InitLevelTiles(levelNumber);
         TileManager.Init(levelNumber);
 
         switch (levelNumber){

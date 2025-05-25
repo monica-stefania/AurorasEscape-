@@ -20,6 +20,10 @@ public class Level2 extends Level {
     private boolean lockCollected = false;
     private Lock lock;
     private OldWomanNPC baba;
+    private OldWomanNPC npc;
+    private String message = "";
+    private long messageTimer = 0;
+    private static final int MESSAGE_DURATION = 1500; // în milisecunde
 
     public Level2(RefLinks refLinks) {
         super(refLinks);
@@ -60,7 +64,7 @@ public class Level2 extends Level {
     @Override
     public boolean isCompleted() {
         // Verifică dacă jucătorul a atins o poziție specifică (ex: ușa de ieșire)
-        return refLinks.GetHero().GetX() >= 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 11 * Tile.TILE_HEIGHT && !lock.isCollected(); // sau altă condiție
+        return refLinks.GetHero().GetX() >= 39 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 25 * Tile.TILE_HEIGHT && lock.isCollected(); // sau altă condiție
     }
 
     @Override
@@ -89,6 +93,10 @@ public class Level2 extends Level {
         if (lock != null && !lock.isCollected()) {
             lock.Update();
         }
+        if (refLinks.GetHero().GetX() == 25 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() == 10 * Tile.TILE_HEIGHT && lock.isCollected()) {
+            message = "Urmărește drumul spre ieșirea din curtea castelului";
+            messageTimer = System.currentTimeMillis();
+        }
 
     }
 
@@ -109,6 +117,36 @@ public class Level2 extends Level {
         if (lock != null && !lock.isCollected()) { // Desenează doar dacă nu e deblocat
             lock.Draw(g);
         }
+        if (!message.isEmpty() && System.currentTimeMillis() - messageTimer < MESSAGE_DURATION) {
+            Graphics2D g2d = (Graphics2D) g;
+
+            // Setări cutie mesaj
+            int boxWidth = 500;
+            int boxHeight = 50;
+            int boxX = (refLinks.GetGame().GetWidth() - boxWidth) / 2;
+            int boxY = 100;
+
+            // fundal semitransparent
+            g2d.setColor(new Color(0, 0, 0, 180)); // RGBA - negru cu transparență
+            g2d.fillRoundRect(boxX, boxY, boxWidth, boxHeight, 20, 20);
+
+            // contur
+            g2d.setColor(Color.YELLOW);
+            g2d.setStroke(new BasicStroke(3));
+            g2d.drawRoundRect(boxX, boxY, boxWidth, boxHeight, 20, 20);
+
+            // text
+            g2d.setColor(Color.WHITE);
+            g2d.setFont(new Font("Arial", Font.BOLD, 18));
+
+            // Centrare text în interiorul cutiei
+            FontMetrics fm = g2d.getFontMetrics();
+            int textWidth = fm.stringWidth(message);
+            int textX = boxX + (boxWidth - textWidth) / 2;
+            int textY = boxY + (boxHeight / 2) + (fm.getAscent() / 2) - 5;
+
+            g2d.drawString(message, textX, textY);
+        }
     }
 
     @Override
@@ -120,24 +158,42 @@ public class Level2 extends Level {
         int count = 0;
         int maxAttempts = 1000;
         int attempts = 0;
+        Point heroStart = getHeroStartPosition();
+        int safeZoneRadiusTiles = 4; // De exemplu, 4 tile-uri în jurul eroului
+        Rectangle heroSafeZone = new Rectangle(
+                heroStart.x - safeZoneRadiusTiles * Tile.TILE_WIDTH,
+                heroStart.y - safeZoneRadiusTiles * Tile.TILE_HEIGHT,
+                (refLinks.GetHero().bounds.width + 2 * safeZoneRadiusTiles * Tile.TILE_WIDTH),
+                (refLinks.GetHero().bounds.height + 2 * safeZoneRadiusTiles * Tile.TILE_HEIGHT)
+        );
         while (count < 20 && attempts < maxAttempts) {
             float x = random.nextInt(refLinks.GetMap().GetWidth() * Tile.TILE_WIDTH);
             float y = random.nextInt(refLinks.GetMap().GetHeight() * Tile.TILE_HEIGHT);
 
             Rectangle bounds = new Rectangle(
-                    (int)(x+10),
-                    (int)(y+16),
-                    28,
-                    30
+                    (int)(x + 8),
+                    (int)(y + 2),
+                    38,
+                    42
             );
 
-            if(!refLinks.GetMap().checkCollision(bounds) && !bounds.intersects(refLinks.GetHero().getBounds())) {
+            if(!refLinks.GetMap().checkCollision(bounds)
+                    && !bounds.intersects(heroSafeZone)
+                    &&  !checkCollisionWithExistingSoldiers(bounds)) {
                 soldiers.add(new SoldierNPC(refLinks, x, y));
                 count++;
             }
             attempts++;
         }
         refLinks.SetSoldiers(soldiers);
+    }
+    private boolean checkCollisionWithExistingSoldiers(Rectangle proposedBounds) {
+        for (SoldierNPC existingSoldier : soldiers) {
+            if (existingSoldier.getBounds().intersects(proposedBounds)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void spawnHealthPotions() {

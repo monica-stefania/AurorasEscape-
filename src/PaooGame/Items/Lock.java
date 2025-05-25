@@ -31,7 +31,7 @@ public class Lock extends Item{
             isNearHero = refLink.GetHero().getBounds().intersects(getBounds());
             if (isNearHero && refLink.GetKeyManager().e){
                     State.SetPreviousState(State.GetState());
-                    State.SetState(new CombinationState(refLink,this, collectedKeys));
+                    State.SetState(new CombinationState(refLink,this));
                 }
             }
     }

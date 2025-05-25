@@ -2,6 +2,7 @@ package PaooGame;
 
 import PaooGame.GameWindow.Camera;
 import PaooGame.GameWindow.GameWindow;
+import PaooGame.Graphics.Assets;
 import PaooGame.Input.KeyManager;
 import PaooGame.Levels.LevelManager;
 import PaooGame.States.*;
@@ -112,6 +113,8 @@ public class Game implements Runnable
         wnd.BuildGameWindow();
         ///Sa ataseaza ferestrei managerul de tastatura pentru a primi evenimentele furnizate de fereastra.
         wnd.GetWndFrame().addKeyListener(keyManager);
+
+        Assets.Init();
         ///Se construieste obiectul de tip shortcut ce va retine o serie de referinte catre elementele importante din program.
         refLink = new RefLinks(this);
         //refLink.SetLevelManager(new LevelManager(refLink, 1, true));

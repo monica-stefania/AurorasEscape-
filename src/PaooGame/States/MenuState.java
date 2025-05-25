@@ -80,6 +80,7 @@ public class MenuState extends State
                     State.SetState(new PlayState(refLink, savedGame));
                 } else {
                     System.out.println("No saved game found!");
+                    State.SetState(new PlayState(refLink));
                 }
                 break;
             case 2:

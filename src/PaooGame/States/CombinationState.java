@@ -1,7 +1,5 @@
 package PaooGame.States;
 
-import PaooGame.DataBase.LoadGame;
-import PaooGame.DataBase.database;
 import PaooGame.Effects.SoundPlayer;
 import PaooGame.Items.Key;
 import PaooGame.Items.Lock;
@@ -11,12 +9,11 @@ import java.awt.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
-
 public class CombinationState extends State {
-    private final List<Key> collectedKeys;
+    private final List<Integer> collectedKeys;
     private Lock lock;
     private String currentInput = "";
-    private String currectCombination = "";
+    private String correctCombination = "";
     private boolean combinationFound = false;
     private boolean enterProcessed = false;
     private long startTime;
@@ -26,11 +23,10 @@ public class CombinationState extends State {
     private boolean shouldExit = false;
     private boolean warningSoundPlayed = false;
     private String message = "Introdu combinația (numai cifre):";
-    private LoadGame loadGame = database.loadLatestSave();
 
-    public CombinationState(RefLinks refLinks, Lock lock, List<Key> collectedKeys) {
+    public CombinationState(RefLinks refLinks, Lock lock) {
         super(refLinks);
-        this.collectedKeys = collectedKeys;
+        this.collectedKeys = refLinks.getCollectedKeyValues();
         this.startTime = System.currentTimeMillis();
         this.lock = lock;
         generateCorrectCombination(); // Generăm combinația corectă la inițializare
@@ -39,18 +35,11 @@ public class CombinationState extends State {
     }
 
     private void generateCorrectCombination() {
-        if (loadGame != null) {
-            currectCombination = "";
-            for(int i=0; i < 3; i++) {
-                int keyValue = loadGame.getDbkeysID(i);
-                currectCombination += keyValue;
-            }
-        } else if(!collectedKeys.isEmpty()){
-            currectCombination = collectedKeys.stream()
-                    .map(k -> String.valueOf(k.getKeyValue()))
-                    .collect(Collectors.joining());
-        }
-        System.out.println("Combinația corectă: " + currectCombination);
+        // Combinăm valorile din collectedKeyValues pentru a forma șirul combinației
+        correctCombination = collectedKeys.stream()
+                .map(String::valueOf) // Convertim fiecare Integer la String
+                .collect(Collectors.joining()); // Unim string-urile fără separator
+        System.out.println("Combinația corectă (generată din RefLinks): " + correctCombination);
     }
     @Override
     public void Update() {
@@ -84,7 +73,7 @@ public class CombinationState extends State {
         // ENTER PRESSED
         if (refLink.GetKeyManager().enter && !enterProcessed) {
             enterProcessed = true;
-            if (currentInput.equals(currectCombination)) {
+            if (currentInput.equals(correctCombination)) {
                 combinationFound = true;
                 message = "Combinație corectă!";
                 shouldExit = true;
@@ -107,7 +96,7 @@ public class CombinationState extends State {
             System.out.println("Received char: " + typed);
             if (typed == '\b' && currentInput.length() > 0) {
                 currentInput = currentInput.substring(0, currentInput.length() - 1);
-            } else if (Character.isDigit(typed) && currentInput.length() < currectCombination.length()) {
+            } else if (Character.isDigit(typed) && currentInput.length() < correctCombination.length()) {
                 currentInput += typed;
             }
         }
@@ -138,12 +127,12 @@ public class CombinationState extends State {
         g.setFont(new Font("Arial", Font.PLAIN, 20));
         g.drawString(message, rectX + textOffsetX, rectY + textOffsetY + 40);
 
-        // Afișăm valorile cheilor colectate pentru a ajuta jucătorul (opțional)
-        String collectedKeyValues = collectedKeys.stream()
-                .map(k -> String.valueOf(k.getKeyValue()))
+        // Afișăm valorile cheilor colectate direct din collectedKeyValues
+        String collectedKeyValuesStr = collectedKeys.stream()
+                .filter(value -> value != -1) // Filtram doar cheile colectate (unde valoarea nu e -1)
+                .map(String::valueOf)
                 .collect(Collectors.joining(" "));
-        g.drawString("Chei colectate: " + collectedKeyValues, rectX + textOffsetX, rectY + textOffsetY + 80);
-
+        g.drawString("Chei colectate: " + collectedKeyValuesStr, rectX + textOffsetX, rectY + textOffsetY + 80);
 
         g.setFont(new Font("Arial", Font.BOLD, 22));
         g.drawString("Input: " + currentInput, rectX + textOffsetX, rectY + textOffsetY + 120);

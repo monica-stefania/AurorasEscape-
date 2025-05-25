@@ -17,7 +17,6 @@ public class Key extends Item{
     private BufferedImage imgKey;
     private final int keyIndex; // Indexul cheii
     private boolean isNearHero = false;
-    private static final QuestionBank questionBank = new QuestionBank();
     private int keyValue;
 
     public Key(RefLinks refLink, String id, float x, float y, int keyIndex)
@@ -75,10 +74,15 @@ public class Key extends Item{
             System.out.println("Key.Update(): Hero is null. Skipping update.");
             return;
         }
+        if(refLink.isKeyCollected(keyIndex)) {
+            collected = true; // Dacă RefLinks zice că e colectată, o marcăm și vizual ca atare
+            // Asigură-te că valoarea cheii este preluată din RefLinks dacă este deja colectată
+            this.keyValue = refLink.getCollectedKeyValues().get(keyIndex);
+        }
         if(!collected) {
             isNearHero = refLink.GetHero().getBounds().intersects(getBounds());
             if (isNearHero && refLink.GetKeyManager().e) {
-                Question question = questionBank.getRandomQuestion();
+                Question question = refLink.GetQuestionBank().getRandomQuestion();
                 if (question != null) {
                     State.SetPreviousState(State.GetState());
                     State.SetState(new QuestionState(refLink, question, this));
@@ -100,7 +104,7 @@ public class Key extends Item{
         }
 
        // Afișăm un mesaj dacă jucătorul este aproape
-        if (isNearHero) {
+        if (isNearHero && !collected) {
             g.setColor(Color.WHITE);
             g.setFont(new Font("Arial", Font.BOLD, 20));
             g.drawString("Apasă E pentru a răspunde la întrebare!",

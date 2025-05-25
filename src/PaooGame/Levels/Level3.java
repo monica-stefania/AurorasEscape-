@@ -192,12 +192,12 @@ public class Level3 extends Level {
             float y = random.nextInt(refLinks.GetMap().GetHeight() * Tile.TILE_HEIGHT);
 
             Rectangle bounds = new Rectangle(
-                    (int) (x + 10),
-                    (int) (y + 10),
+                    (int) (x + 8),
+                    (int) (y + 2),
                     38,
-                    38
+                    42
             );
-            if (!refLinks.GetMap().checkCollision(bounds)) {
+            if (!refLinks.GetMap().checkCollision(bounds) && !bounds.intersects(refLinks.GetHero().getBounds())) {
                 AttackNPC skelleton = new AttackNPC(refLinks, x, y);
                 skelletons.add(skelleton);
                 hero.registerObserver(skelleton); // Înregistrează scheletul ca observator

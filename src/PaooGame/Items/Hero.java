@@ -44,9 +44,9 @@ public class Hero extends Character implements IObservableEnemy
         super(refLink, x, y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
         normalBounds.x = 8; // Offset față de marginea stângă a sprite-ului
-        normalBounds.y = 16; // Offset față de marginea de sus a sprite-ului
+        normalBounds.y = 4; // Offset față de marginea de sus a sprite-ului
         normalBounds.width = 32;  // Lățime hitbox
-        normalBounds.height = 32; // Înălțime hitbox
+        normalBounds.height = 42; // Înălțime hitbox
         bounds = normalBounds;
 
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea de atac
@@ -106,7 +106,6 @@ public class Hero extends Character implements IObservableEnemy
         GetInput();
         ///Actualizeaza pozitia
         Move();
-
         refLink.GetCamera().centerOnEntity(this);
         ///Actualizeaza imaginea
         if (xMove < 0) direction = 1; //left
@@ -168,6 +167,7 @@ public class Hero extends Character implements IObservableEnemy
     @Override
     public void Draw(Graphics g) {
         Camera camera = refLink.GetCamera();
+        BufferedImage frame = null;
         if (!refLink.GetKeyManager().space)
             g.drawImage(animations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
         else

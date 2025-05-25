@@ -30,10 +30,10 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         moveTimer = 0;
         changeDirectionTime = 2.0f; // schimba directia la fiecare 2 secunde
 
-        normalBounds.x = 10;
-        normalBounds.y = 10;
-        normalBounds.width = 32;
-        normalBounds.height = 34;
+        normalBounds.x = 8;
+        normalBounds.y = 2;
+        normalBounds.width = 38;
+        normalBounds.height = 42;
         bounds = normalBounds;
         //setRandomDirection();
 
@@ -169,14 +169,6 @@ public class SoldierNPC extends Character implements IEnemyObserver {
             setRandomDirection();
             moveTimer = 0;
         }
-/*
-        System.out.println("Soldat x=" + x + ", y=" + y + ", se poate mișca: " + !refLink.GetMap().checkCollision(futureBounds));
-        System.out.println("Future bounds: " + futureBounds);
-        System.out.println("Tile collision: " + refLink.GetMap().checkCollision(futureBounds));
-        System.out.println("NPC collision: " + checkCollisionWithOtherNPCs(futureBounds));
-
-
- */
     }
 
     private boolean checkCollisionWithOtherNPCs(Rectangle futureBounds) {
@@ -188,6 +180,7 @@ public class SoldierNPC extends Character implements IEnemyObserver {
                 return true;
             }
         }
+
         return false;
     }
 

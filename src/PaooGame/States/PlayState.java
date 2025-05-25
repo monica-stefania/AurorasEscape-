@@ -1,3 +1,4 @@
+// PaooGame/States/PlayState.java
 package PaooGame.States;
 
 import PaooGame.Graphics.Assets;
@@ -23,63 +24,56 @@ import java.util.List;
  */
 public class PlayState extends State
 {
-    private Hero hero;  /*!< Referinta catre obiectul animat erou (controlat de utilizator).*/
+    private Hero hero;
     private Boss boss;
-    private LevelManager level;/*!< Referinta catre nivelul curent.*/
+    private LevelManager levelManager; // Redenumit level în levelManager pentru claritate
     private HealthBar healthBar;
-    /*! \fn public PlayState(RefLinks refLink)
-        \brief Constructorul de initializare al clasei
 
-        \param refLink O referinta catre un obiect "shortcut", obiect ce contine o serie de referinte utile in program.
-     */
     public PlayState(RefLinks refLink)
     {
-        ///Apel al constructorului clasei de baza
         super(refLink);
-        ///Construieste harta jocului
-        level = new LevelManager(refLink, 1, true);
-        ///Construieste eroul
-        hero = new Hero(refLink,3*Tile.TILE_WIDTH, 3*Tile.TILE_HEIGHT);
-        refLink.SetHero(hero);
-
-        boss = new Boss(refLink, 32 * Tile.TILE_WIDTH, 10 * Tile.TILE_HEIGHT);
-        refLink.SetBoss(boss);
-
-        // Inițializăm HealthBar cu referința la erou
-        healthBar = new HealthBar(hero);
+        // Inițializarea jocului nou
+        initGame(refLink, null);
     }
 
     // constructor pentru joc salvat
     public PlayState(RefLinks refLink, LoadGame savedGame) {
         super(refLink);
+        // Inițializarea jocului din salvare
+        initGame(refLink, savedGame);
+    }
 
-        // Create hero with saved position and health
-        hero = new Hero(refLink, savedGame.getDbHeroX(), savedGame.getDbHeroY());
-        hero.setLife(savedGame.getDbHeroHealth());
-        refLink.SetHero(hero);
+    private void initGame(RefLinks refLink, LoadGame savedGame) {
+        refLink.ClearSoldiers();    // Curăță lista de soldați (dacă există)
+        refLink.ClearKeys();        // Curăță lista de chei (dacă există)
+        refLink.ClearSkelletons();   // Curăță scheleții
+        if (savedGame != null) {
+            // Încărcăm datele din salvare
+            hero = new Hero(refLink, savedGame.getDbHeroX(), savedGame.getDbHeroY());
+            hero.setLife(savedGame.getDbHeroHealth());
+            refLink.SetHero(hero);
 
-        boss = new Boss(refLink, savedGame.getDbBossX(), savedGame.getDbBossY());
-        boss.setHealth(savedGame.getDbBossHealth());
-        refLink.SetBoss(boss);
+            boss = new Boss(refLink, savedGame.getDbBossX(), savedGame.getDbBossY());
+            boss.setHealth(savedGame.getDbBossHealth());
+            refLink.SetBoss(boss);
 
-        // Load the saved level
-        level = new LevelManager(refLink, savedGame.getDblevel(), false);
+            // Setăm valorile cheilor colectate în RefLinks pe baza datelor salvate
+            refLink.setCollectedKeyValue(0, savedGame.getDbkeysID(0));
+            refLink.setCollectedKeyValue(1, savedGame.getDbkeysID(1));
+            refLink.setCollectedKeyValue(2, savedGame.getDbkeysID(2));
 
-        if (level.getCurrentLevel() instanceof Level1) {
-            List<Boolean> loadedKeysState = new ArrayList<>();
-            loadedKeysState.add(savedGame.isKeyCollected(0));
-            loadedKeysState.add(savedGame.isKeyCollected(1));
-            loadedKeysState.add(savedGame.isKeyCollected(2));
-            ((Level1)level.getCurrentLevel()).setCollectedKeys(loadedKeysState);
+            // Încărcăm nivelul specificat în salvare
+            levelManager = new LevelManager(refLink, savedGame.getDblevel(), false); // false = not new game
+        } else {
+            // Inițializăm un joc nou
+            refLink.resetAllGameEntities();
+            refLink.resetAllCollectedKeys();
+            levelManager = new LevelManager(refLink, 1, true); // true = new game
+            hero = new Hero(refLink,3*Tile.TILE_WIDTH, 3*Tile.TILE_HEIGHT);
+            refLink.SetHero(hero);
 
-            List<Integer> loadedKeyValues = new ArrayList<>();
-            loadedKeyValues.add(savedGame.getDbkeysID(0));
-            loadedKeyValues.add(savedGame.getDbkeysID(1));
-            loadedKeyValues.add(savedGame.getDbkeysID(2));
-            ((Level1)level.getCurrentLevel()).setKeyValues(loadedKeyValues);
-        }
-        else if(level.getCurrentLevel() instanceof Level3){
-            ((Level3) level.getCurrentLevel()).setSkeletonsState(savedGame.getDbSkelletonsRemaining());
+            boss = new Boss(refLink, 32 * Tile.TILE_WIDTH, 10 * Tile.TILE_HEIGHT);
+            refLink.SetBoss(boss);
         }
 
         healthBar = new HealthBar(hero);
@@ -92,7 +86,7 @@ public class PlayState extends State
     @Override
     public void Update()
     {
-        level.update();
+        levelManager.update();
         hero.Update();
 
         if (refLink.GetKeyManager().f5) {
@@ -100,56 +94,41 @@ public class PlayState extends State
         }
 
         if (hero.getLife() <= 0) {
-            cleanUp();
+            System.out.println("Hero died. Transitioning to DeathState.");
             State.SetState(new DeathState(refLink));  // trecem la DeathState
-            //level.getCurrentLevel().cleanUp();
         }
     }
 
     private void saveGame() {
-        List<Boolean> collectedKeys = new ArrayList<>();
-        List<Integer> keyValues = new ArrayList<>(Arrays.asList(-1, -1, -1));
+        // Valori inițiale pentru cazul în care nu e Level1 sau Level3
         int skeletonsRemaining = 20;
 
-        if (level.getCurrentLevel() instanceof Level1) {
-            Level1 level1 = (Level1) level.getCurrentLevel();
-            collectedKeys = level1.getCollectedKeys();
-            keyValues = level1.getKeyValues();
-        } else {
-            // Dacă nu e Level1, asigură-te că lista de chei are 3 elemente false
-            // pentru a evita IndexOutOfBoundsException la crearea LoadGame
-            collectedKeys.add(false);
-            collectedKeys.add(false);
-            collectedKeys.add(false);
-            LoadGame existingSave = database.loadLatestSave();
-            if (existingSave != null) {
-                keyValues.set(0, existingSave.getDbkeysID(0));
-                keyValues.set(1, existingSave.getDbkeysID(1));
-                keyValues.set(2, existingSave.getDbkeysID(2));
-            }
-        }
+        // Valorile cheilor sunt acum direct în RefLinks
+        List<Integer> currentKeyValues = refLink.getCollectedKeyValues();
 
-        if (level.getCurrentLevel() instanceof Level3) {
-            Level3 level3 = (Level3) level.getCurrentLevel();
+
+        if (levelManager.getCurrentLevel() instanceof Level3) {
+            Level3 level3 = (Level3) levelManager.getCurrentLevel();
             skeletonsRemaining = level3.getSkeletonsRemaining();
         }
         LoadGame saveData = new LoadGame(
-                level.getCurrentLevelNumber(),
+                levelManager.getCurrentLevelNumber(),
                 hero.GetX(),
                 hero.GetY(),
                 hero.getLife(),
-                collectedKeys.get(0),
-                collectedKeys.get(1),
-                collectedKeys.get(2),
+                refLink.isKeyCollected(0), // Citim direct din RefLinks
+                refLink.isKeyCollected(1),
+                refLink.isKeyCollected(2),
                 skeletonsRemaining,
                 boss.GetX(),
                 boss.GetY(),
                 boss.getHealth(),
-                keyValues.get(0),
-                keyValues.get(1),
-                keyValues.get(2)
+                currentKeyValues.get(0),
+                currentKeyValues.get(1),
+                currentKeyValues.get(2)
         );
         database.saveGame(saveData);
+        System.out.println("Game saved successfully!");
     }
 
     /*! \fn public void Draw(Graphics g)
@@ -160,28 +139,26 @@ public class PlayState extends State
     @Override
     public void Draw(Graphics g)
     {
-        level.draw(g);
+        levelManager.draw(g);
         hero.Draw(g);
-        // Desenăm bara de viață
-        healthBar.Draw(g);  // Desenăm bara de viață după desenarea eroului
+        healthBar.Draw(g);
     }
 
     public void cleanUp() {
         System.out.println("=== cleanUp() apelat în PlayState ===");
+        // Acum, cleanUp() se concentrează pe curățarea resurselor dinamice ale PlayState-ului
+        // Lăsăm RefLinks să gestioneze resetarea generală a entităților la un "nou joc"
         if (hero != null) {
-            hero.cleanUp(); // Va apela Hero.clearObservers() și va goli lista de observatori
+            hero.cleanUp();
         }
-        if (level != null) {
-            level.getCurrentLevel().cleanUp(); // Curăță resursele nivelului curent (inclusiv chei, NPC-uri, inamici)
+        if (levelManager != null) {
+            levelManager.getCurrentLevel().cleanUp();
         }
         if (boss != null) {
-           boss.cleanUp();
-        }
-        if (refLink != null) {
-            refLink.resetAllGameEntities();
+            boss.cleanUp();
         }
         hero=null;
-        level=null;
+        levelManager=null;
         boss=null;
     }
 }
