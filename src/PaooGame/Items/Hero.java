@@ -287,10 +287,16 @@ public class Hero extends Character implements IObservableEnemy
             }
         }
 
-        StaticNPC npc = refLink.GetStaticNPC();
-        if(npc == null) return false;
-        if (npc.getBounds().intersects(futureBounds)) {
+        OldWomanNPC baba = refLink.getOldWomanNPC();
+        if(baba == null) return false;
+        if (baba.getBounds().intersects(futureBounds)) {
                 return true;
+        }
+
+        HoriaNPC horia = refLink.getHoriaNPC();
+        if(horia == null) return false;
+        if (horia.getBounds().intersects(futureBounds)) {
+            return true;
         }
 
         return false;

@@ -1,8 +1,6 @@
 package PaooGame.Levels;
 
 import PaooGame.Items.OldWomanNPC;
-import PaooGame.Items.SoldierNPC;
-import PaooGame.Items.StaticNPC;
 import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
@@ -20,7 +18,7 @@ public class Level1 extends Level{
     private String message = "";
     private long messageTimer = 0;
     private static final int MESSAGE_DURATION = 1500; // în milisecunde
-    private OldWomanNPC npc;
+    private OldWomanNPC baba;
 
     public Level1(RefLinks refLinks){
         super(refLinks);
@@ -54,8 +52,8 @@ public class Level1 extends Level{
                 "Succes, prințeso!"
         };
 
-        this.npc = new OldWomanNPC(refLinks, (float) 10 * Tile.TILE_WIDTH, (float) 4 * Tile.TILE_HEIGHT, npcDialogues);
-        refLinks.SetStaticNPC(npc);
+        this.baba = new OldWomanNPC(refLinks, (float) 10 * Tile.TILE_WIDTH, (float) 4 * Tile.TILE_HEIGHT, npcDialogues);
+        refLinks.SetOldWomanNPC(baba);
     }
 
     @Override
@@ -101,8 +99,8 @@ public class Level1 extends Level{
     @Override
     public void update() {
         super.update();
-        if (npc != null) {
-            npc.Update();
+        if (baba != null) {
+            baba.Update();
         }
         // Facem o copie a listei pentru a evita ConcurrentModificationException
         List<Key> keysToUpdate = new ArrayList<>(keys);
@@ -134,8 +132,8 @@ public class Level1 extends Level{
         super.draw(g);
         for(Key key : keys)
             key.Draw(g);
-        if (npc != null) {
-            npc.Draw(g);
+        if (baba != null) {
+            baba.Draw(g);
         }
         int collectedCount = 0;
         for (boolean collected : collectedKeys) {

@@ -1,32 +1,45 @@
 package PaooGame.Levels;
 
+import PaooGame.Effects.FloatingText;
 import PaooGame.Items.*;
 import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
+import PaooGame.States.State;
+import PaooGame.States.WinState;
 import PaooGame.Tiles.Tile;
 
 import java.awt.*;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Random;
+import java.util.Iterator;
 
 public class Level3 extends Level {
-    private OldWomanNPC npc;
+    private OldWomanNPC baba;
     private HoriaNPC horia;
     private List<AttackNPC> skelletons;
     private Random random;
     private Boss boss;
     private boolean bossSpawned = false;
     private int initialSkelletonsCount = 0;
+    private boolean horiaSpawned = false;
+    private List<HealthPotion> potions;
+    protected List<FloatingText> floatingTexts;
+
+
 
     public Level3(RefLinks refLinks) {
         super(refLinks);
         skelletons = new ArrayList<>();
         random = new Random();
+        potions = new ArrayList<>();
+        floatingTexts = new ArrayList<>();
         loadLevel();
         spawnSkelletons(initialSkelletonsCount);
+        spawnHealthPotions();
         boss = refLinks.GetBoss();
     }
+
 
     @Override
     public void loadLevel() {
@@ -34,14 +47,15 @@ public class Level3 extends Level {
         refLinks.SetMap(currentMap);
         refLinks.SetMapWidth(currentMap.GetWidth());
         refLinks.SetMapHeight(currentMap.GetHeight());
-        String[] npcDialogues = {
+        String[] babaDialogues = {
                 "Bine ai venit în nivelul final!",
                 "Aici te vei confrunta cu cel mai mare pericol!",
                 "Folosește toate abilitățile tale!",
                 "Succes, prințeso!"
         };
 
-        this.npc = new OldWomanNPC(refLinks, (float) 2 * Tile.TILE_WIDTH, (float) 21 * Tile.TILE_HEIGHT, npcDialogues);
+        this.baba = new OldWomanNPC(refLinks, (float) 2 * Tile.TILE_WIDTH, (float) 21 * Tile.TILE_HEIGHT, babaDialogues);
+        refLinks.SetOldWomanNPC(baba);
     }
 
     @Override
@@ -53,17 +67,33 @@ public class Level3 extends Level {
     @Override
     public void update() {
         super.update();
-        if (npc != null) {
-            npc.Update();
+        if (baba != null) {
+            baba.Update();
         }
         if (horia != null) {
             horia.Update();
         }
 
-        List<AttackNPC> skelletonsToUpdate = new ArrayList<>(skelletons);
-        for (AttackNPC skelleton : skelletonsToUpdate)
-            skelleton.Update();
+        Iterator<HealthPotion> iterator = potions.iterator();
+        while (iterator.hasNext()) {
+            HealthPotion potion = iterator.next();
+            potion.Update();
+            if (potion.isCollected()) {
+                // Adaugă textul plutitor exact unde era poțiunea
+                String hpText = "+" + potion.getHealthAmount() + " HP";
+                floatingTexts.add(new FloatingText(hpText, potion.GetX(), potion.GetY(),Color.GREEN));
+                iterator.remove(); // Elimină poțiunea
+            }
+        }
+        floatingTexts.removeIf(FloatingText::isFinished);
+        for (FloatingText ft : floatingTexts) {
+            ft.update();
+        }
 
+        List<AttackNPC> skelletonsToUpdate = new ArrayList<>(skelletons);
+        for (AttackNPC skelleton : skelletonsToUpdate) {
+            skelleton.Update();
+        }
         if (skelletons.isEmpty() && !bossSpawned) {
             boss.activate();
             bossSpawned = true;
@@ -77,20 +107,39 @@ public class Level3 extends Level {
 
         if (boss.isActive() && !boss.isDefeated()) {
             boss.Update();
+
+            if (refLinks.GetHero().isAttacking() && boss.getIsTakingDamage()) {
+                if (!boss.isDamageTextShown()) { // Verifică dacă nu s-a afișat deja textul
+                    String hpText = "-10 HP";
+                    floatingTexts.add(new FloatingText(hpText, boss.GetX(), boss.GetY(), Color.RED));
+                    boss.setDamageTextShown(true); // Marchează că textul a fost afișat
+                }
+            } else if (!refLinks.GetHero().isAttacking()) {
+                boss.setDamageTextShown(false); // Resetează flag-ul când jucătorul nu mai atacă
+            }
         }
-        else if (boss.isDefeated())
+        else if (boss.isDefeated()  && !horiaSpawned) {
             spawnHoriaNPC();
+            horiaSpawned = true;
+        }
+
     }
 
 
     @Override
     public void draw(Graphics g) {
         super.draw(g);
-        if (npc != null) {
-            npc.Draw(g);
+        if (baba != null) {
+            baba.Draw(g);
         }
         if(horia != null) {
             horia.Draw(g);
+        }
+        for (HealthPotion potion : potions) {
+            potion.Draw(g);
+        }
+        for (FloatingText ft : floatingTexts) {
+            ft.draw(g,refLinks.GetCamera());
         }
         for (AttackNPC skelleton : skelletons)
             if (skelleton.isAlive())
@@ -108,6 +157,23 @@ public class Level3 extends Level {
             g.setColor(Color.ORANGE);
             g.drawString("Boss Health: " + boss.getHealth(), 30, 110);
         }
+    }
+
+    private void spawnHealthPotions() {
+        int maxAttempts = 1000;
+        int attempts = 0;
+        int potiuni=0;
+        while (potiuni < 10 && attempts < maxAttempts) {
+            int x = random.nextInt(refLinks.GetMap().GetWidth()*Tile.TILE_WIDTH);
+            int y = random.nextInt(refLinks.GetMap().GetHeight() * Tile.TILE_HEIGHT);
+            Rectangle bounds = new Rectangle((int)x, (int)y, 48, 48);
+            if(!refLinks.GetMap().checkCollision(bounds)) {
+                potions.add(new HealthPotion(refLinks, x, y));
+                potiuni++;
+            }
+            attempts++;
+        }
+        System.out.println("Cate potiuni" + potiuni);
     }
 
     @Override
@@ -144,10 +210,12 @@ public class Level3 extends Level {
     private void spawnHoriaNPC() {
         String[] horiaDialogues = {
                 "Ai reușit să-l învingi!",
-                "Ești o adevărată eroină!",
-                "Îți mulțumim pentru curajul tău!"
+                "Ești cea mai puternică!",
+                "Hai sa fugim în lume!",
+                "Apasă E pentru a fugi împreună"
         };
         this.horia = new HoriaNPC(refLinks, 48 * Tile.TILE_WIDTH, 19 * Tile.TILE_HEIGHT, horiaDialogues);
+        refLinks.SetHoriaNPC(horia);
     }
 
     @Override
@@ -163,6 +231,8 @@ public class Level3 extends Level {
             boss.cleanUp();
             boss = null;
         }
+        potions.clear();
+        floatingTexts.clear();
         System.out.println("Level 3 cleanUp() called");
     }
 
