@@ -1,13 +1,9 @@
 package PaooGame.Levels;
 
-import PaooGame.Items.Hero;
-import PaooGame.Items.SoldierNPC;
-import PaooGame.Items.StaticNPC;
+import PaooGame.Items.*;
 import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
-import PaooGame.Items.AttackNPC;
-import PaooGame.Items.Boss;
 
 import java.awt.*;
 import java.util.List;
@@ -15,7 +11,8 @@ import java.util.ArrayList;
 import java.util.Random;
 
 public class Level3 extends Level {
-    private StaticNPC npc;
+    private OldWomanNPC npc;
+    private HoriaNPC horia;
     private List<AttackNPC> skelletons;
     private Random random;
     private Boss boss;
@@ -44,8 +41,7 @@ public class Level3 extends Level {
                 "Succes, prințeso!"
         };
 
-        this.npc = new StaticNPC(refLinks, (float) 2 * Tile.TILE_WIDTH, (float) 21 * Tile.TILE_HEIGHT, npcDialogues);
-        refLinks.SetStaticNPC(npc);
+        this.npc = new OldWomanNPC(refLinks, (float) 2 * Tile.TILE_WIDTH, (float) 21 * Tile.TILE_HEIGHT, npcDialogues);
     }
 
     @Override
@@ -59,6 +55,9 @@ public class Level3 extends Level {
         super.update();
         if (npc != null) {
             npc.Update();
+        }
+        if (horia != null) {
+            horia.Update();
         }
 
         List<AttackNPC> skelletonsToUpdate = new ArrayList<>(skelletons);
@@ -79,6 +78,8 @@ public class Level3 extends Level {
         if (boss.isActive() && !boss.isDefeated()) {
             boss.Update();
         }
+        else if (boss.isDefeated())
+            spawnHoriaNPC();
     }
 
 
@@ -87,6 +88,9 @@ public class Level3 extends Level {
         super.draw(g);
         if (npc != null) {
             npc.Draw(g);
+        }
+        if(horia != null) {
+            horia.Draw(g);
         }
         for (AttackNPC skelleton : skelletons)
             if (skelleton.isAlive())
@@ -137,14 +141,28 @@ public class Level3 extends Level {
         }
         refLinks.SetSkelletons(skelletons);
     }
+    private void spawnHoriaNPC() {
+        String[] horiaDialogues = {
+                "Ai reușit să-l învingi!",
+                "Ești o adevărată eroină!",
+                "Îți mulțumim pentru curajul tău!"
+        };
+        this.horia = new HoriaNPC(refLinks, 48 * Tile.TILE_WIDTH, 19 * Tile.TILE_HEIGHT, horiaDialogues);
+    }
 
     @Override
     public void cleanUp() {
-        Hero hero = refLinks.GetHero();
-        for (AttackNPC skelleton : skelletons) {
-            hero.removeObserver(skelleton);
+        if (skelletons != null) {
+            for (AttackNPC skelleton : skelletons) {
+                skelleton.cleanUp();
+            }
+            skelletons.clear(); // Golește lista de schelete din Level3
+            System.out.println("Level3: Cleared " + skelletons.size() + " skelletons from internal list."); // Log util
         }
-        skelletons.clear();
+        if (boss != null) {
+            boss.cleanUp();
+            boss = null;
+        }
         System.out.println("Level 3 cleanUp() called");
     }
 

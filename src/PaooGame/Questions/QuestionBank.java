@@ -15,6 +15,9 @@ public class QuestionBank {
         questions.add(new Question("Cate planete are sistemul solar?", Arrays.asList("8", "opt")));
         questions.add(new Question("Ce animal face 'miau'?", Arrays.asList("pisica", "motan", "pisoi")));
         questions.add(new Question("Care este capitala Romaniei?", Arrays.asList("Bucuresti")));
+        questions.add(new Question("Care este capitala Italiei?", Arrays.asList("Roma")));
+        questions.add(new Question("Ce merge si nu are picioare?", Arrays.asList("viata", "apa")));
+        questions.add(new Question("Cat face 2+2", Arrays.asList("4", "patru")));
 
     }
 

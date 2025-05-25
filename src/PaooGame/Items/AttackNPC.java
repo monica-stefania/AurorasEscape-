@@ -215,4 +215,16 @@ public class AttackNPC extends Character implements IEnemyObserver {
         }
         return false;
     }
+    public void cleanUp() {
+        System.out.println("AttackNPC: cleanUp() called for skelleton at (" + x + ", " + y + ")");
+        if (refLink.GetHero() != null) {
+            refLink.GetHero().removeObserver(this);
+            System.out.println("AttackNPC: Removed self as observer from Hero.");
+        }
+
+        this.isAlive = false; // Marchează-l ca ne-viu
+        this.isAttacking = false;
+        this.xMove = 0; // Oprește mișcarea
+        this.yMove = 0;
+    }
 }

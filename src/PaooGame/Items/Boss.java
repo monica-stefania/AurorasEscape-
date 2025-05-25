@@ -276,4 +276,15 @@ public class Boss extends Character implements IEnemyObserver {
     public void setHealth(int health) {
         this.health = health;
     }
+
+    public void cleanUp() {
+        System.out.println("Boss: cleanUp() called.");
+        if (refLink.GetHero() != null) {
+            refLink.GetHero().removeObserver(this);
+            System.out.println("Boss: Removed self as observer from Hero.");
+        }
+        this.isActive = false; // Dezactivează boss-ul
+        this.isChasing = false;
+        this.isAttacking = false;
+    }
 }

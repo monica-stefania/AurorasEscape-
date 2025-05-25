@@ -70,6 +70,11 @@ public class Key extends Item{
     @Override
     public void Update()
     {
+        Hero hero = refLink.GetHero();
+        if (hero == null) { // Verifica dacă eroul este null
+            System.out.println("Key.Update(): Hero is null. Skipping update.");
+            return;
+        }
         if(!collected) {
             isNearHero = refLink.GetHero().getBounds().intersects(getBounds());
             if (isNearHero && refLink.GetKeyManager().e) {

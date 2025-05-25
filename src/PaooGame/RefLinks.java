@@ -169,6 +169,12 @@ public class RefLinks {
     public List<SoldierNPC> GetSoldiers() {
         return soldiers;
     }
+    public void ClearSoldiers() { // Metodă pentru a goli lista globală de soldați
+        if (soldiers != null) {
+            soldiers.clear();
+            System.out.println("Cleared soldiers from RefLinks.");
+        }
+    }
 
     public StaticNPC GetStaticNPC() {
         return staticNPC;
@@ -179,6 +185,12 @@ public class RefLinks {
 
     public void SetSkelletons(List<AttackNPC> skelletons) {
         this.skelletons = skelletons;
+    }
+    public void ClearSkelletons() {
+        if (skelletons != null) {
+            skelletons.clear();
+            System.out.println("Cleared skelletons from RefLinks.");
+        }
     }
 
     public List<AttackNPC> GetSkelletons() {
@@ -210,7 +222,12 @@ public class RefLinks {
         }
         return collected;
     }
-
+    public void ClearKeys() {
+        if (keys != null) {
+            keys.clear();
+            System.out.println("Cleared keys from RefLinks.");
+        }
+    }
     public void resetAllKeys() { // Redenumit pentru claritate
         for (Key key : keys) {
             key.setCollected(false);
@@ -225,6 +242,14 @@ public class RefLinks {
 
     public void SetBoss(Boss boss) {
         this.boss = boss;
+    }
+    public void resetAllGameEntities() {
+        System.out.println("Resetting all game entities in RefLinks.");
+        this.hero = null;
+        this.boss = null;
+        ClearSoldiers();
+        ClearKeys();
+        ClearSkelletons();
     }
 
 }
