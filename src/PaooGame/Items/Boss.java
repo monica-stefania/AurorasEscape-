@@ -25,13 +25,15 @@ public class Boss extends Character implements IEnemyObserver {
     private int attackAnimationIndex = 0;
     private float attackAnimationSpeed = 0.6f;
     private float attackTimer = 0;
+    private boolean isTakingDamage = false;
+    private boolean damageTextShown = false;
 
 
     public Boss(RefLinks refLink, float x, float y) {
         ///Apel al constructorului clasei de baza
         super(refLink, x, y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
 
-        this.health = 200;
+        this.health = 0;
         this.speed = 1.5f;
         this.random = new Random();
         this.moveTimer = 0;
@@ -80,10 +82,15 @@ public class Boss extends Character implements IEnemyObserver {
     }
 
     public void takeDamage(int damage) {
+        isTakingDamage = true;
         this.health -= damage;
         if (this.health < 0) {
             this.health = 0;
         }
+    }
+
+    public boolean getIsTakingDamage(){
+        return isTakingDamage;
     }
 
     @Override
@@ -286,5 +293,13 @@ public class Boss extends Character implements IEnemyObserver {
         this.isActive = false; // Dezactivează boss-ul
         this.isChasing = false;
         this.isAttacking = false;
+    }
+
+    public void setDamageTextShown(boolean shown) {
+        this.damageTextShown = shown;
+    }
+
+    public boolean isDamageTextShown() {
+        return damageTextShown;
     }
 }

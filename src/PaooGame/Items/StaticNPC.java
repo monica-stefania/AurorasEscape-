@@ -11,8 +11,8 @@ import java.sql.SQLOutput;
 public class StaticNPC extends Character {
     private String[] dialogues;
     private int currentDialogue;
-    private boolean isShowingMessage;
-    private float detectionRange = 48.0f;
+    protected boolean isShowingMessage;
+    protected float detectionRange = 48.0f;
 
     public StaticNPC(RefLinks refLink, float x, float y, String[] dialogues) {
         super(refLink, x, y, Tile.TILE_WIDTH, Tile.TILE_HEIGHT);
@@ -103,7 +103,7 @@ public class StaticNPC extends Character {
         // NPC-ul static nu se mișcă
     }
 
-    private void updateDirectionToHero() {
+    public void updateDirectionToHero() {
         Hero hero = refLink.GetHero();
         float dx = hero.GetX() - x;
         float dy = hero.GetY() - y;
