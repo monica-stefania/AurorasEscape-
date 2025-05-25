@@ -30,10 +30,10 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         moveTimer = 0;
         changeDirectionTime = 2.0f; // schimba directia la fiecare 2 secunde
 
-        normalBounds.x = 8;
-        normalBounds.y = 8;
+        normalBounds.x = 10;
+        normalBounds.y = 10;
         normalBounds.width = 32;
-        normalBounds.height = 32;
+        normalBounds.height = 34;
         bounds = normalBounds;
         //setRandomDirection();
 
@@ -57,9 +57,16 @@ public class SoldierNPC extends Character implements IEnemyObserver {
                 System.out.println("Soldatul a atins eroul! Viață rămasă: " + hero.getLife());
                 lastHitTime = now;
             }
-            startChasing(); // Continuă urmărirea chiar dacă atacă
-            chaseHero();
-        } else if (distance < 100) { // Raza de detecție
+            //startChasing(); // Continuă urmărirea chiar dacă atacă
+            //chaseHero();
+        }
+        else if (distance < 100) {
+            long now = System.currentTimeMillis();
+            if (now - lastHitTime >= hitCooldown) {
+                hero.setLife(hero.getLife() - 10); // Aplică daune eroului
+                System.out.println("Soldatul a atins eroul! Viață rămasă: " + hero.getLife());
+                lastHitTime = now;
+            }
             startChasing();
             chaseHero();
         } else {
@@ -208,6 +215,14 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         } else {
             direction = (yMove < 0) ? 3 : 0; // sus/jos
         }
+    }
+    public void cleanUp() {
+        if (refLink.GetHero() != null) {
+            refLink.GetHero().removeObserver(this);
+        }
+        this.isChasing = false;
+        this.xMove = 0; // Oprește mișcarea
+        this.yMove = 0;
     }
 
 }

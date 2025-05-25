@@ -1,5 +1,6 @@
 package PaooGame.States;
 
+import PaooGame.Graphics.Assets;
 import PaooGame.HUD.HealthBar;
 import PaooGame.Items.Hero;
 import PaooGame.Items.Boss;
@@ -35,15 +36,14 @@ public class PlayState extends State
     {
         ///Apel al constructorului clasei de baza
         super(refLink);
+        ///Construieste harta jocului
+        level = new LevelManager(refLink, 1, true);
         ///Construieste eroul
-        hero = new Hero(refLink,100, 100);
+        hero = new Hero(refLink,3*Tile.TILE_WIDTH, 3*Tile.TILE_HEIGHT);
         refLink.SetHero(hero);
 
         boss = new Boss(refLink, 32 * Tile.TILE_WIDTH, 10 * Tile.TILE_HEIGHT);
         refLink.SetBoss(boss);
-
-        ///Construieste harta jocului
-        level = new LevelManager(refLink, 1, true);
 
         // Inițializăm HealthBar cu referința la erou
         healthBar = new HealthBar(hero);
@@ -100,6 +100,7 @@ public class PlayState extends State
         }
 
         if (hero.getLife() <= 0) {
+            cleanUp();
             State.SetState(new DeathState(refLink));  // trecem la DeathState
             //level.getCurrentLevel().cleanUp();
         }
@@ -164,13 +165,23 @@ public class PlayState extends State
         // Desenăm bara de viață
         healthBar.Draw(g);  // Desenăm bara de viață după desenarea eroului
     }
+
     public void cleanUp() {
-        if (level != null) {
-            level.getCurrentLevel().cleanUp();
-        }
+        System.out.println("=== cleanUp() apelat în PlayState ===");
         if (hero != null) {
-            hero.cleanUp();
+            hero.cleanUp(); // Va apela Hero.clearObservers() și va goli lista de observatori
         }
-        //refLink.resetAllKeys();
+        if (level != null) {
+            level.getCurrentLevel().cleanUp(); // Curăță resursele nivelului curent (inclusiv chei, NPC-uri, inamici)
+        }
+        if (boss != null) {
+           boss.cleanUp();
+        }
+        if (refLink != null) {
+            refLink.resetAllGameEntities();
+        }
+        hero=null;
+        level=null;
+        boss=null;
     }
 }

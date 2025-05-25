@@ -91,6 +91,9 @@ public class Hero extends Character implements IObservableEnemy
         observers.clear();
         System.out.println("All observers have been cleared from the Hero.");
     }
+    public void cleanUp() {
+        clearObservers(); // Deconectează observatorii când eroul e curățat
+    }
     private void heroStateChanged() {
         notifyObservers();
     }
@@ -295,15 +298,6 @@ public class Hero extends Character implements IObservableEnemy
 
     public boolean isAttacking() {
         return isAttacking;
-    }
-    public void cleanUp() {
-        // Resetează toți observerii și starea
-        observers.clear();
-        // Resetează alte stări necesare
-        this.life = 100;
-        // Resetează poziția dacă e necesar
-        this.x = 100/* poziție inițială */;
-        this.y = 100/* poziție inițială */;
     }
 
     private Rectangle getActualAttackBounds() {

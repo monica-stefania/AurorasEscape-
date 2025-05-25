@@ -26,7 +26,7 @@ public class LevelManager {
 
 
     public void loadLevel(int levelNumber, boolean resetPosition){
-
+        System.out.println("=== loadLevel() apelat în LevelManager ===");
         if (currentLevel != null)
             currentLevel.cleanUp(); // Curăță resursele nivelului anterior
         if(refLinks.GetHero() != null)
@@ -37,6 +37,7 @@ public class LevelManager {
         switch (levelNumber){
             case 1:
                 currentLevel = new Level1(refLinks);
+                //((Level1) currentLevel).resetKeys();
                 break;
             case 2:
                 currentLevel = new Level2(refLinks);

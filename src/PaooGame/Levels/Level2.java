@@ -21,6 +21,7 @@ public class Level2 extends Level {
     private Random random;
     private boolean lockCollected = false;
     private Lock lock;
+    private OldWomanNPC npc;
 
     public Level2(RefLinks refLinks) {
         super(refLinks);
@@ -29,10 +30,9 @@ public class Level2 extends Level {
         floatingTexts = new ArrayList<>();
         random = new Random();
         List<Key> keysCollected= refLinks.GetCollectedKeys();
-        /*for(int i=0; i<keysCollected.size(); i++){
+        for(int i=0; i<keysCollected.size(); i++){
             System.out.println("Collected key: " + keysCollected.get(i).getKeyValue());
         }
-         */
         lock = new Lock(refLinks, 25 * Tile.TILE_WIDTH, 10 * Tile.TILE_HEIGHT, keysCollected);
         loadLevel();
         spawnSoldiers();
@@ -46,17 +46,31 @@ public class Level2 extends Level {
         refLinks.SetMap(currentMap);
         refLinks.SetMapWidth(currentMap.GetWidth());
         refLinks.SetMapHeight(currentMap.GetHeight());
+        String[] npcDialogues = {
+                "Bine ai venit în al doilea nivel!",
+                "Pentru a putea ieși din curtea castelului trebuie să colectezi lacătul",
+                "Atunci când colectezi lacătul va trebui să ghicești combinația",
+                "Ai grijă că ai un anumit timp!",
+                "Succes, prințeso!",
+                "Ai grijă, soldații sunt pe urma ta"
+        };
+
+        this.npc = new OldWomanNPC(refLinks, (float) 3 * Tile.TILE_WIDTH, (float) 5 * Tile.TILE_HEIGHT, npcDialogues);
+        refLinks.SetStaticNPC(npc);
     }
 
     @Override
     public boolean isCompleted() {
         // Verifică dacă jucătorul a atins o poziție specifică (ex: ușa de ieșire)
-        return refLinks.GetHero().GetX() >= 40 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 11 * Tile.TILE_HEIGHT && lock.isCollected(); // sau altă condiție
+        return refLinks.GetHero().GetX() >= 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 11 * Tile.TILE_HEIGHT && !lock.isCollected(); // sau altă condiție
     }
 
     @Override
     public void update() {
         super.update();
+        if (npc != null) {
+            npc.Update();
+        }
         for (SoldierNPC soldier : soldiers)
             soldier.Update();
         Iterator<HealthPotion> iterator = potions.iterator();
@@ -83,6 +97,9 @@ public class Level2 extends Level {
     @Override
     public void draw(Graphics g) {
         super.draw(g);
+        if (npc != null) {
+            npc.Draw(g);
+        }
         for (SoldierNPC soldier : soldiers)
             soldier.Draw(g);
         for (HealthPotion potion : potions) {
@@ -143,15 +160,20 @@ public class Level2 extends Level {
 
     private void registerEnemyObservers() {
         Hero hero = refLinks.GetHero();
-        for (SoldierNPC soldier : soldiers) {
-            hero.registerObserver(soldier);
+        if (hero != null) { // Asigură-te că eroul există
+            for (SoldierNPC soldier : soldiers) {
+                hero.registerObserver(soldier);
+            }
         }
     }
     @Override
     public void cleanUp() {
-        Hero hero = refLinks.GetHero();
-        for (SoldierNPC soldier : soldiers) {
-            hero.removeObserver(soldier);
+        if (soldiers != null) {
+            for (SoldierNPC soldier : soldiers) {
+                soldier.cleanUp();
+            }
+            soldiers.clear();
+            System.out.println("Level2: Cleared " + soldiers.size() + " soldiers from internal list."); // Log util
         }
         soldiers.clear();
         potions.clear();

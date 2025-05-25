@@ -57,6 +57,8 @@ public class Assets {
     public static BufferedImage princeAttackLeft4, princeAttackRight4, princeAttackFront4, princeAttackBack4;
     public static BufferedImage lock;
 
+    public static BufferedImage horiaLeft1, horiaRight1, horiaFront1, horiaBack1;
+
 
     /*! \fn public static void Init()
         \brief Functia initializaza referintele catre elementele grafice utilizate.
@@ -76,6 +78,7 @@ public class Assets {
         SpriteSheet princeWalkSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/print_walk.png"));
         SpriteSheet princeSlashSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/print_slash.png"));
         SpriteSheet lockSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/lock.png"));
+        SpriteSheet horiaSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/horia_spritesheet.png"));
         // Încarcă tileset-ul
         if (level == 1)
             tileset = ImageLoader.LoadImage("/textures/interior.png");
@@ -250,6 +253,11 @@ public class Assets {
         princeAttackBack4 = princeSlashSheet.crop(3, 0);
 
         lock = lockSheet.crop(0,0);
+
+        horiaLeft1 = horiaSheet.crop(3, 1);
+        horiaRight1 = horiaSheet.crop(3, 3);
+        horiaFront1 = horiaSheet.crop(3, 2);
+        horiaBack1 = horiaSheet.crop(3, 0);
 
     }
 

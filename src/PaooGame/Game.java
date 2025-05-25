@@ -114,12 +114,12 @@ public class Game implements Runnable
         wnd.GetWndFrame().addKeyListener(keyManager);
         ///Se construieste obiectul de tip shortcut ce va retine o serie de referinte catre elementele importante din program.
         refLink = new RefLinks(this);
-        refLink.SetLevelManager(new LevelManager(refLink, 1, true));
+        //refLink.SetLevelManager(new LevelManager(refLink, 1, true));
         camera = new Camera(refLink, 0, 0);
         refLink.SetCamera(camera);
 
         ///Definirea starilor programului
-        playState       = new PlayState(refLink);
+        //playState       = new PlayState(refLink);
         menuState       = new MenuState(refLink);
         settingsState   = new SettingsState(refLink);
         aboutState      = new AboutState(refLink);

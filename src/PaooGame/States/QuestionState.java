@@ -49,6 +49,7 @@ public class QuestionState extends State {
         if (!shouldExit && elapsedSeconds >= timeLimitSeconds) {
             timeExpired = true;
             shouldExit = true;
+            SoundPlayer.stopSound("res/sounds/ticking.wav");
             State.SetState(GetPreviousState());
             return;
         }
@@ -140,5 +141,4 @@ public class QuestionState extends State {
         g.setColor(Color.WHITE);
         g.drawRect(rectX + textOffsetX, rectY + textOffsetY + 180, barWidth, 20);
     }
-
 }

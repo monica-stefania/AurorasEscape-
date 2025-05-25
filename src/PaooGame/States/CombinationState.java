@@ -63,6 +63,8 @@ public class CombinationState extends State {
             timeExpired = true;
             shouldExit = true;
             message = "Timpul a expirat!";
+            SoundPlayer.stopSound("res/sounds/ticking.wav");
+            refLink.GetHero().setLife(refLink.GetHero().getLife() - 20);
             State.SetState(GetPreviousState());
             return;
         }
