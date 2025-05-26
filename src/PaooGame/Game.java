@@ -69,8 +69,6 @@ public class Game implements Runnable
     ///Available states
     private State playState;            /*!< Referinta catre joc.*/
     private State menuState;            /*!< Referinta catre menu.*/
-    private State settingsState;        /*!< Referinta catre setari.*/
-    private State aboutState;           /*!< Referinta catre about.*/
     private KeyManager keyManager;      /*!< Referinta catre obiectul care gestioneaza intrarile din partea utilizatorului.*/
     private RefLinks refLink;            /*!< Referinta catre un obiect a carui sarcina este doar de a retine diverse referinte pentru a fi usor accesibile.*/
     private Camera camera;
@@ -124,8 +122,6 @@ public class Game implements Runnable
         ///Definirea starilor programului
         //playState       = new PlayState(refLink);
         menuState       = new MenuState(refLink);
-        settingsState   = new SettingsState(refLink);
-        aboutState      = new AboutState(refLink);
 
         ///Seteaza starea implicita cu care va fi lansat programul in executie
         State.SetState(menuState);

@@ -1,19 +1,26 @@
 package PaooGame.DataBase;
 
+/**
+ * Clasa LoadGame reprezintă un obiect care conține toate datele necesare pentru a salva sau a încărca
+ * starea jocului. Aceasta include informații despre erou, chei, inamici și boss.
+ */
 public class LoadGame {
-    /// Clasa GameSave: aceasta clasa retine detaliile importante din joc
-    /// ce vor fi notate in baza de date la fiecare salvare
-    private int dblevel; // levelul curent
-    private float dbHeroX;//pozitia eroului pe axa x
-    private float dbHeroY;//pozitia eroului pe axa y
-    private int dbHeroHealth; // viata eroului
-    private boolean[] dbkeysCollected;
-    private int dbSkelletonsRemaining;
-    private float dbBossX;//pozitia bossului pe axa x
-    private float dbBossY;//pozitia bossului pe axa y
-    private int dbBossHealth; // viata bossului final
-    private int[] dbkeysID;
+    private int dblevel; // Nivelul curent al jocului
+    private float dbHeroX; // Poziția eroului pe axa X
+    private float dbHeroY; // Poziția eroului pe axa Y
+    private int dbHeroHealth; // Viața eroului
+    private boolean[] dbkeysCollected; // Starea cheilor colectate
+    private int dbSkelletonsRemaining; // Numărul de schelete rămase
+    private float dbBossX; // Poziția boss-ului pe axa X
+    private float dbBossY; // Poziția boss-ului pe axa Y
+    private int dbBossHealth; // Viața boss-ului
+    private int[] dbkeysID; // Identificatorii cheilor
 
+/**
+ * Constructor pentru inițializarea obiectului LoadGame cu toate datele relevante.
+ *
+ *
+ */
     public LoadGame(int dblevel, float dbHeroX, float dbHeroY, int dbHeroHealth, boolean key1, boolean key2, boolean key3, int dbSkelletonsRemaining, float dbBossX, float dbBossY, int dbBossHealth, int key1ID, int key2ID, int key3ID) {
         this.dbHeroX = dbHeroX;
         this.dbHeroY = dbHeroY;

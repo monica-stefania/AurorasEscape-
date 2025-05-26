@@ -32,15 +32,30 @@ public abstract class State
         currentState = state;
     }
 
+    /**
+     * Setează explicit starea anterioară.
+     * @param state Starea care va fi setată ca fiind anterioară.
+     */
     public static void SetPreviousState(State state)
     {
         previousState = state;
         //currentState = state;
     }
+
+    /**
+     * Returnează starea anterioară a jocului.
+     *
+     * @return Starea anterioară.
+     */
     public static State GetPreviousState() {
         return previousState;
     }
 
+    /**
+     * Returnează starea curentă a jocului.
+     *
+     * @return Starea curentă.
+     */
     public static State GetState()
     {
         return currentState;

@@ -13,15 +13,16 @@ import java.awt.event.KeyListener;
 public class KeyManager implements KeyListener {
     private boolean[] keys; /*!< Vector de flaguri pentru toate tastele. Tastele vor fi regasite dupa cod [0 - 255]*/
     private char typedChar = 0;
-    public boolean up;      /*!< Flag pentru tasta "sus" apasata.*/
-    public boolean down;    /*!< Flag pentru tasta "jos" apasata.*/
-    public boolean left;    /*!< Flag pentru tasta "stanga" apasata.*/
-    public boolean right;   /*!< Flag pentru tasta "dreapta" apasata.*/
-    public boolean esc;
-    public boolean enter;
-    public boolean space;
-    public boolean f5;
-    public boolean e;
+    public boolean up;      /*!< Flag pentru tasta "sus" apasata.(mișcare prin meniu și a eroului)*/
+    public boolean down;    /*!< Flag pentru tasta "jos" apasata. (mișcare prin meniu și a eroului)*/
+    public boolean left;    /*!< Flag pentru tasta "stanga" apasata. (mișcare a eroului)*/
+    public boolean right;   /*!< Flag pentru tasta "dreapta" apasata. (mișcare a eroului)*/
+    public boolean esc; /*!< Flag pentru tasta "esc" apasata.(accesează meniul)*/
+    public boolean enter; /*!< Flag pentru tasta "enter" apasata.(diferite interacțiuni:
+    introducerea unui raspuns corect la întrebare, selectarea stării dorite a jocului din meniu)*/
+    public boolean space; /*!< Flag pentru tasta "space" apasata.(atacul eroului)*/
+    public boolean f5; /*!< Flag pentru tasta "f5" apasata.(salvează progresul)*/
+    public boolean e; /*!< Flag pentru tasta "e" apasata.(interacțiunea cu cheile și cu Horia)*/
     /*! \fn public KeyManager()
         \brief Constructorul clasei.
      */
