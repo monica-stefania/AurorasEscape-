@@ -1,5 +1,6 @@
 package PaooGame.Items;
 
+import PaooGame.Effects.FloatingText;
 import PaooGame.Graphics.Assets;
 import PaooGame.Questions.Question;
 import PaooGame.Questions.QuestionBank;
@@ -9,6 +10,8 @@ import PaooGame.States.State;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -25,7 +28,6 @@ public class Key extends Item {
     private boolean isNearHero = false; /* Indică dacă eroul este aproape de cheie */
     private int keyValue;  /* Valoarea generată aleator pentru cheie */
 
-
     /**
      * Constructor pentru inițializarea unei chei la o anumită poziție.
      *
@@ -40,7 +42,6 @@ public class Key extends Item {
         this.id = id;
         this.keyIndex = keyIndex;
         this.imgKey = Assets.key;
-
         // Setează zona de coliziune
         normalBounds = new Rectangle(8, 8, width - 8, height - 8);
         bounds = normalBounds;
@@ -73,7 +74,7 @@ public class Key extends Item {
         collected = true;
         Random rand = new Random();
         this.keyValue = rand.nextInt(10); // Valoare între 0 și 9
-        System.out.println("Cheia " + id + " colectată! Valoare: " + keyValue); // Debug
+        String keyValue = "Value: " + this.keyValue;
     }
 
     /**
