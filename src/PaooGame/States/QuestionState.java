@@ -8,21 +8,31 @@ import PaooGame.RefLinks;
 import java.awt.*;
 import java.util.List;
 
+/**
+ * Clasa QuestionState reprezintă starea în care jocul afișează o întrebare jucătorului.
+ * Jucătorul trebuie să introducă răspunsul corect în limita de timp specificată pentru a colecta cheia asociată.
+ * În cazul unui răspuns incorect se aplică o penalizare de timp.
+ */
 public class QuestionState extends State {
-    private Question question;
-    private String currentInput = "";
-    private boolean answeredCorrectly = false;
-    private Key key;
+    private Question question; /* Întrebarea curentă afișată jucătorului. */
+    private String currentInput = ""; /* Textul introdus de jucător ca răspuns la întrebare. */
+    private boolean answeredCorrectly = false; /* Flag care indică dacă răspunsul a fost introdus corect. */
+    private Key key; /* Cheia asociată întrebării, care va fi colectată la un răspuns corect. */
+    private long startTime; /* Timpul de început al stării (momentul în care întrebarea este afișată). */
+    private static final int timeLimitSeconds = 20; /* Timpul limită pentru a răspunde la întrebare, în secunde. */
+    private static final int penaltySeconds = 5;  /* Penalizarea în secunde aplicată după un răspuns greșit. */
+    boolean timeExpired = false; /* Flag care indică dacă timpul a expirat. */
+    private boolean shouldExit = false; /* Flag care indică dacă starea ar trebui să iasă. */
+    private boolean enterProcessed = false; /* Flag folosit pentru a evita procesarea repetată a tastei ENTER. */
+    private boolean warningSoundPlayed = false; /* Flag care indică dacă s-a redat sunetul de avertizare (ticăit) în apropierea expirării timpului. */
 
-    private long startTime;
-    private static final int timeLimitSeconds = 20; // exemplu: 20 de secunde
-    private static final int penaltySeconds = 5;    // penalizare la răspuns greșit
-    boolean timeExpired = false;
-    private boolean shouldExit = false;
-    private boolean enterProcessed = false;
-    private boolean warningSoundPlayed = false;// folosit pentru controlul ticăitului
-
-
+    /**
+     * Constructorul pentru clasa <code>QuestionState</code>.
+     *
+     * @param refLinks Referința comună către resursele jocului.
+     * @param question Întrebarea ce urmează să fie afișată.
+     * @param key      Cheia asociată întrebării care va fi colectată la un răspuns corect.
+     */
     public QuestionState(RefLinks refLinks, Question question, Key key) {
         super(refLinks);
         this.question = question;
@@ -34,6 +44,16 @@ public class QuestionState extends State {
 
     }
 
+    /**
+     * Actualizează logica stării.
+     *
+     *     Verifică timpul scurs și redă un sunet de avertizare când mai sunt sub 5 secunde.
+     *     Dacă timpul a expirat, se oprește starea și se revine la starea anterioară.
+     *     La apăsarea tastei ENTER, se verifică dacă răspunsul introdus este corect:
+     *        Dacă răspunsul este corect, cheia este colectată și se revine la starea anterioară.
+     *        Dacă răspunsul este greșit, se resetează inputul și se aplică o penalizare de timp.
+     *     Preia caracterele tastate pentru a construi răspunsul curent.
+     */
     @Override
     public void Update() {
         long currentTime = System.currentTimeMillis();
@@ -88,6 +108,10 @@ public class QuestionState extends State {
         }
     }
 
+    /**
+     * Desenează interfața grafică a stării curente:
+     * @param g Contextul grafic utilizat pentru desenare.
+     */
     @Override
     public void Draw(Graphics g) {
         int windowWidth = refLink.GetWidth();

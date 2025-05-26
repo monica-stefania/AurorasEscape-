@@ -20,18 +20,18 @@ import PaooGame.Graphics.Assets;
     Elementele suplimentare pe care le aduce fata de clasa de baza sunt:
         imaginea (acest atribut poate fi ridicat si in clasa de baza)
         deplasarea
-        atacul (nu este implementat momentan)
+        atacul
         dreptunghiul de coliziune
  */
 public class Hero extends Character implements IObservableEnemy
 {
-    protected int life = DEFAULT_LIFE;
-    private long lastHitTime = 0;
-    private final int attackCooldown = 500; //1 secunda
-    private List<IEnemyObserver> observers = new ArrayList<>();
-    private boolean isAttacking = false;
-    private long attackStartTime = 0;
-    private final int attackDuration = 500;
+    protected int life = DEFAULT_LIFE; /* Viața maximă a eroului. */
+    private long lastHitTime = 0; /* Timpul ultimei lovituri aplicate eroului. */
+    private final int attackCooldown = 500; /* Asteptarea dintre două atacuri (în milisecunde). */
+    private List<IEnemyObserver> observers = new ArrayList<>(); /* Lista observatorilor inamicilor care primesc notificări de la erou. */
+    private boolean isAttacking = false; /* Indică dacă eroul se află în stare de atac. */
+    private long attackStartTime = 0; /* Momentul începerii unui atac. */
+    private final int attackDuration = 500; /* Durata unei animații de atac. */
     /*! \fn public Hero(RefLinks refLink, float x, float y)
         \brief Constructorul de initializare al clasei Hero.
 
@@ -71,32 +71,55 @@ public class Hero extends Character implements IObservableEnemy
         initAnimations(heroAssets);
         initAttackAnimations(heroAttackAssets);
     }
+
+    /*!
+     * \brief Înregistrează un observator (inamic) pentru a primi notificări de la erou.
+     * \param observer Observatorul ce urmează să fie adăugat.
+     */
     @Override
     public void registerObserver(IEnemyObserver observer) {
         observers.add(observer);
     }
 
+    /*!
+     * \brief Elimină un observator.
+     * \param observer Observatorul ce urmează să fie eliminat.
+     */
     @Override
     public void removeObserver(IEnemyObserver observer) {
         observers.remove(observer);
     }
 
+    /*!
+     * \brief Notifică toți observatorii înregistrați.
+     */
     @Override
     public void notifyObservers() {
         for (IEnemyObserver observer : observers) {
             observer.Update(this);
         }
     }
+
+    /*!
+     * \brief Elimină toți observatorii (inamicii).
+     */
     public void clearObservers() {
         observers.clear();
         System.out.println("All observers have been cleared from the Hero.");
     }
+
+    /*!
+     * \brief Curăță toate referințele la observatori (apelat la distrugere).
+     */
     public void cleanUp() {
         clearObservers(); // Deconectează observatorii când eroul e curățat
     }
+
+
     private void heroStateChanged() {
         notifyObservers();
     }
+
     /*! \fn public void Update()
         \brief Actualizeaza pozitia si imaginea eroului.
      */
@@ -172,26 +195,12 @@ public class Hero extends Character implements IObservableEnemy
             g.drawImage(animations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
         else
             g.drawImage(attackAnimations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
-        // Draw attack bounds for debugging
-        if (refLink.GetKeyManager().space) {
-            Rectangle attackBounds = getActualAttackBounds();
-            g.setColor(new Color(255, 0, 0, 100)); // Semi-transparent red
-            g.fillRect(
-                    (int)(attackBounds.x - camera.getxOffset()),
-                    (int)(attackBounds.y - camera.getyOffset()),
-                    attackBounds.width,
-                    attackBounds.height
-            );
-        }
 
-        //normal bounds
-        g.setColor(Color.RED);
-        Rectangle keyBounds = getBounds();
-        g.drawRect((int)(keyBounds.x - refLink.GetCamera().getxOffset()),
-                (int)(keyBounds.y - refLink.GetCamera().getyOffset()),
-                keyBounds.width, keyBounds.height);
     }
 
+    /*!
+     * \brief Mută eroul pe hartă, verificând coliziuni cu obiecte și NPC-uri.
+     */
     @Override
     public void Move() {
         if (refLink.GetMap() == null) return;
@@ -229,21 +238,43 @@ public class Hero extends Character implements IObservableEnemy
 
     }
 
+    /*!
+     * \brief Returnează dreptunghiul de coliziune curent al eroului.
+     * \return Un obiect Rectangle reprezentând hitbox-ul eroului.
+     */
     @Override
     public Rectangle getBounds() {
         return new Rectangle((int)x + bounds.x, (int)y + bounds.y, bounds.width, bounds.height);
     }
 
+    /*!
+     * \brief Returnează viața curentă a eroului.
+     * \return Valoarea curentă a vieții.
+     */
     public int getLife(){ return life; }
 
+    /*!
+     * \brief Setează viața eroului.
+     * \param life Noua valoare a vieții.
+     */
     public void setLife(int life) {
         this.life = life;
     }
 
+    /*!
+     * \brief Crește viața eroului cu o valoare, fără a depăși viața maximă.
+     * \param amount Cantitatea de viață de adăugat.
+     */
     public void increaseHealth(int amount) {
         this.life = Math.min(this.life + amount, maxLife);  // Crește viața fără a depăși MAX_HEALTH
     }
 
+    /*!
+     * \brief Verifică și execută un atac asupra inamicilor și boss-ului, dacă nu este în cooldown.
+     *
+     * \param enemies Lista de inamici care pot fi atacați.
+     * \param boss Referință către boss-ul jocului.
+     */
     public void attack(List<AttackNPC> enemies, Boss boss) {
 
         long currentTime = System.currentTimeMillis();
@@ -269,6 +300,12 @@ public class Hero extends Character implements IObservableEnemy
         }
     }
 
+
+    /*!
+     * \brief Verifică dacă eroul se ciocnește cu NPC-uri (soldați, schelete, bătrână, Horia).
+     * \param futureBounds Dreptunghiul viitoarei poziții.
+     * \return true dacă există coliziune, altfel false.
+     */
     private boolean checkCollisionWithNPCs(Rectangle futureBounds) {
         List<SoldierNPC> soldiers = refLink.GetSoldiers();
         if (soldiers == null) return false;
@@ -302,10 +339,18 @@ public class Hero extends Character implements IObservableEnemy
         return false;
     }
 
+    /*!
+     * \brief Verifică dacă eroul este în stare de atac.
+     * \return true dacă atacă, altfel false.
+     */
     public boolean isAttacking() {
         return isAttacking;
     }
 
+    /*!
+     * \brief Calculează și returnează zona de atac în funcție de direcția curentă.
+     * \return Dreptunghiul care definește zona de atac.
+     */
     private Rectangle getActualAttackBounds() {
         // Default position (front/down)
         int offsetX = 0;
@@ -340,6 +385,11 @@ public class Hero extends Character implements IObservableEnemy
         );
     }
 
+    /*!
+     * \brief Împinge eroul în direcția opusă unui atac, în funcție de direcția atacatorului.
+     *
+     * \param attackerDirection Direcția din care vine atacul.
+     */
     public void pushBackFromAttack(int attackerDirection) {
         final int pushDistance = 2 * Tile.TILE_HEIGHT; // Distanța de împingere (1 tile)
 

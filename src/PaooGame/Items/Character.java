@@ -25,11 +25,11 @@ public abstract class Character extends Item
 
 
     protected BufferedImage[][] animations;/*!< Referinta catre imaginea curenta a eroului.*/
-    protected BufferedImage[][] attackAnimations;
-    protected int animationIndex;
-    protected int animationTick;
-    protected int animationSpeed = 15;
-    protected int attackAnimationSpeed = 3;
+    protected BufferedImage[][] attackAnimations; /*!< Referinta catre animatiile caracterului in timpul atacului.*/
+    protected int animationIndex;  /*!< Indexul animatiei curente.*/
+    protected int animationTick;  /*!< Timpul scurs pentru animatia curenta.*/
+    protected int animationSpeed = 15;  /*!< Viteza animatiei normale.*/
+    protected int attackAnimationSpeed = 3; /*!< Viteza animatiei de atac.*/
     protected int direction; // 0-down, 1-left, 2-right, 3-up
     /*! \fn public Character(RefLinks refLink, float x, float y, int width, int height)
         \brief Constructor de initializare al clasei Character
@@ -80,6 +80,11 @@ public abstract class Character extends Item
         y += yMove;
     }
 
+    /*! \fn public void updateAnimation(boolean isAttacking)
+        \brief Actualizeaza animatia caracterului in functie de starea acestuia (atac sau miscare normala).
+
+        \param isAttacking Indica daca caracterul se afla in starea de atac.
+     */
     public void updateAnimation(boolean isAttacking)
     {
         animationTick++;
@@ -94,10 +99,21 @@ public abstract class Character extends Item
         }
     }
 
+    /*! \fn public void initAnimations(BufferedImage[][] assets)
+        \brief Initializeaza animatiile normale ale caracterului.
+
+        \param assets Matricea de imagini pentru animatii normale.
+     */
     public void initAnimations(BufferedImage[][] assets) {
         this.animations = assets;
     }
 
+
+    /*! \fn public void initAttackAnimations(BufferedImage[][] assets)
+        \brief Initializeaza animatiile de atac ale caracterului.
+
+        \param assets Matricea de imagini pentru animatii de atac.
+     */
     public void initAttackAnimations(BufferedImage[][] assets) {
         this.attackAnimations = assets;
     }

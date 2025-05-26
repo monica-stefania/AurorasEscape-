@@ -3,9 +3,17 @@ package PaooGame.DataBase;
 
 import java.sql.*;
 
+/**
+ * Clasa care gestionează operațiile de salvare și încărcare a jocului în baza de date SQLite.
+ */
 public class database {
     private static final String SAVE_URL = "jdbc:sqlite:gameProgress.db";
 
+    /**
+     * Creează tabelul GAMESAVES în baza de date, dacă acesta nu există deja.
+     * Tabelul conține informații despre progresul jocului, inclusiv poziția eroului, viața, cheile colectate,
+     * informațiile despre inamici și alte date esențiale pentru restaurarea stării jocului.
+     */
     public static void initializeTable() {
         Connection conn = null;
         Statement stmt = null;
@@ -44,6 +52,12 @@ public class database {
         }
     }
 
+    /**
+     * Salvează progresul actual al jocului în baza de date.
+     * Înainte de salvare, toate înregistrările anterioare din tabelul GAMESAVES sunt șterse pentru a păstra o singură salvare.
+     *
+     * @param loadGame Obiect care conține toate datele necesare pentru salvarea jocului.
+     */
     public static void saveGame(LoadGame loadGame) {
         Connection conn = null;
         Statement stmt = null;
@@ -86,7 +100,12 @@ public class database {
         }
     }
 
-
+    /**
+     * Încarcă ultima salvare a jocului din baza de date.
+     * Returnează un obiect LoadGame cu valorile corespunzătoare ultimei salvări.
+     *
+     * @return Obiectul LoadGame cu datele salvate, sau null dacă nu există salvări.
+     */
     public static LoadGame loadLatestSave() {
         Statement stmt = null;
         Connection conn = null;

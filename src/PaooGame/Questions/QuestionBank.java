@@ -7,11 +7,20 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Clasa QuestionBank gestionează un set de întrebări de tip quiz
+ * care pot fi utilizate în cadrul jocului. Permite extragerea aleatoare a întrebărilor
+ * și resetarea listei pentru reutilizare.
+ */
 public class QuestionBank {
     private List<Question> allInitialQuestions; // Stochează TOATE întrebările
     private List<Question> questions; // Lista de întrebări disponibile acum
-    private Random rand = new Random();
+    private Random rand = new Random(); // Generator de numere aleatoare pentru generarea unei întrebări aleatoare.
 
+    /**
+     * Constructorul clasei QuestionBank.
+     * Inițializează setul de întrebări și pregătește lista pentru extragere.
+     */
     public QuestionBank() {
         allInitialQuestions = new ArrayList<>();
         allInitialQuestions.add(new Question("Care este capitala Frantei?", Arrays.asList("Paris")));
@@ -25,10 +34,20 @@ public class QuestionBank {
         resetQuestions(); // Inițial, populează lista de întrebări disponibile
     }
 
+    /**
+     * Verifică dacă mai sunt întrebări disponibile pentru a fi extrase.
+     *
+     * @return true dacă lista de întrebări este goală, altfel false.
+     */
     public boolean isEmpty() {
         return questions.isEmpty();
     }
 
+    /**
+     * Returnează o întrebare aleatorie din lista curentă și o elimină din listă.
+     *
+     * @return O instanță Question sau null dacă lista este goală.
+     */
     public Question getRandomQuestion() {
         if(questions.isEmpty()) return null;
 

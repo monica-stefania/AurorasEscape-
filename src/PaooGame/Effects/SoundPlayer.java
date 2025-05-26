@@ -6,12 +6,25 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Clasa SoundPlayer gestionează redarea fișierelor audio în joc,
+ * permițând pornirea, oprirea individuală și oprirea tuturor sunetelor.
+ */
 public class SoundPlayer {
 
-    // Această hartă va stoca toate Clip-urile audio care sunt în prezent active,
-    // folosind calea fișierului ca și cheie.
+    /**
+     * Harta ce stochează toate sunetele (Clip-uri) active,
+     * folosind calea fișierului audio ca și cheie.
+     */
     private static Map<String, Clip> activeClips = new HashMap<>();
 
+    /**
+     * Redă un fișier audio de la calea specificată.
+     * Dacă sunetul este deja activ, îl oprește și îl pornește din nou.
+     * Poate reda și în buclă anumite sunete (ex. ticking).
+     *
+     * @param path Calea absolută sau relativă către fișierul audio (.wav)
+     */
     public static void playSound(String path) {
         try {
             File soundFile = new File(path);
@@ -63,7 +76,12 @@ public class SoundPlayer {
         }
     }
 
-    /// NOU: Metoda pentru a opri un sunet specific
+    /**
+     * Oprește redarea unui anumit fișier audio, dacă este activ.
+     * De asemenea, elimină clip-ul din memoria aplicației.
+     *
+     * @param path Calea către fișierul audio care trebuie oprit
+     */
     public static void stopSound(String path) {
         if (activeClips.containsKey(path)) {
             Clip clip = activeClips.get(path);
@@ -76,7 +94,9 @@ public class SoundPlayer {
         }
     }
 
-    /// OPȚIONAL: Metodă pentru a opri TOATE sunetele (utilă la închiderea jocului)
+    /**
+     * Oprește și închide toate sunetele active.
+     */
     public static void stopAllSounds() {
         System.out.println("Stopping all sounds.");
         for (Clip clip : activeClips.values()) {
