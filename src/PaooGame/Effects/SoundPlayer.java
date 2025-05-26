@@ -88,7 +88,6 @@ public class SoundPlayer {
             if (clip != null && (clip.isRunning() || clip.isActive())) { // Verificăm dacă rulează sau este activ
                 clip.stop();  // Oprește redarea
                 clip.close(); // Eliberează resursele asociate clip-ului
-                System.out.println("Sound stopped: " + path);
             }
             activeClips.remove(path); // Îl eliminăm din harta de clip-uri active
         }

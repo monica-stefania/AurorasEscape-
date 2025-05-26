@@ -179,7 +179,6 @@ public class RefLinks {
     public void ClearSoldiers() { // Metodă pentru a goli lista globală de soldați
         if (soldiers != null) {
             soldiers.clear();
-            System.out.println("Cleared soldiers from RefLinks.");
         }
     }
 
@@ -189,7 +188,6 @@ public class RefLinks {
     public void ClearSkelletons() {
         if (skelletons != null) {
             skelletons.clear();
-            System.out.println("Cleared skelletons from RefLinks.");
         }
     }
 
@@ -225,7 +223,6 @@ public class RefLinks {
     public void ClearKeys() {
         if (keys != null) {
             keys.clear();
-            System.out.println("Cleared keys from RefLinks.");
         }
     }
     public void resetAllKeys() { // Redenumit pentru claritate
@@ -244,7 +241,6 @@ public class RefLinks {
         this.boss = boss;
     }
     public void resetAllGameEntities() {
-        System.out.println("Resetting all game entities in RefLinks.");
         this.hero = null;
         this.boss = null;
         ClearSoldiers();
@@ -263,7 +259,6 @@ public class RefLinks {
     public void setCollectedKeyValue(int keyIndex, int value) {
         if (keyIndex >= 0 && keyIndex < 3) {
             collectedKeyValues.set(keyIndex, value);
-            System.out.println("RefLinks: Key " + keyIndex + " collected with value: " + value + ". Current values: " + collectedKeyValues);
         } else {
             System.err.println("RefLinks: Invalid key index for setCollectedKeyValue: " + keyIndex);
         }
@@ -296,7 +291,6 @@ public class RefLinks {
         for (int i = 0; i < 3; i++) {
             collectedKeyValues.set(i, -1);
         }
-        System.out.println("RefLinks: All collected key values reset to -1.");
     }
 
     public HoriaNPC getHoriaNPC() {

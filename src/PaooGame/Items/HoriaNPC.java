@@ -59,10 +59,6 @@ public class HoriaNPC extends StaticNPC{
             isShowingMessage = true;
             // Se orientează spre erou
             updateDirectionToHero();
-            // Dacă jucătorul apasă tasta E, se trece la starea de câștig
-            if (refLink.GetKeyManager().e) {
-                State.SetState(new WinState(refLink));
-            }
         } else {
             // Dacă jucătorul se îndepărtează, ascunde mesajul
             if (isShowingMessage)

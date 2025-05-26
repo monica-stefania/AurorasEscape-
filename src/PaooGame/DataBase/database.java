@@ -38,7 +38,6 @@ public class database {
                     "key2_value INTEGER NOT NULL," +
                     "key3_value INTEGER NOT NULL)";
             stmt.execute(sql);
-            System.out.println("Baza de date creata cu succes");
         } catch (Exception e) {
             System.out.println("Error initializing database: " + e.getMessage());
         } finally {
@@ -83,9 +82,7 @@ public class database {
             pstmt.setInt(12, loadGame.getDbkeysID(0));
             pstmt.setInt(13, loadGame.getDbkeysID(1));
             pstmt.setInt(14, loadGame.getDbkeysID(2));
-
             pstmt.executeUpdate();
-            System.out.println("Date salvate cu succes!");
         } catch (Exception e) {
             System.out.println("Error saving game: " + e.getMessage());
         } finally {

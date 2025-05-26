@@ -14,6 +14,10 @@ import java.util.ArrayList;
 import java.util.Random;
 import java.util.Iterator;
 
+/**
+ * Clasa ce reprezintă nivelul 3 din joc.
+ * Este ultimul nivel, conținând un boss, NPC-uri, inamici și obiecte colectabile.
+ */
 public class Level3 extends Level {
     private OldWomanNPC baba;
     private HoriaNPC horia;
@@ -21,11 +25,15 @@ public class Level3 extends Level {
     private Random random;
     private Boss boss;
     private boolean bossSpawned = false;
-    private int initialSkelletonsCount = 0;
+    private int initialSkelletonsCount = 15;
     private boolean horiaSpawned = false;
     private List<HealthPotion> potions;
     protected List<FloatingText> floatingTexts;
 
+    /**
+     * Constructor pentru nivelul 3.
+     * @param refLinks Referință globală către toate componentele jocului.
+     */
     public Level3(RefLinks refLinks) {
         super(refLinks);
         skelletons = new ArrayList<>();
@@ -36,6 +44,9 @@ public class Level3 extends Level {
         boss = refLinks.GetBoss();
     }
 
+    /**
+     * Încarcă harta și inițializează NPC-ul bătrâna.
+     */
     @Override
     public void loadLevel() {
         try {
@@ -57,6 +68,11 @@ public class Level3 extends Level {
             e.printStackTrace();
         }
     }
+
+    /**
+     * Inițializări care au loc după ce harta a fost încărcată:
+     * scheleți, poțiuni, observatori etc.
+     */
     @Override
     public void postLoadInitialization() {
         try {
@@ -70,12 +86,20 @@ public class Level3 extends Level {
         }
     }
 
+    /**
+     * Verifică dacă nivelul este complet:
+     * boss-ul este învins, Horia a apărut și jucătorul a ajuns în colțul final.
+     * @return true dacă nivelul este complet.
+     */
     @Override
     public boolean isCompleted() {
-        return boss != null && boss.isDefeated() && horiaSpawned &&
-                refLinks.GetHero().GetX() > 40 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 19 * Tile.TILE_HEIGHT;
+        return boss != null && boss.isDefeated() && horiaSpawned && refLinks.GetHero().GetX() >= 49 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 15 * Tile.TILE_HEIGHT;
     }
 
+    /**
+     * Actualizează logica jocului pentru acest nivel:
+     * inamici, NPC-uri, boss, poțiuni, texte plutitoare.
+     */
     @Override
     public void Update() {
         super.Update();
@@ -137,7 +161,10 @@ public class Level3 extends Level {
 
     }
 
-
+    /**
+     * Desenează toate entitățile din nivel pe ecran.
+     * @param g Contextul grafic.
+     */
     @Override
     public void Draw(Graphics g) {
         super.Draw(g);
@@ -171,6 +198,9 @@ public class Level3 extends Level {
         }
     }
 
+    /**
+     * Generează poțiuni de viață în locații aleatorii unde nu sunt coliziuni.
+     */
     private void spawnHealthPotions() {
         int maxAttempts = 1000;
         int attempts = 0;
@@ -185,14 +215,21 @@ public class Level3 extends Level {
             }
             attempts++;
         }
-        System.out.println("Cate potiuni" + potiuni);
     }
 
+    /**
+     * Poziția de start a eroului în nivel.
+     * @return Coordonatele de start ale jucătorului.
+     */
     @Override
     public Point getHeroStartPosition() {
         return new Point(1 * Tile.TILE_WIDTH, 20 * Tile.TILE_HEIGHT);
     }
 
+    /**
+     * Generează scheleți în poziții valide.
+     * @param countToSpawn Numărul de scheleți ce trebuie generate.
+     */
     private void spawnSkelletons(int ccountToSpawn) {
         int count = 0;
         int maxAttempts = 1000;
@@ -218,24 +255,31 @@ public class Level3 extends Level {
         }
         refLinks.SetSkelletons(skelletons);
     }
+
+    /**
+     * Generează NPC-ul Horia după ce boss-ul este învins.
+     */
     private void spawnHoriaNPC() {
         String[] horiaDialogues = {
+                "Bravo!",
                 "Ai reușit să-l învingi!",
                 "Ești cea mai puternică!",
-                "Hai sa fugim în lume!",
-                "Apasă E pentru a fugi împreună"
+                "Hai sa fugim în lume!"
         };
         this.horia = new HoriaNPC(refLinks, 48 * Tile.TILE_WIDTH, 19 * Tile.TILE_HEIGHT, horiaDialogues);
         refLinks.SetHoriaNPC(horia);
     }
 
+    /**
+     * Curăță toate entitățile și resursele folosite în acest nivel.
+     */
     @Override
     public void cleanUp() {
         if (skelletons != null) {
             for (AttackNPC skelleton : skelletons) {
                 skelleton.cleanUp();
             }
-            skelletons.clear(); // Golește lista de schelete din Level3
+            skelletons.clear(); // Golește lista de scheleți din Level3
             System.out.println("Level3: Cleared " + skelletons.size() + " skelletons from internal list."); // Log util
         }
         if (boss != null) {
@@ -247,6 +291,10 @@ public class Level3 extends Level {
         refLinks.GetHero().cleanUp();
         System.out.println("Level 3 cleanUp() called");
     }
+
+    /**
+     * Înregistrează toți inamicii (scheleți și boss) ca observatori ai eroului.
+     */
     private void registerEnemyObservers() {
         Hero hero = refLinks.GetHero();
         if (hero != null) {
@@ -259,11 +307,18 @@ public class Level3 extends Level {
         }
     }
 
+    /**
+     * Returnează numărul de scheleți rămase în joc.
+     * @return număr de scheleți.
+     */
     public int getSkeletonsRemaining() {
         return skelletons.size();
     }
 
-
+    /**
+     * Setează o nouă stare a nivelului cu un anumit număr de scheleți.
+     * @param remainingSkeletons câte scheleți să apară.
+     */
     public void setSkeletonsState(int remainingSkeletons) {
         spawnSkelletons(remainingSkeletons);
     }

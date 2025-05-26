@@ -25,17 +25,22 @@ public class LevelManager {
         \param refLinks O referinta catre obiectul shortcut.
         \param startingLevel Numarul nivelului cu care managerul ar trebui sa inceapa.
      */
-    public LevelManager(RefLinks refLinks, int startingLevel){
+    public LevelManager(RefLinks refLinks, int startingLevel) {
         this.refLinks = refLinks;
         this.currentLevelNumber = startingLevel;
-        loadLevel(startingLevel);
+        try {
+            loadLevel(startingLevel);
+        } catch (Exception e) {
+            System.err.println("Eroare la încărcarea nivelului inițial: " + e.getMessage());
+            e.printStackTrace();
+            State.SetState(new MenuState(refLinks));
+        }
     }
 
     /*! \fn public void loadLevel(int levelNumber)
         \brief Incarca un nivel specificat de numar.
      */
-    public void loadLevel(int levelNumber){
-        System.out.println("=== loadLevel() apelat în LevelManager pentru nivelul " + levelNumber + " ===");
+    public void loadLevel(int levelNumber) {
         if (currentLevel != null) {
             currentLevel.cleanUp(); // Curăță resursele nivelului anterior
         }
@@ -61,31 +66,33 @@ public class LevelManager {
             return;
         }
         currentLevelNumber = levelNumber;
-        System.out.println("Încărcat nivel " + levelNumber +
-                " cu dimensiuni: " +
-                currentLevel.getCurrentMap().GetWidth() + "x" +
-                currentLevel.getCurrentMap().GetHeight());
     }
 
     /*! \fn public void update()
         \brief Actualizeaza starea nivelului curent.
      */
     public void Update() {
+        try {
         if (currentLevel != null) {
             currentLevel.Update();
             // Verifică dacă nivelul este completat
-            if(currentLevel.isCompleted()){
+            if (currentLevel.isCompleted()) {
                 goToNextLevel();
             }
+        }
+        } catch (Exception e) {
+            System.err.println("Eroare în timpul actualizării nivelului: " + e.getMessage());
+            e.printStackTrace();
+            State.SetState(new MenuState(refLinks));
         }
     }
 
     /*! \fn public void goToNextLevel()
         \brief Tranzitioneaza la urmatorul nivel sau la starea de victorie daca toate nivelurile sunt completate.
      */
-    public void goToNextLevel(){
-        if(currentLevelNumber >= maxLevels)
-        {
+    public void goToNextLevel() {
+        try {
+        if (currentLevelNumber >= maxLevels) {
             State.SetState(new WinState(refLinks));
             return;
         }
@@ -96,11 +103,16 @@ public class LevelManager {
         // Asigură-te că GetHero() nu este null.
         if (refLinks.GetHero() != null) {
             Point startPos = currentLevel.getHeroStartPosition();
-            refLinks.GetHero().SetX((float)startPos.x);
-            refLinks.GetHero().SetY((float)startPos.y);
+            refLinks.GetHero().SetX((float) startPos.x);
+            refLinks.GetHero().SetY((float) startPos.y);
             refLinks.GetCamera().centerOnEntity(refLinks.GetHero());
             // Inițializări post-încărcare specifice nivelului (NPC-uri, observatori)
             currentLevel.postLoadInitialization();
+        }
+        } catch (Exception e) {
+            System.err.println("Eroare la trecerea la nivelul următor: " + e.getMessage());
+            e.printStackTrace();
+            State.SetState(new MenuState(refLinks));
         }
     }
 
@@ -125,7 +137,7 @@ public class LevelManager {
     /*! \fn public int getCurrentLevelNumber()
         \brief Returneaza numarul nivelului curent.
      */
-    public int getCurrentLevelNumber(){
+    public int getCurrentLevelNumber() {
         return currentLevelNumber;
     }
 }

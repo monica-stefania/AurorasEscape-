@@ -5,6 +5,7 @@ import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
 import PaooGame.Tiles.TileManager;
 import PaooGame.GameWindow.Camera;
+
 import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -17,10 +18,22 @@ import java.util.Scanner;
  * Conține logica de inițializare, desenare, verificare a coliziunilor și încărcare din fișiere.
  */
 public class Map {
-    private RefLinks refLink;       /**< O referinte catre un obiect "shortcut", obiect ce contine o serie de referinte utile in program.*/
-    private int width;              /**< Latimea hartii in numar de dale.*/
-    private int height;             /**< Inaltimea hartii in numar de dale.*/
-    private int[][] baseLayer;      /**< Referinta catre o matrice cu codurile dalelor ce vor construi harta.*/
+    private RefLinks refLink;
+    /**
+     * < O referinte catre un obiect "shortcut", obiect ce contine o serie de referinte utile in program.
+     */
+    private int width;
+    /**
+     * < Latimea hartii in numar de dale.
+     */
+    private int height;
+    /**
+     * < Inaltimea hartii in numar de dale.
+     */
+    private int[][] baseLayer;
+    /**
+     * < Referinta catre o matrice cu codurile dalelor ce vor construi harta.
+     */
     private int[][] objectLayer;
     private int[][] objectLayer2;
 
@@ -35,7 +48,6 @@ public class Map {
         this.refLink = refLink;
         ///incarca harta de start. Functia poate primi ca argument id-ul hartii ce poate fi incarcat.
         LoadWorld(mapName);
-        System.out.println(width + "x" + height);
     }
 
     /**
@@ -51,45 +63,53 @@ public class Map {
      * @param g Obiectul grafic folosit pentru desenare.
      */
     public void Draw(Graphics g) {
-        Camera camera = refLink.GetCamera();
-        float xOffset = camera.getxOffset();
-        float yOffset = camera.getyOffset();
+        try {
+            Camera camera = refLink.GetCamera();
+            float xOffset = camera.getxOffset();
+            float yOffset = camera.getyOffset();
 
-        // Calculează indecșii de început și sfârșit pentru a optimiza randarea
-        int startX = (int) (xOffset / Tile.TILE_WIDTH);
-        int startY = (int) (yOffset / Tile.TILE_HEIGHT);
-        int endX = (int) ((xOffset + refLink.GetGame().GetWidth()) / Tile.TILE_WIDTH) + 1;
-        int endY = (int) ((yOffset + refLink.GetGame().GetHeight()) / Tile.TILE_HEIGHT) + 1;
+            // Calculează indecșii de început și sfârșit pentru a optimiza randarea
+            int startX = (int) (xOffset / Tile.TILE_WIDTH);
+            int startY = (int) (yOffset / Tile.TILE_HEIGHT);
+            int endX = (int) ((xOffset + refLink.GetGame().GetWidth()) / Tile.TILE_WIDTH) + 1;
+            int endY = (int) ((yOffset + refLink.GetGame().GetHeight()) / Tile.TILE_HEIGHT) + 1;
 
-        // Asigură-te că indecșii sunt în limitele hărții
-        startX = Math.max(0, startX);
-        startY = Math.max(0, startY);
-        endX = Math.min(width, endX);
-        endY = Math.min(height, endY);
+            // Asigură-te că indecșii sunt în limitele hărții
+            startX = Math.max(0, startX);
+            startY = Math.max(0, startY);
+            endX = Math.min(width, endX);
+            endY = Math.min(height, endY);
 
-        for (int y = startY; y < endY; y++) {
-            for (int x = startX; x < endX; x++) {
-                // Desenează dala de bază
-                Tile baseTile = GetBaseTile(x, y);
-                if (baseTile != null) {
-                    baseTile.Draw(g, (int) (x * Tile.TILE_WIDTH - xOffset),
-                            (int) (y * Tile.TILE_HEIGHT - yOffset));
-                }
+            for (int y = startY; y < endY; y++) {
+                for (int x = startX; x < endX; x++) {
+                    try {
+                        // Desenează dala de bază
+                        Tile baseTile = GetBaseTile(x, y);
+                        if (baseTile != null) {
+                            baseTile.Draw(g, (int) (x * Tile.TILE_WIDTH - xOffset),
+                                    (int) (y * Tile.TILE_HEIGHT - yOffset));
+                        }
 
-                // Desenează obiectul deasupra dacă există
-                Tile objectTile = GetObjectTile(x, y, objectLayer);
-                if (objectTile != null) {
-                    objectTile.Draw(g, (int) (x * Tile.TILE_WIDTH - xOffset),
-                            (int) (y * Tile.TILE_HEIGHT - yOffset));
-                }
+                        // Desenează obiectul deasupra dacă există
+                        Tile objectTile = GetObjectTile(x, y, objectLayer);
+                        if (objectTile != null) {
+                            objectTile.Draw(g, (int) (x * Tile.TILE_WIDTH - xOffset),
+                                    (int) (y * Tile.TILE_HEIGHT - yOffset));
+                        }
 
-                // Desenează cel de al doilea obiect deasupra dacă există
-                Tile objectTile2 = GetObjectTile(x, y, objectLayer2);
-                if (objectTile2 != null) {
-                    objectTile2.Draw(g, (int) (x * Tile.TILE_WIDTH - xOffset),
-                            (int) (y * Tile.TILE_HEIGHT - yOffset));
+                        // Desenează cel de al doilea obiect deasupra dacă există
+                        Tile objectTile2 = GetObjectTile(x, y, objectLayer2);
+                        if (objectTile2 != null) {
+                            objectTile2.Draw(g, (int) (x * Tile.TILE_WIDTH - xOffset),
+                                    (int) (y * Tile.TILE_HEIGHT - yOffset));
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Eroare la desenarea tile-ului la (" + x + "," + y + "): " + e.getMessage());
+                    }
                 }
             }
+        } catch (Exception e) {
+            System.err.println("Eroare la desenarea hărții: " + e.getMessage());
         }
     }
 
@@ -101,34 +121,45 @@ public class Map {
      * @return Obiect de tip {@code Tile} sau o dală default dacă indexul este invalid.
      */
     public Tile GetBaseTile(int x, int y) {
-        if (x < 0 || y < 0 || x >= baseLayer.length || y >= baseLayer[0].length) {
+        try {
+            if (x < 0 || y < 0 || x >= baseLayer.length || y >= baseLayer[0].length) {
+                return Tile.tiles[0];
+            }
+            Tile t = Tile.tiles[baseLayer[x][y]];
+            if (t == null) {
+                return Tile.tiles[0];
+            }
+            return t;
+        } catch (Exception e) {
+            System.err.println("Eroare la obținerea base tile: " + e.getMessage());
             return Tile.tiles[0];
         }
-        Tile t = Tile.tiles[baseLayer[x][y]];
-        if (t == null) {
-            return Tile.tiles[0];
-        }
-        return t;
     }
+
     /**
      * Returnează o dală dintr-un anumit layer la coordonatele (x, y).
      *
-     * @param x      Coloana.
-     * @param y      Linia.
-     * @param layer  Layer-ul din care se ia dala.
+     * @param x     Coloana.
+     * @param y     Linia.
+     * @param layer Layer-ul din care se ia dala.
      * @return Dala sau {@code null} dacă nu există.
      */
     public Tile GetObjectTile(int x, int y, int[][] layer) {
-        if (x < 0 || y < 0 || x >= layer.length || y >= layer[0].length) {
+        try {
+            if (x < 0 || y < 0 || x >= layer.length || y >= layer[0].length) {
+                return null;
+            }
+            int tileId = layer[x][y];
+            if (tileId == -1) {
+                return null; // Sau un EmptyTile, dacă preferi
+            }
+
+            Tile t = Tile.tiles[tileId];
+            return (t != null) ? t : null;
+        } catch (Exception e) {
+            System.err.println("Eroare la obținerea object tile: " + e.getMessage());
             return null;
         }
-        int tileId = layer[x][y];
-        if (tileId == -1) {
-            return null; // Sau un EmptyTile, dacă preferi
-        }
-
-        Tile t = Tile.tiles[tileId];
-        return (t != null) ? t : null;
     }
 
     /**
@@ -139,24 +170,28 @@ public class Map {
     private void LoadWorld(String mapName) {
         //atentie latimea si inaltimea trebuiesc corelate cu dimensiunile ferestrei sau
         //se poate implementa notiunea de camera/cadru de vizualizare al hartii
-        int[] size = readMapSize("res/maps/" + mapName + "/map01.txt"); // <- citește width și height
-        System.out.println("Încărcare hartă: " + mapName);
+        try {
+            int[] size = readMapSize("res/maps/" + mapName + "/map01.txt"); // <- citește width și height
 
-        ///Se stabileste latimea hartii in numar de dale.
-        width = size[0];
-        ///Se stabileste inaltimea hartii in numar de dale
-        height = size[1];
+            ///Se stabileste latimea hartii in numar de dale.
+            width = size[0];
+            ///Se stabileste inaltimea hartii in numar de dale
+            height = size[1];
 
-//        System.out.println("Dimensiuni hartă: " + width + "x" + height);
 
-        ///Se construieste matricea de coduri de dale
-        baseLayer = new int[width][height];
-        objectLayer = new int[width][height];
-        objectLayer2 = new int[width][height];
-        LoadTileMatrix("res/maps/" + mapName + "/map01.txt", baseLayer);
-        LoadTileMatrix("res/maps/" + mapName + "/map02.txt", objectLayer);
-        LoadTileMatrix("res/maps/" + mapName + "/map03.txt", objectLayer2);
+            ///Se construieste matricea de coduri de dale
+            baseLayer = new int[width][height];
+            objectLayer = new int[width][height];
+            objectLayer2 = new int[width][height];
+            LoadTileMatrix("res/maps/" + mapName + "/map01.txt", baseLayer);
+            LoadTileMatrix("res/maps/" + mapName + "/map02.txt", objectLayer);
+            LoadTileMatrix("res/maps/" + mapName + "/map03.txt", objectLayer2);
+        } catch (Exception e) {
+            System.err.println("Eroare la încărcarea lumii: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
+
     /**
      * Citește dimensiunea hărții din fișier.
      *
@@ -175,6 +210,7 @@ public class Map {
             return new int[]{30, 20}; // fallback
         }
     }
+
     /**
      * Încarcă conținutul unei matrice de tile-uri dintr-un fișier.
      *
@@ -198,22 +234,31 @@ public class Map {
             e.printStackTrace();
         }
     }
-    /** @return Lățimea hărții în tile-uri. */
+
+    /**
+     * @return Lățimea hărții în tile-uri.
+     */
     public int GetWidth() {
         return width;
     }
 
-    /** @return Înălțimea hărții în tile-uri. */
+    /**
+     * @return Înălțimea hărții în tile-uri.
+     */
     public int GetHeight() {
         return height;
     }
 
-    /** @param width Lățimea de setat pentru hartă. */
+    /**
+     * @param width Lățimea de setat pentru hartă.
+     */
     public void SetWidth(int width) {
         this.width = width;
     }
 
-    /** @param height Înălțimea de setat pentru hartă. */
+    /**
+     * @param height Înălțimea de setat pentru hartă.
+     */
     public void SetHeight(int height) {
         this.height = height;
     }

@@ -12,6 +12,10 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Random;
 
+/**
+ * Reprezintă al doilea nivel al jocului.
+ * În acest nivel, jucătorul trebuie să evite soldații și să colecteze lacătul pentru a trece mai departe.
+ */
 public class Level2 extends Level {
     private List<SoldierNPC> soldiers;
     private List<HealthPotion> potions;
@@ -23,6 +27,11 @@ public class Level2 extends Level {
     private long messageTimer = 0;
     private static final int MESSAGE_DURATION = 1500; // în milisecunde
 
+    /**
+     * Constructorul clasei Level2.
+     *
+     * @param refLinks Referințe globale către componentele jocului.
+     */
     public Level2(RefLinks refLinks) {
         super(refLinks);
         soldiers = new ArrayList<>();
@@ -34,6 +43,9 @@ public class Level2 extends Level {
         loadLevel();
     }
 
+    /**
+     * Încarcă harta și inițializează NPC-urile pentru nivelul 2.
+     */
     @Override
     public void loadLevel() {
         try {
@@ -42,7 +54,7 @@ public class Level2 extends Level {
             refLinks.SetMapWidth(currentMap.GetWidth());
             refLinks.SetMapHeight(currentMap.GetHeight());
 
-            // Initializăm baba aici (poate fi făcut și în postLoadInitialization dacă depinde de erou)
+
             String[] npcDialogues = {
                     "Bine ai venit în al doilea nivel!",
                     "Pentru a putea ieși din curtea castelului trebuie să colectezi lacătul",
@@ -59,6 +71,10 @@ public class Level2 extends Level {
         }
     }
 
+    /**
+     * Inițializări suplimentare după încărcarea hărții:
+     * Soldați, poțiuni, observatori și setarea NPC-ului.
+     */
     @Override
     public void postLoadInitialization() {
         try {
@@ -72,11 +88,19 @@ public class Level2 extends Level {
         }
     }
 
+    /**
+     * Verifică dacă jucătorul a finalizat nivelul.
+     *
+     * @return true dacă lacătul a fost colectat și jucătorul a ajuns în zona de ieșire.
+     */
     @Override
     public boolean isCompleted() {
-        return refLinks.GetHero().GetX() >= 39 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 20 * Tile.TILE_HEIGHT && lock.isCollected();
+        return refLinks.GetHero().GetX() >= 39 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 15 * Tile.TILE_HEIGHT && lock.isCollected();
     }
 
+    /**
+     * Actualizează toate entitățile nivelului: harta, NPC-uri, inamici, poțiuni, efecte.
+     */
     @Override
     public void Update() {
         super.Update(); // Actualizează harta
@@ -109,6 +133,11 @@ public class Level2 extends Level {
         }
     }
 
+    /**
+     * Desenează toate elementele vizuale ale nivelului: harta, NPC-uri, inamici, obiecte, mesaje.
+     *
+     * @param g Obiectul grafic folosit pentru desenare.
+     */
     @Override
     public void Draw(Graphics g) {
         super.Draw(g);
@@ -148,11 +177,19 @@ public class Level2 extends Level {
         }
     }
 
+    /**
+     * Returnează poziția de start a eroului în nivelul 2.
+     *
+     * @return Poziția de start sub forma unui obiect Point.
+     */
     @Override
     public Point getHeroStartPosition() {
         return new Point(6 * Tile.TILE_WIDTH, 5 * Tile.TILE_HEIGHT);
     }
 
+    /**
+     * Generează soldați în poziții aleatorii pe hartă, evitând coliziunile și zona de start a jucătorului.
+     */
     private void spawnSoldiers() {
         soldiers.clear(); // Curățăm lista existentă de soldați
         refLinks.ClearSoldiers(); // Curățăm și din RefLinks
@@ -196,6 +233,12 @@ public class Level2 extends Level {
         refLinks.SetSoldiers(soldiers);
     }
 
+    /**
+     * Verifică dacă un soldat nou s-ar suprapune cu soldați existenți.
+     *
+     * @param proposedBounds Bounding box-ul noului soldat.
+     * @return true dacă există coliziune cu un soldat existent.
+     */
     private boolean checkCollisionWithExistingSoldiers(Rectangle proposedBounds) {
         for (SoldierNPC existingSoldier : soldiers) {
             if (existingSoldier.getBounds().intersects(proposedBounds)) {
@@ -205,6 +248,9 @@ public class Level2 extends Level {
         return false;
     }
 
+    /**
+     * Generează poțiuni de viață în poziții valide (fără coliziuni) pe hartă.
+     */
     private void spawnHealthPotions() {
         potions.clear(); // Curățăm lista existentă de poțiuni
         int maxAttempts = 1000;
@@ -220,9 +266,11 @@ public class Level2 extends Level {
             }
             attempts++;
         }
-        System.out.println("Spawned " + potiuni + " health potions in Level2.");
     }
 
+    /**
+     * Înregistrează toți soldații ca observatori ai eroului.
+     */
     private void registerEnemyObservers() {
         Hero hero = refLinks.GetHero();
         if (hero != null) {
@@ -232,9 +280,11 @@ public class Level2 extends Level {
         }
     }
 
+    /**
+     * Curăță toate resursele și obiectele specifice nivelului 2.
+     */
     @Override
     public void cleanUp() {
-        System.out.println("=== Level2 cleanUp() called ===");
         if (soldiers != null) {
             for (SoldierNPC soldier : soldiers) {
                 soldier.cleanUp();

@@ -72,11 +72,6 @@ public class Lock extends Item{
         g.drawImage(imgLock, (int) (x - refLink.GetCamera().getxOffset()),
                 (int) (y - refLink.GetCamera().getyOffset()), width, height, null);
 
-        g.setColor(Color.RED); // contur pentru debug
-        g.drawRect((int) (x + bounds.x - refLink.GetCamera().getxOffset()),
-                (int) (y + bounds.y - refLink.GetCamera().getyOffset()),
-                bounds.width, bounds.height);
-
         if (isNearHero) {
             g.setColor(Color.WHITE);
             g.setFont(new Font("Arial", Font.BOLD, 20));

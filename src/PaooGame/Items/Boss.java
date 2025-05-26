@@ -20,7 +20,7 @@ public class Boss extends Character implements IEnemyObserver {
     private boolean isChasing = false;  /* Indică dacă boss-ul urmărește eroul. */
     private long lastHitTime = 0; /* Timpul ultimei lovituri aplicate eroului. */
     private final int hitCooldown = 1500;  /* Asteptarea dintre două atacuri (în milisecunde). */
-    private final int attackDamage = 5; /* Damage-ul aplicat de boss la fiecare atac. */
+    private final int attackDamage = 20; /* Damage-ul aplicat de boss la fiecare atac. */
     private boolean isAttacking = false;  /* Indică dacă boss-ul este în stare de atac. */
     private Random random;  /* Generator de numere aleatorii pentru mișcare. */
     private float moveTimer; /* Timpul scurs de la ultima schimbare de direcție. */
@@ -41,7 +41,7 @@ public class Boss extends Character implements IEnemyObserver {
     public Boss(RefLinks refLink, float x, float y) {
         super(refLink, x, y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
 
-        this.health = 0;
+        this.health = 200;
         this.speed = 1.5f;
         this.random = new Random();
         this.moveTimer = 0;
@@ -242,10 +242,6 @@ public class Boss extends Character implements IEnemyObserver {
 
         drawHealthBar(g);
 
-        g.setColor(Color.RED);
-        g.drawRect((int) (x + bounds.x - camera.getxOffset()),
-                (int) (y + bounds.y - camera.getyOffset()),
-                bounds.width, bounds.height);
     }
 
     /**
