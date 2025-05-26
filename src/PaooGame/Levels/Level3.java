@@ -26,8 +26,6 @@ public class Level3 extends Level {
     private List<HealthPotion> potions;
     protected List<FloatingText> floatingTexts;
 
-
-
     public Level3(RefLinks refLinks) {
         super(refLinks);
         skelletons = new ArrayList<>();
@@ -35,38 +33,52 @@ public class Level3 extends Level {
         potions = new ArrayList<>();
         floatingTexts = new ArrayList<>();
         loadLevel();
-        spawnSkelletons(initialSkelletonsCount);
-        spawnHealthPotions();
         boss = refLinks.GetBoss();
     }
 
-
     @Override
     public void loadLevel() {
-        currentMap = new Map(refLinks, "map3");
-        refLinks.SetMap(currentMap);
-        refLinks.SetMapWidth(currentMap.GetWidth());
-        refLinks.SetMapHeight(currentMap.GetHeight());
-        String[] babaDialogues = {
-                "Bine ai venit în nivelul final!",
-                "Aici te vei confrunta cu cel mai mare pericol!",
-                "Folosește toate abilitățile tale!",
-                "Succes, prințeso!"
-        };
+        try {
+            currentMap = new Map(refLinks, "map3");
+            refLinks.SetMap(currentMap);
+            refLinks.SetMapWidth(currentMap.GetWidth());
+            refLinks.SetMapHeight(currentMap.GetHeight());
+            String[] babaDialogues = {
+                    "Bine ai venit în nivelul final!",
+                    "Aici te vei confrunta cu cel mai mare pericol!",
+                    "Folosește toate abilitățile tale!",
+                    "Succes, prințeso!"
+            };
 
-        this.baba = new OldWomanNPC(refLinks, (float) 2 * Tile.TILE_WIDTH, (float) 21 * Tile.TILE_HEIGHT, babaDialogues);
-        refLinks.SetOldWomanNPC(baba);
+            this.baba = new OldWomanNPC(refLinks, (float) 2 * Tile.TILE_WIDTH, (float) 21 * Tile.TILE_HEIGHT, babaDialogues);
+            refLinks.SetOldWomanNPC(baba);
+        }catch (Exception e) {
+            System.err.println("Eroare la încărcarea nivelului 3 sau inițializarea hărții: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    @Override
+    public void postLoadInitialization() {
+        try {
+            spawnSkelletons(initialSkelletonsCount); // Apelăm aici
+            spawnHealthPotions(); // Apelăm aici
+            refLinks.SetOldWomanNPC(baba); // Setăm NPC-ul în RefLinks
+            registerEnemyObservers(); // Înregistrează scheleții ca observatori
+        } catch (Exception e) {
+            System.err.println("Eroare la postLoadInitialization pentru Level3: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     @Override
     public boolean isCompleted() {
-        // Verifică dacă jucătorul a atins o poziție specifică (ex: ușa de ieșire)
-        return refLinks.GetHero().GetX() > 4000; // sau altă condiție
+        return boss != null && boss.isDefeated() && horiaSpawned &&
+                refLinks.GetHero().GetX() > 40 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 19 * Tile.TILE_HEIGHT;
     }
 
     @Override
-    public void update() {
-        super.update();
+    public void Update() {
+        super.Update();
         if (baba != null) {
             baba.Update();
         }
@@ -127,8 +139,8 @@ public class Level3 extends Level {
 
 
     @Override
-    public void draw(Graphics g) {
-        super.draw(g);
+    public void Draw(Graphics g) {
+        super.Draw(g);
         if (baba != null) {
             baba.Draw(g);
         }
@@ -145,7 +157,7 @@ public class Level3 extends Level {
             if (skelleton.isAlive())
                 skelleton.Draw(g);
 
-        if (boss.isActive() && !boss.isDefeated()) {
+        if (boss != null && boss.isActive() && !boss.isDefeated()) {
             boss.Draw(g);
         }
 
@@ -182,7 +194,6 @@ public class Level3 extends Level {
     }
 
     private void spawnSkelletons(int ccountToSpawn) {
-        cleanUp();
         int count = 0;
         int maxAttempts = 1000;
         int attempts = 0;
@@ -233,9 +244,20 @@ public class Level3 extends Level {
         }
         potions.clear();
         floatingTexts.clear();
+        refLinks.GetHero().cleanUp();
         System.out.println("Level 3 cleanUp() called");
     }
-
+    private void registerEnemyObservers() {
+        Hero hero = refLinks.GetHero();
+        if (hero != null) {
+            for (AttackNPC skelleton : skelletons) {
+                hero.registerObserver(skelleton);
+            }
+            if (boss != null) {
+                hero.registerObserver(boss);
+            }
+        }
+    }
 
     public int getSkeletonsRemaining() {
         return skelletons.size();

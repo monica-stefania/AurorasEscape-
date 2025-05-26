@@ -52,7 +52,7 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         soldierAssets[3] = new BufferedImage[]{Assets.soldierBack1, Assets.soldierBack2, Assets.soldierBack3, Assets.soldierBack4};
 
         initAnimations(soldierAssets);
-        refLink.GetHero().registerObserver(this);
+        //refLink.GetHero().registerObserver(this);
     }
 
     /**
@@ -203,7 +203,10 @@ public class SoldierNPC extends Character implements IEnemyObserver {
                 return true;
             }
         }
-
+        Lock lock = refLink.GetLock();
+        if (lock != null && lock.getBounds().intersects(futureBounds)) {
+            return true;
+        }
         return false;
     }
 
