@@ -4,6 +4,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+
 import PaooGame.Tiles.Tile;
 
 
@@ -23,8 +24,7 @@ import PaooGame.Graphics.Assets;
         atacul
         dreptunghiul de coliziune
  */
-public class Hero extends Character implements IObservableEnemy
-{
+public class Hero extends Character implements IObservableEnemy {
     protected int life = DEFAULT_LIFE; /* Viața maximă a eroului. */
     private long lastHitTime = 0; /* Timpul ultimei lovituri aplicate eroului. */
     private final int attackCooldown = 500; /* Asteptarea dintre două atacuri (în milisecunde). */
@@ -32,6 +32,7 @@ public class Hero extends Character implements IObservableEnemy
     private boolean isAttacking = false; /* Indică dacă eroul se află în stare de atac. */
     private long attackStartTime = 0; /* Momentul începerii unui atac. */
     private final int attackDuration = 500; /* Durata unei animații de atac. */
+
     /*! \fn public Hero(RefLinks refLink, float x, float y)
         \brief Constructorul de initializare al clasei Hero.
 
@@ -42,34 +43,38 @@ public class Hero extends Character implements IObservableEnemy
     public Hero(RefLinks refLink, float x, float y) {
         ///Apel al constructorului clasei de baza
         super(refLink, x, y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
-        ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
-        normalBounds.x = 8; // Offset față de marginea stângă a sprite-ului
-        normalBounds.y = 4; // Offset față de marginea de sus a sprite-ului
-        normalBounds.width = 32;  // Lățime hitbox
-        normalBounds.height = 42; // Înălțime hitbox
-        bounds = normalBounds;
+        try {
+            ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
+            normalBounds.x = 8; // Offset față de marginea stângă a sprite-ului
+            normalBounds.y = 4; // Offset față de marginea de sus a sprite-ului
+            normalBounds.width = 32;  // Lățime hitbox
+            normalBounds.height = 42; // Înălțime hitbox
+            bounds = normalBounds;
 
-        ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea de atac
-        attackBounds.x = 10;
-        attackBounds.y = 10;
-        attackBounds.width = 38;
-        attackBounds.height = 38;
+            ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea de atac
+            attackBounds.x = 10;
+            attackBounds.y = 10;
+            attackBounds.width = 38;
+            attackBounds.height = 38;
 
-        BufferedImage[][] heroAssets = new BufferedImage[4][4];
-        heroAssets[0] = new BufferedImage[]{Assets.princessFront1, Assets.princessFront2, Assets.princessFront3, Assets.princessFront4};
-        heroAssets[1] = new BufferedImage[]{Assets.princessLeft1, Assets.princessLeft2, Assets.princessLeft3, Assets.princessLeft4};
-        heroAssets[2] = new BufferedImage[]{Assets.princessRight1, Assets.princessRight2, Assets.princessRight3, Assets.princessRight4};
-        heroAssets[3] = new BufferedImage[]{Assets.princessBack1, Assets.princessBack2, Assets.princessBack3, Assets.princessBack4};
+            BufferedImage[][] heroAssets = new BufferedImage[4][4];
+            heroAssets[0] = new BufferedImage[]{Assets.princessFront1, Assets.princessFront2, Assets.princessFront3, Assets.princessFront4};
+            heroAssets[1] = new BufferedImage[]{Assets.princessLeft1, Assets.princessLeft2, Assets.princessLeft3, Assets.princessLeft4};
+            heroAssets[2] = new BufferedImage[]{Assets.princessRight1, Assets.princessRight2, Assets.princessRight3, Assets.princessRight4};
+            heroAssets[3] = new BufferedImage[]{Assets.princessBack1, Assets.princessBack2, Assets.princessBack3, Assets.princessBack4};
 
-        BufferedImage[][] heroAttackAssets = new BufferedImage[4][4];
-        heroAttackAssets[0] = new BufferedImage[]{Assets.princessAttackFront1, Assets.princessAttackFront2, Assets.princessAttackFront3, Assets.princessAttackFront4};
-        heroAttackAssets[1] = new BufferedImage[]{Assets.princessAttackLeft1, Assets.princessAttackLeft2, Assets.princessAttackLeft3, Assets.princessAttackLeft4};
-        heroAttackAssets[2] = new BufferedImage[]{Assets.princessAttackRight1, Assets.princessAttackRight2, Assets.princessAttackRight3, Assets.princessAttackRight4};
-        heroAttackAssets[3] = new BufferedImage[]{Assets.princessAttackBack1, Assets.princessAttackBack2, Assets.princessAttackBack3, Assets.princessAttackBack4};
+            BufferedImage[][] heroAttackAssets = new BufferedImage[4][4];
+            heroAttackAssets[0] = new BufferedImage[]{Assets.princessAttackFront1, Assets.princessAttackFront2, Assets.princessAttackFront3, Assets.princessAttackFront4};
+            heroAttackAssets[1] = new BufferedImage[]{Assets.princessAttackLeft1, Assets.princessAttackLeft2, Assets.princessAttackLeft3, Assets.princessAttackLeft4};
+            heroAttackAssets[2] = new BufferedImage[]{Assets.princessAttackRight1, Assets.princessAttackRight2, Assets.princessAttackRight3, Assets.princessAttackRight4};
+            heroAttackAssets[3] = new BufferedImage[]{Assets.princessAttackBack1, Assets.princessAttackBack2, Assets.princessAttackBack3, Assets.princessAttackBack4};
 
 
-        initAnimations(heroAssets);
-        initAttackAnimations(heroAttackAssets);
+            initAnimations(heroAssets);
+            initAttackAnimations(heroAttackAssets);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     /*!
@@ -105,7 +110,6 @@ public class Hero extends Character implements IObservableEnemy
      */
     public void clearObservers() {
         observers.clear();
-        System.out.println("All observers have been cleared from the Hero.");
     }
 
     /*!
@@ -125,35 +129,39 @@ public class Hero extends Character implements IObservableEnemy
      */
     @Override
     public void Update() {
-        ///Verifica daca a fost apasata o tasta
-        GetInput();
-        ///Actualizeaza pozitia
-        Move();
-        refLink.GetCamera().centerOnEntity(this);
-        ///Actualizeaza imaginea
-        if (xMove < 0) direction = 1; //left
-        else if (xMove > 0) direction = 2; //right
-        else if (yMove < 0) direction = 3; //up
-        else if (yMove > 0) direction = 0; //down
+        try {
+            ///Verifica daca a fost apasata o tasta
+            GetInput();
+            ///Actualizeaza pozitia
+            Move();
+            refLink.GetCamera().centerOnEntity(this);
+            ///Actualizeaza imaginea
+            if (xMove < 0) direction = 1; //left
+            else if (xMove > 0) direction = 2; //right
+            else if (yMove < 0) direction = 3; //up
+            else if (yMove > 0) direction = 0; //down
 
-        isAttacking = refLink.GetKeyManager().space;
-        if (isAttacking && attackStartTime == 0) {
-            attackStartTime = System.currentTimeMillis();
+            isAttacking = refLink.GetKeyManager().space;
+            if (isAttacking && attackStartTime == 0) {
+                attackStartTime = System.currentTimeMillis();
+            }
+            // Resetăm starea de atac dacă a trecut durata atacului
+            if (isAttacking && System.currentTimeMillis() - attackStartTime > attackDuration) {
+                isAttacking = false;
+                attackStartTime = 0;
+            }
+            if (xMove != 0 || yMove != 0 || isAttacking)
+                updateAnimation(isAttacking);
+            else
+                animationIndex = 0;
+
+            //checkProximityToSoldiers();
+            //checkProximityToSkelletons();
+
+            heroStateChanged();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-        // Resetăm starea de atac dacă a trecut durata atacului
-        if (isAttacking && System.currentTimeMillis() - attackStartTime > attackDuration) {
-            isAttacking = false;
-            attackStartTime = 0;
-        }
-        if (xMove != 0 || yMove != 0 || isAttacking)
-            updateAnimation(isAttacking);
-        else
-            animationIndex = 0;
-
-        //checkProximityToSoldiers();
-       //checkProximityToSkelletons();
-
-        heroStateChanged();
     }
 
 
@@ -189,13 +197,16 @@ public class Hero extends Character implements IObservableEnemy
      */
     @Override
     public void Draw(Graphics g) {
-        Camera camera = refLink.GetCamera();
-        BufferedImage frame = null;
-        if (!refLink.GetKeyManager().space)
-            g.drawImage(animations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
-        else
-            g.drawImage(attackAnimations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
-
+        try {
+            Camera camera = refLink.GetCamera();
+            BufferedImage frame = null;
+            if (!refLink.GetKeyManager().space)
+                g.drawImage(animations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
+            else
+                g.drawImage(attackAnimations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     /*!
@@ -203,38 +214,41 @@ public class Hero extends Character implements IObservableEnemy
      */
     @Override
     public void Move() {
-        if (refLink.GetMap() == null) return;
+        try {
+            if (refLink.GetMap() == null) return;
 
-        float newX = x + xMove;
-        float newY = y + yMove;
+            float newX = x + xMove;
+            float newY = y + yMove;
 
-        // Creează un nou dreptunghi pentru viitoarea poziție
-        Rectangle futureBounds = new Rectangle(
-                (int) (newX + bounds.x),
-                (int) (newY + bounds.y),
-                bounds.width,
-                bounds.height
-        );
+            // Creează un nou dreptunghi pentru viitoarea poziție
+            Rectangle futureBounds = new Rectangle(
+                    (int) (newX + bounds.x),
+                    (int) (newY + bounds.y),
+                    bounds.width,
+                    bounds.height
+            );
 
-        // Verifică coliziunile
-        if (!refLink.GetMap().checkCollision(futureBounds) && !checkCollisionWithNPCs(futureBounds)) {
-            x = newX;
-            y = newY;
-        } else {
-            // Încearcă doar mișcarea pe X
-            futureBounds.y = (int)(y + bounds.y);
+            // Verifică coliziunile
             if (!refLink.GetMap().checkCollision(futureBounds) && !checkCollisionWithNPCs(futureBounds)) {
                 x = newX;
-            }
-
-            // Încearcă doar mișcarea pe Y
-            futureBounds.x = (int)(x + bounds.x);
-            futureBounds.y = (int)(newY + bounds.y);
-            if (!refLink.GetMap().checkCollision(futureBounds) && !checkCollisionWithNPCs(futureBounds)) {
                 y = newY;
-            }
-        }
+            } else {
+                // Încearcă doar mișcarea pe X
+                futureBounds.y = (int) (y + bounds.y);
+                if (!refLink.GetMap().checkCollision(futureBounds) && !checkCollisionWithNPCs(futureBounds)) {
+                    x = newX;
+                }
 
+                // Încearcă doar mișcarea pe Y
+                futureBounds.x = (int) (x + bounds.x);
+                futureBounds.y = (int) (newY + bounds.y);
+                if (!refLink.GetMap().checkCollision(futureBounds) && !checkCollisionWithNPCs(futureBounds)) {
+                    y = newY;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
     }
 
@@ -244,14 +258,16 @@ public class Hero extends Character implements IObservableEnemy
      */
     @Override
     public Rectangle getBounds() {
-        return new Rectangle((int)x + bounds.x, (int)y + bounds.y, bounds.width, bounds.height);
+        return new Rectangle((int) x + bounds.x, (int) y + bounds.y, bounds.width, bounds.height);
     }
 
     /*!
      * \brief Returnează viața curentă a eroului.
      * \return Valoarea curentă a vieții.
      */
-    public int getLife(){ return life; }
+    public int getLife() {
+        return life;
+    }
 
     /*!
      * \brief Setează viața eroului.
@@ -276,27 +292,30 @@ public class Hero extends Character implements IObservableEnemy
      * \param boss Referință către boss-ul jocului.
      */
     public void attack(List<AttackNPC> enemies, Boss boss) {
+        try {
+            long currentTime = System.currentTimeMillis();
 
-        long currentTime = System.currentTimeMillis();
-
-        // Verifică dacă a trecut suficient timp de la ultimul atac
-        if (currentTime - lastHitTime < attackCooldown) {
-            return; // Încă e în cooldown, nu poate ataca
-        }
-
-        // Dacă cooldown-ul a expirat, execută atacul
-        lastHitTime = currentTime; // Resetează timerul
-        Rectangle attackArea = getActualAttackBounds();
-
-        for (AttackNPC enemy : enemies) {
-            if (enemy.isAlive() && enemy.getBounds().intersects(attackArea)) {
-                enemy.takeDamage();
+            // Verifică dacă a trecut suficient timp de la ultimul atac
+            if (currentTime - lastHitTime < attackCooldown) {
+                return; // Încă e în cooldown, nu poate ataca
             }
-        }
 
-        if (boss != null && boss.isActive() && !boss.isDefeated() && boss.getBounds().intersects(attackArea)) {
-            boss.takeDamage(10); // Deal damage to boss
+            // Dacă cooldown-ul a expirat, execută atacul
+            lastHitTime = currentTime; // Resetează timerul
+            Rectangle attackArea = getActualAttackBounds();
 
+            for (AttackNPC enemy : enemies) {
+                if (enemy.isAlive() && enemy.getBounds().intersects(attackArea)) {
+                    enemy.takeDamage();
+                }
+            }
+
+            if (boss != null && boss.isActive() && !boss.isDefeated() && boss.getBounds().intersects(attackArea)) {
+                boss.takeDamage(10); // Deal damage to boss
+
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
@@ -316,7 +335,7 @@ public class Hero extends Character implements IObservableEnemy
             }
         }
         List<AttackNPC> skelletons = refLink.GetSkelletons();
-        if (skelletons== null) return false;
+        if (skelletons == null) return false;
 
         for (AttackNPC npc : skelletons) {
             if (npc.getBounds().intersects(futureBounds)) {
@@ -325,13 +344,13 @@ public class Hero extends Character implements IObservableEnemy
         }
 
         OldWomanNPC baba = refLink.getOldWomanNPC();
-        if(baba == null) return false;
+        if (baba == null) return false;
         if (baba.getBounds().intersects(futureBounds)) {
-                return true;
+            return true;
         }
 
         HoriaNPC horia = refLink.getHoriaNPC();
-        if(horia == null) return false;
+        if (horia == null) return false;
         if (horia.getBounds().intersects(futureBounds)) {
             return true;
         }
@@ -354,32 +373,32 @@ public class Hero extends Character implements IObservableEnemy
     private Rectangle getActualAttackBounds() {
         // Default position (front/down)
         int offsetX = 0;
-        int offsetY = height/2;
+        int offsetY = height / 2;
         int width = 40;
         int height = 30;
 
-        switch(direction) {
+        switch (direction) {
             case 0: // Down
-                offsetX = (this.width - width)/2;
+                offsetX = (this.width - width) / 2;
                 offsetY = this.height;
                 break;
             case 1: // Left
                 offsetX = -width;
-                offsetY = (this.height - height)/2;
+                offsetY = (this.height - height) / 2;
                 break;
             case 2: // Right
                 offsetX = this.width;
-                offsetY = (this.height - height)/2;
+                offsetY = (this.height - height) / 2;
                 break;
             case 3: // Up
-                offsetX = (this.width - width)/2;
+                offsetX = (this.width - width) / 2;
                 offsetY = -height;
                 break;
         }
 
         return new Rectangle(
-                (int)x + offsetX,
-                (int)y + offsetY,
+                (int) x + offsetX,
+                (int) y + offsetY,
                 width,
                 height
         );
@@ -391,54 +410,65 @@ public class Hero extends Character implements IObservableEnemy
      * \param attackerDirection Direcția din care vine atacul.
      */
     public void pushBackFromAttack(int attackerDirection) {
-        final int pushDistance = 2 * Tile.TILE_HEIGHT; // Distanța de împingere (1 tile)
+        try {
+            final int pushDistance = 2 * Tile.TILE_HEIGHT; // Distanța de împingere (1 tile)
 
-        // Salvăm poziția inițială pentru a putea reveni dacă e necesar
-        float originalX = x;
-        float originalY = y;
+            // Salvăm poziția inițială pentru a putea reveni dacă e necesar
+            float originalX = x;
+            float originalY = y;
 
-        // Calculăm noile coordonate în funcție de direcția atacatorului
-        switch(attackerDirection) {
-            case 0: // Bossul se uită în jos (împinge eroul în sus)
-                y += pushDistance;
-                break;
-            case 1: // Bossul se uită la stânga (împinge eroul la dreapta)
-                x -= pushDistance;
-                break;
-            case 2: // Bossul se uită la dreapta (împinge eroul la stânga)
-                x += pushDistance;
-                break;
-            case 3: // Bossul se uită în sus (împinge eroul în jos)
-                y -= pushDistance;
-                break;
-        }
+            // Calculăm noile coordonate în funcție de direcția atacatorului
+            switch (attackerDirection) {
+                case 0: // Bossul se uită în jos (împinge eroul în sus)
+                    y += pushDistance;
+                    break;
+                case 1: // Bossul se uită la stânga (împinge eroul la dreapta)
+                    x -= pushDistance;
+                    break;
+                case 2: // Bossul se uită la dreapta (împinge eroul la stânga)
+                    x += pushDistance;
+                    break;
+                case 3: // Bossul se uită în sus (împinge eroul în jos)
+                    y -= pushDistance;
+                    break;
+            }
 
-        // Verificăm coliziunile după împingere
-        Rectangle newBounds = new Rectangle(
-                (int)x + bounds.x,
-                (int)y + bounds.y,
-                bounds.width,
-                bounds.height
-        );
+            // Verificăm coliziunile după împingere
+            Rectangle newBounds = new Rectangle(
+                    (int) x + bounds.x,
+                    (int) y + bounds.y,
+                    bounds.width,
+                    bounds.height
+            );
 
-        // Dacă noua poziție are coliziuni, revenim la poziția anterioară
-        if (refLink.GetMap().checkCollision(newBounds)) {
-            x = originalX;
-            y = originalY;
-        }
-    else {
-            // Dacă nu există coliziuni, verificăm dacă noul bounds se suprapune cu bossul
-            // pentru a preveni suprapunerea
-            Rectangle bossBounds = refLink.GetBoss().getBounds();
-            if (newBounds.intersects(bossBounds)) {
-                // Ajustăm poziția pentru a evita suprapunerea
-                switch(attackerDirection) {
-                    case 0: y = bossBounds.y - bounds.height - bounds.y; break;
-                    case 1: x = bossBounds.x + bossBounds.width - bounds.x; break;
-                    case 2: x = bossBounds.x - bounds.width - bounds.x; break;
-                    case 3: y = bossBounds.y + bossBounds.height - bounds.y; break;
+            // Dacă noua poziție are coliziuni, revenim la poziția anterioară
+            if (refLink.GetMap().checkCollision(newBounds)) {
+                x = originalX;
+                y = originalY;
+            } else {
+                // Dacă nu există coliziuni, verificăm dacă noul bounds se suprapune cu bossul
+                // pentru a preveni suprapunerea
+                Rectangle bossBounds = refLink.GetBoss().getBounds();
+                if (newBounds.intersects(bossBounds)) {
+                    // Ajustăm poziția pentru a evita suprapunerea
+                    switch (attackerDirection) {
+                        case 0:
+                            y = bossBounds.y - bounds.height - bounds.y;
+                            break;
+                        case 1:
+                            x = bossBounds.x + bossBounds.width - bounds.x;
+                            break;
+                        case 2:
+                            x = bossBounds.x - bounds.width - bounds.x;
+                            break;
+                        case 3:
+                            y = bossBounds.y + bossBounds.height - bounds.y;
+                            break;
+                    }
                 }
             }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 }

@@ -67,9 +67,9 @@ public class DeathState extends State {
         g.drawImage(background, 0, 0, screenWidth, screenHeight, null);
 
         // Textul principal "AI MURIT"
-        g.setFont(new Font("Arial", Font.BOLD, 60));
+        g.setFont(new Font("Times New Roman", Font.BOLD, 60));
         g.setColor(Color.RED);
-        String deathText = "AI MURIT";
+        String deathText = "GAME OVER";
 
         FontMetrics fm = g.getFontMetrics();
         int textWidth = fm.stringWidth(deathText);

@@ -23,13 +23,13 @@ public class QuestionBank {
      */
     public QuestionBank() {
         allInitialQuestions = new ArrayList<>();
-        allInitialQuestions.add(new Question("Care este capitala Frantei?", Arrays.asList("Paris")));
-        allInitialQuestions.add(new Question("Cate planete are sistemul solar?", Arrays.asList("8", "opt")));
-        allInitialQuestions.add(new Question("Ce animal face 'miau'?", Arrays.asList("pisica", "motan", "pisoi")));
-        allInitialQuestions.add(new Question("Care este capitala Romaniei?", Arrays.asList("Bucuresti")));
-        allInitialQuestions.add(new Question("Care este capitala Italiei?", Arrays.asList("Roma")));
-        allInitialQuestions.add(new Question("Ce merge si nu are picioare?", Arrays.asList("viata", "apa")));
-        allInitialQuestions.add(new Question("Cat face 2+2", Arrays.asList("4", "patru")));
+        allInitialQuestions.add(new Question("Ce este numai al tău, dar toată lumea îl folosește?", Arrays.asList("numele")));
+        allInitialQuestions.add(new Question("Ce roată nu se mișcă atunci când o mașină virează la dreapta?\n", Arrays.asList("roata de rezerva")));
+        allInitialQuestions.add(new Question("Cu cât scoți mai mult din ea, cu atât devine mai mare. Ce e?\n", Arrays.asList("groapa")));
+        allInitialQuestions.add(new Question("Care cer n-are stele?", Arrays.asList("cerul gurii")));
+        allInitialQuestions.add(new Question("ce trece prin perete și nu îl sparge?", Arrays.asList("gandul")));
+        allInitialQuestions.add(new Question("Ce merge și nu are picioare?", Arrays.asList("viata")));
+        allInitialQuestions.add(new Question("Ce are patru picioare, dar nu merge", Arrays.asList("scaunul","masa")));
 
         resetQuestions(); // Inițial, populează lista de întrebări disponibile
     }
@@ -61,6 +61,5 @@ public class QuestionBank {
     public void resetQuestions() {
         questions = new ArrayList<>(allInitialQuestions);
         Collections.shuffle(questions); // Amestecă-le, dacă vrei
-        System.out.println("QuestionBank has been reset. Total questions: " + questions.size());
     }
 }

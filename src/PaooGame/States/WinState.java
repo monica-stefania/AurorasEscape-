@@ -67,7 +67,7 @@ public class WinState extends State {
         g2d.drawImage(background, 0, 0, refLink.GetWidth(), refLink.GetHeight(), null);
 
         // Mesajul principal (cu transparență)
-        g2d.setFont(new Font("Arial", Font.BOLD, 60));
+        g2d.setFont(new Font("Times New Roman", Font.BOLD, 60));
         g2d.setColor(new Color(0, 255, 0, (int) alpha)); // Verde cu alpha
         String winText = "FELICITARI! AI CASTIGAT";
 

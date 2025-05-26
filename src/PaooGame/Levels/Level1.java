@@ -13,6 +13,10 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Clasa ce definește logica și comportamentul primului nivel din joc.
+ * Extinde clasa abstractă Level și implementează metodele specifice acestui nivel.
+ */
 public class Level1 extends Level{
     private List<Key> keys = new ArrayList<>();
     private String message = "";
@@ -21,16 +25,28 @@ public class Level1 extends Level{
     private OldWomanNPC baba;
     private SoldierNPC soldier;
 
+    /**
+     * Constructorul clasei Level1.
+     *
+     * @param refLinks Referință către obiectul global RefLinks.
+     */
     public Level1(RefLinks refLinks){
         super(refLinks);
         loadLevel();
     }
 
+    /**
+     * Coordonatele unde sunt plasate cheile în nivel.
+     */
     private static final int[][] KEY_POSITIONS = {
             {18, 2},  // Cheia 1
             {19, 18}, // Cheia 2
             {1, 18} // Cheia 3
     };
+
+    /**
+     * Încarcă harta nivelului și instanțiază obiectele statice (NPC-uri).
+     */
     @Override
     public void loadLevel(){
         // Aici se încarcă harta și se creează obiecte care nu depind de Hero/Boss
@@ -56,9 +72,11 @@ public class Level1 extends Level{
         }
     }
 
+    /**
+     * Inițializează elementele dependente de erou (chei, observatori, etc.) după ce eroul a fost creat.
+     */
     @Override
     public void postLoadInitialization() {
-        System.out.println("Level1: postLoadInitialization() called. Spawning keys and setting up NPC.");
         try {
             spawnKeys();
             if (this.baba != null) {
@@ -74,6 +92,11 @@ public class Level1 extends Level{
         }
     }
 
+    /**
+     * Verifică dacă nivelul este completat: toate cele 3 chei sunt colectate și jucătorul se află la ieșire.
+     *
+     * @return true dacă nivelul este complet, altfel false.
+     */
     @Override
     public boolean isCompleted() {
         int count = 0;
@@ -90,11 +113,19 @@ public class Level1 extends Level{
         return false;
     }
 
+    /**
+     * Returnează poziția de start a eroului în nivel.
+     *
+     * @return Coordonatele de start ale eroului.
+     */
     @Override
     public Point getHeroStartPosition(){
         return new Point(3* Tile.TILE_WIDTH, 3*Tile.TILE_HEIGHT);
     }
 
+    /**
+     * Populează harta cu chei la pozițiile specificate, dacă nu au fost deja colectate.
+     */
     private void spawnKeys() {
         keys.clear(); // Ștergem toate cheile existente
         // Curățăm și lista de chei din RefLinks înainte de a adăuga noi chei
@@ -112,6 +143,9 @@ public class Level1 extends Level{
         }
     }
 
+    /**
+     * Actualizează logica nivelului: NPC-uri, chei, mesaje informative.
+     */
     @Override
     public void Update() {
         super.Update(); // Actualizează harta
@@ -150,6 +184,11 @@ public class Level1 extends Level{
         }
     }
 
+    /**
+     * Desenează harta, NPC-urile, cheile și mesajele informative.
+     *
+     * @param g Obiectul grafic folosit pentru desenare.
+     */
     @Override
     public void Draw(Graphics g) {
         super.Draw(g); // Desenează harta
@@ -197,6 +236,9 @@ public class Level1 extends Level{
         }
     }
 
+    /**
+     * Curăță toate resursele și obiectele asociate nivelului pentru a pregăti tranziția la un alt nivel.
+     */
     @Override
     public void cleanUp() {
         keys.clear(); // Curățăm lista de chei a nivelului
@@ -209,6 +251,10 @@ public class Level1 extends Level{
             this.soldier = null;
         }
     }
+
+    /**
+     * Înregistrează observatorii pentru erou. De exemplu, soldatul observă eroul.
+     */
     private void registerEnemyObservers() {
         Hero hero = refLinks.GetHero();
         if (hero != null) {

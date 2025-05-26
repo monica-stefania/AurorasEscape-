@@ -1,13 +1,13 @@
 package PaooGame.States;
 
 import PaooGame.Effects.SoundPlayer;
-import PaooGame.Items.Key;
 import PaooGame.Items.Lock;
 import PaooGame.RefLinks;
 
 import java.awt.*;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.Collections;
 
 /**
  * Reprezintă starea jocului în care jucătorul trebuie să introducă o combinație numerică
@@ -21,13 +21,13 @@ public class CombinationState extends State {
     private boolean combinationFound = false; /* Indică dacă jucătorul a introdus combinația corectă */
     private boolean enterProcessed = false;  /* Flag pentru a evita procesarea dublă a tastei ENTER */
     private long startTime; /* Timpul la care a început starea */
-    private static final int timeLimitSeconds = 20; /* Timpul limită alocat pentru rezolvarea combinației (în secunde) */
-    private static final int penaltySeconds = 5;    /* Penalizarea de timp aplicată pentru o combinație greșită (în secunde) */
+    private static final int timeLimitSeconds = 35; /* Timpul limită alocat pentru rezolvarea combinației (în secunde) */
+    private static final int penaltySeconds = 3;    /* Penalizarea de timp aplicată pentru o combinație greșită (în secunde) */
     private boolean timeExpired = false; /* Indică dacă timpul a expirat */
     private boolean shouldExit = false; /* Indică dacă trebuie să se iasă din această stare */
     private boolean warningSoundPlayed = false;  /* Flag pentru a reda sunetul de avertizare o singură dată */
     private String message = "Introdu combinația (numai cifre):";  /* Mesaj informativ afișat pe ecran */
-
+    private boolean isShuffeled = false;
     /**
      * Constructor pentru starea CombinationState.
      *
@@ -49,10 +49,10 @@ public class CombinationState extends State {
      * Valoarea este un șir format prin concatenarea valorilor cheilor.
      */
     private void generateCorrectCombination() {
+
         correctCombination = collectedKeys.stream()
                 .map(String::valueOf)
                 .collect(Collectors.joining());
-        System.out.println("Combinația corectă (generată din RefLinks): " + correctCombination);
     }
 
     /**
@@ -110,7 +110,6 @@ public class CombinationState extends State {
         // Preia caracterul tastat de la utilizator
         char typed = refLink.GetKeyManager().getTypedCharacter();
         if (typed != 0) {
-            System.out.println("Received char: " + typed);
             if (typed == '\b' && currentInput.length() > 0) {
                 currentInput = currentInput.substring(0, currentInput.length() - 1);
             } else if (Character.isDigit(typed) && currentInput.length() < correctCombination.length()) {
@@ -148,11 +147,15 @@ public class CombinationState extends State {
 
         g.setFont(new Font("Arial", Font.PLAIN, 20));
         g.drawString(message, rectX + textOffsetX, rectY + textOffsetY + 40);
-
+        if(!isShuffeled) {
+            Collections.shuffle(collectedKeys);
+            isShuffeled = true;
+        }
         String collectedKeyValuesStr = collectedKeys.stream()
                 .filter(value -> value != -1)
                 .map(String::valueOf)
                 .collect(Collectors.joining(" "));
+        // Amestecă ordinea elementelor din lista de chei colectate
         g.drawString("Chei colectate: " + collectedKeyValuesStr, rectX + textOffsetX, rectY + textOffsetY + 80);
 
         g.setFont(new Font("Arial", Font.BOLD, 22));

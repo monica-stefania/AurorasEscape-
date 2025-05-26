@@ -2,8 +2,12 @@ package PaooGame.Items;
 
 import PaooGame.Enemy.IEnemyObserver;
 import PaooGame.Graphics.Assets;
+import PaooGame.Levels.Level1;
+import PaooGame.Levels.Level3;
+import PaooGame.Levels.LevelManager;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
+
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -67,15 +71,13 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         if (distance < 48) {
             long now = System.currentTimeMillis();
             if (now - lastHitTime >= hitCooldown) {
-                hero.setLife(hero.getLife() - 20);
-                System.out.println("Soldatul a atins eroul! Viață rămasă: " + hero.getLife());
+                hero.setLife(hero.getLife() - 15);
                 lastHitTime = now;
             }
         } else if (distance < 100) {
             long now = System.currentTimeMillis();
             if (now - lastHitTime >= hitCooldown) {
-                hero.setLife(hero.getLife() - 10);
-                System.out.println("Soldatul a atins eroul! Viață rămasă: " + hero.getLife());
+                hero.setLife(hero.getLife() - 5);
                 lastHitTime = now;
             }
             startChasing();
@@ -105,7 +107,11 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         if (!isChasing) {
             moveTimer += 0.05f;
             if (moveTimer >= changeDirectionTime) {
-                setRandomDirection();
+                if (refLink.GetLevelManager().getCurrentLevel() instanceof Level1) {
+                    setOXDirection();
+                }
+                else
+                    setRandomDirection();
                 moveTimer = 0;
             }
         } else {
@@ -131,6 +137,15 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         else if (xMove > 0) direction = 2;
         else if (yMove < 0) direction = 3;
         else if (yMove > 0) direction = 0;
+    }
+
+    private void setOXDirection() {
+        // Setează mișcarea pe X
+        yMove = 0;
+        xMove = (random.nextFloat() * 2 - 1) * speed * 3; // valori între -1 și 1
+
+        if (xMove < 0) direction = 1;  // left
+        else if (xMove > 0) direction = 2;  // right
     }
 
     /**
@@ -183,7 +198,11 @@ public class SoldierNPC extends Character implements IEnemyObserver {
             x = newX;
             y = newY;
         } else {
-            setRandomDirection();
+            if (refLink.GetLevelManager().getCurrentLevel() instanceof Level1) {
+                setOXDirection();
+            }
+            else
+                setRandomDirection();
             moveTimer = 0;
         }
     }

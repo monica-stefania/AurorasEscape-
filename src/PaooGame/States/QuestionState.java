@@ -70,6 +70,7 @@ public class QuestionState extends State {
         if (!shouldExit && elapsedSeconds >= timeLimitSeconds) {
             timeExpired = true;
             shouldExit = true;
+            refLink.GetHero().setLife(refLink.GetHero().getLife()-10);
             SoundPlayer.stopSound("res/sounds/ticking.wav");
             State.SetState(GetPreviousState());
             return;
