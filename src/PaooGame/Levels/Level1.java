@@ -27,9 +27,9 @@ public class Level1 extends Level{
     }
 
     private static final int[][] KEY_POSITIONS = {
-            {5, 3},  // Cheia 1
-            {15, 8}, // Cheia 2
-            {10, 15} // Cheia 3
+            {18, 2},  // Cheia 1
+            {19, 18}, // Cheia 2
+            {1, 18} // Cheia 3
     };
     @Override
     public void loadLevel(){
