@@ -9,38 +9,56 @@ import java.awt.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Reprezintă starea jocului în care jucătorul trebuie să introducă o combinație numerică
+ * corectă formată din valorile cheilor colectate pentru a debloca un lacăt.
+ */
 public class CombinationState extends State {
-    private final List<Integer> collectedKeys;
-    private Lock lock;
-    private String currentInput = "";
-    private String correctCombination = "";
-    private boolean combinationFound = false;
-    private boolean enterProcessed = false;
-    private long startTime;
-    private static final int timeLimitSeconds = 20; // exemplu: 20 de secunde
-    private static final int penaltySeconds = 5;    // penalizare la răspuns greșit
-    private boolean timeExpired = false;
-    private boolean shouldExit = false;
-    private boolean warningSoundPlayed = false;
-    private String message = "Introdu combinația (numai cifre):";
+    private final List<Integer> collectedKeys;  /* Lista valorilor cheilor colectate */
+    private Lock lock; /* Lacătul care urmează să fie deblocat */
+    private String currentInput = ""; /* Textul introdus de jucător */
+    private String correctCombination = ""; /* Combinația corectă formată din valorile cheilor colectate */
+    private boolean combinationFound = false; /* Indică dacă jucătorul a introdus combinația corectă */
+    private boolean enterProcessed = false;  /* Flag pentru a evita procesarea dublă a tastei ENTER */
+    private long startTime; /* Timpul la care a început starea */
+    private static final int timeLimitSeconds = 20; /* Timpul limită alocat pentru rezolvarea combinației (în secunde) */
+    private static final int penaltySeconds = 5;    /* Penalizarea de timp aplicată pentru o combinație greșită (în secunde) */
+    private boolean timeExpired = false; /* Indică dacă timpul a expirat */
+    private boolean shouldExit = false; /* Indică dacă trebuie să se iasă din această stare */
+    private boolean warningSoundPlayed = false;  /* Flag pentru a reda sunetul de avertizare o singură dată */
+    private String message = "Introdu combinația (numai cifre):";  /* Mesaj informativ afișat pe ecran */
 
+    /**
+     * Constructor pentru starea CombinationState.
+     *
+     * @param refLinks Obiectul de referință principal al jocului.
+     * @param lock     Lacătul ce trebuie deblocat.
+     */
     public CombinationState(RefLinks refLinks, Lock lock) {
         super(refLinks);
         this.collectedKeys = refLinks.getCollectedKeyValues();
         this.startTime = System.currentTimeMillis();
         this.lock = lock;
-        generateCorrectCombination(); // Generăm combinația corectă la inițializare
-        refLink.GetKeyManager().resetTypedCharacter(); // Resetăm buffer-ul tastaturii
+        generateCorrectCombination();
+        refLink.GetKeyManager().resetTypedCharacter();
         currentInput = "";
     }
 
+    /**
+     * Generează combinația corectă pe baza valorilor cheilor colectate.
+     * Valoarea este un șir format prin concatenarea valorilor cheilor.
+     */
     private void generateCorrectCombination() {
-        // Combinăm valorile din collectedKeyValues pentru a forma șirul combinației
         correctCombination = collectedKeys.stream()
-                .map(String::valueOf) // Convertim fiecare Integer la String
-                .collect(Collectors.joining()); // Unim string-urile fără separator
+                .map(String::valueOf)
+                .collect(Collectors.joining());
         System.out.println("Combinația corectă (generată din RefLinks): " + correctCombination);
     }
+
+    /**
+     * Actualizează logica stării, verificând timpul, inputul tastat și validarea combinației.
+     * Aplica penalizări sau efecte în funcție de acțiunile jucătorului.
+     */
     @Override
     public void Update() {
         long currentTime = System.currentTimeMillis();
@@ -48,13 +66,13 @@ public class CombinationState extends State {
 
         int remaining = Math.max(0, timeLimitSeconds - elapsedSeconds);
 
-        // PLAY TICKING
+        // Redă sunetul de avertizare dacă mai sunt sub 5 secunde
         if (remaining <= 5 && remaining > 0 && !warningSoundPlayed) {
             SoundPlayer.playSound("res/sounds/ticking.wav");
             warningSoundPlayed = true;
         }
 
-        // TIME EXPIRED
+        // Dacă timpul a expirat
         if (!shouldExit && elapsedSeconds >= timeLimitSeconds) {
             timeExpired = true;
             shouldExit = true;
@@ -65,12 +83,11 @@ public class CombinationState extends State {
             return;
         }
 
-        // NU MAI PROCESA DACĂ E TERMINAT
         if (combinationFound || timeExpired) {
             return;
         }
 
-        // ENTER PRESSED
+        // Verifică dacă ENTER a fost apăsat
         if (refLink.GetKeyManager().enter && !enterProcessed) {
             enterProcessed = true;
             if (currentInput.equals(correctCombination)) {
@@ -90,7 +107,7 @@ public class CombinationState extends State {
             enterProcessed = false;
         }
 
-        // INPUT TASTAT
+        // Preia caracterul tastat de la utilizator
         char typed = refLink.GetKeyManager().getTypedCharacter();
         if (typed != 0) {
             System.out.println("Received char: " + typed);
@@ -102,7 +119,12 @@ public class CombinationState extends State {
         }
     }
 
-
+    /**
+     * Desenează interfața grafică a stării pe ecran:
+     * mesajele, inputul utilizatorului, timpul rămas și bara de timp.
+     *
+     * @param g Contextul grafic în care se desenează.
+     */
     @Override
     public void Draw(Graphics g) {
         int windowWidth = refLink.GetWidth();
@@ -113,9 +135,9 @@ public class CombinationState extends State {
         int rectX = (windowWidth - rectWidth) / 2;
         int rectY = (windowHeight - rectHeight) / 2;
 
-        g.setColor(new Color(0, 0, 0, 200)); // Fundal negru transparent
+        g.setColor(new Color(0, 0, 0, 200));
         g.fillRoundRect(rectX, rectY, rectWidth, rectHeight, 30, 30);
-        g.setColor(Color.WHITE); // Bordură
+        g.setColor(Color.WHITE);
         g.drawRoundRect(rectX, rectY, rectWidth, rectHeight, 30, 30);
 
         int textOffsetX = 20;
@@ -127,9 +149,8 @@ public class CombinationState extends State {
         g.setFont(new Font("Arial", Font.PLAIN, 20));
         g.drawString(message, rectX + textOffsetX, rectY + textOffsetY + 40);
 
-        // Afișăm valorile cheilor colectate direct din collectedKeyValues
         String collectedKeyValuesStr = collectedKeys.stream()
-                .filter(value -> value != -1) // Filtram doar cheile colectate (unde valoarea nu e -1)
+                .filter(value -> value != -1)
                 .map(String::valueOf)
                 .collect(Collectors.joining(" "));
         g.drawString("Chei colectate: " + collectedKeyValuesStr, rectX + textOffsetX, rectY + textOffsetY + 80);
@@ -139,6 +160,7 @@ public class CombinationState extends State {
 
         g.setFont(new Font("Arial", Font.ITALIC, 18));
         g.drawString("Apasă ENTER pentru a verifica.", rectX + textOffsetX, rectY + textOffsetY + 160);
+
         int elapsedSeconds = (int) ((System.currentTimeMillis() - startTime) / 1000);
         int remaining = Math.max(0, timeLimitSeconds - elapsedSeconds);
 
@@ -146,7 +168,6 @@ public class CombinationState extends State {
         g.setColor(Color.YELLOW);
         g.drawString("Timp rămas: " + remaining + "s", rectX + textOffsetX, rectY + textOffsetY + 200);
 
-        // Bară de timp
         int barWidth = 500;
         int timeBar = (int) (((double) remaining / timeLimitSeconds) * barWidth);
         g.setColor(Color.GRAY);

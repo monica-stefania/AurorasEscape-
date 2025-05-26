@@ -8,12 +8,25 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.sql.SQLOutput;
 
+/**
+ * Clasa StaticNPC reprezintă un personaj NPC care stă pe loc
+ * și interacționează cu jucătorul afișând mesaje de dialog atunci când acesta se apropie.
+ * NPC-ul se uită automat spre jucător când este în apropiere.
+ */
 public class StaticNPC extends Character {
-    private String[] dialogues;
-    private int currentDialogue;
-    protected boolean isShowingMessage;
-    protected float detectionRange = 48.0f;
+    private String[] dialogues; // Lista de replici ale NPC-ului
+    private int currentDialogue; // Indexul curent al replicii afișate
+    protected boolean isShowingMessage; // Indică dacă NPC-ul afișează un mesaj
+    protected float detectionRange = 48.0f; // Raza în care detectează jucătorul
 
+    /**
+     * Constructor pentru NPC-ul static.
+     *
+     * @param refLink   Referință către obiectul principal al jocului (contextul).
+     * @param x         Coordonata X a poziției NPC-ului în lume.
+     * @param y         Coordonata Y a poziției NPC-ului în lume.
+     * @param dialogues Lista de replici afișate de NPC la interacțiune.
+     */
     public StaticNPC(RefLinks refLink, float x, float y, String[] dialogues) {
         super(refLink, x, y, Tile.TILE_WIDTH, Tile.TILE_HEIGHT);
         this.dialogues = dialogues;
@@ -24,13 +37,18 @@ public class StaticNPC extends Character {
         normalBounds.width = 32;
         normalBounds.height = 32;
         bounds = normalBounds;
-        direction = 0;
+
+        // Setări implicite pentru animație
+        direction = 0;         // 0 = jos
         animationIndex = 0;
     }
 
+    /**
+     * Actualizează starea NPC-ului în fiecare cadru.
+     * Verifică dacă jucătorul este în apropiere și inițiază dialogul dacă este cazul.
+     */
     @Override
     public void Update() {
-        //verific distanta fata de erou
         Hero hero = refLink.GetHero();
         float dx = x - hero.GetX();
         float dy = y - hero.GetY();
@@ -38,38 +56,48 @@ public class StaticNPC extends Character {
 
         if (distance < detectionRange) {
             if (!isShowingMessage) {
-                interact();
+                interact(); // Afișează următorul mesaj
             }
             isShowingMessage = true;
-            updateDirectionToHero();
+            updateDirectionToHero(); // Întoarce NPC-ul către jucător
         } else {
-            if (isShowingMessage)
-                isShowingMessage = false;
+            isShowingMessage = false;
         }
-        //System.out.println("NPC: "+GetX()+"x"+GetY());
     }
 
+    /**
+     * Desenează NPC-ul pe ecran și, dacă este cazul, balonul de dialog.
+     *
+     * @param g Obiectul Graphics folosit pentru desenare.
+     */
     @Override
     public void Draw(Graphics g) {
+        // Desenează sprite-ul curent
         g.drawImage(animations[direction][animationIndex],
                 (int) (x - refLink.GetCamera().getxOffset()),
                 (int) (y - refLink.GetCamera().getyOffset()),
                 width, height, null);
+
+        // Desenează balonul de dialog dacă e cazul
         if (isShowingMessage) {
             drawSpeechBubble(g);
         }
-        g.setColor(Color.RED);
-        Rectangle keyBounds = getBounds();
-        g.drawRect((int)(keyBounds.x - refLink.GetCamera().getxOffset()),
-                (int)(keyBounds.y - refLink.GetCamera().getyOffset()),
-                keyBounds.width, keyBounds.height);
+
     }
 
+    /**
+     * Comută la următorul mesaj de dialog din listă.
+     */
     public void interact() {
         isShowingMessage = true;
         currentDialogue = (currentDialogue + 1) % dialogues.length;
     }
 
+    /**
+     * Desenează un balon de vorbire deasupra capului NPC-ului cu mesajul curent.
+     *
+     * @param g Obiectul Graphics folosit pentru desenare.
+     */
     private void drawSpeechBubble(Graphics g) {
         String message = dialogues[currentDialogue]; //ia textul curent din lista de dialoguri
         FontMetrics fm = g.getFontMetrics();
@@ -98,23 +126,34 @@ public class StaticNPC extends Character {
         g.drawString(message, textX, textY);
     }
 
+    /**
+     * Suprascrie metoda Move pentru că NPC-ul static nu se mișcă.
+     */
     @Override
     public void Move() {
         // NPC-ul static nu se mișcă
     }
 
+    /**
+     * Actualizează direcția în care se uită NPC-ul, în funcție de poziția jucătorului.
+     */
     public void updateDirectionToHero() {
         Hero hero = refLink.GetHero();
         float dx = hero.GetX() - x;
         float dy = hero.GetY() - y;
 
         if (Math.abs(dx) > Math.abs(dy)) {
-            direction = (dx > 0) ? 1 : 2; // Right : Left
+            direction = (dx > 0) ? 1 : 2; // Dreapta : Stânga
         } else {
-            direction = (dy > 0) ? 0 : 3; // Down : Up
+            direction = (dy > 0) ? 0 : 3; // Jos : Sus
         }
     }
 
+    /**
+     * Returnează dreptunghiul de coliziune pentru NPC.
+     *
+     * @return Obiect Rectangle ce definește zona de coliziune.
+     */
     @Override
     public Rectangle getBounds() {
         return new Rectangle((int) x + bounds.x, (int) y + bounds.y, bounds.width, bounds.height);

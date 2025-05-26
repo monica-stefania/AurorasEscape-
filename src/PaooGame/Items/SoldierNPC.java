@@ -10,32 +10,40 @@ import java.awt.image.BufferedImage;
 import java.util.Random;
 import java.util.List;
 
+/**
+ * Reprezintă un NPC de tip soldat care patrulează aleator și urmărește eroul când este detectat.
+ * Implementare a pattern-ului Observer pentru a primi update-uri de la erou.
+ */
 public class SoldierNPC extends Character implements IEnemyObserver {
-    private Random random;
-    private float moveTimer;
-    private float changeDirectionTime;
+    private Random random; /* Generator de numere aleatoare pentru direcții. */
+    private float moveTimer;     /* Timer pentru controlul schimbării direcției. */
+    private float changeDirectionTime; /* Timpul după care se schimbă direcția aleator. */
+    private boolean isChasing = false; /* Indică dacă soldatul urmărește eroul. */
+    private float chaseTimer = 0.0f; /* Indică timpul de urmărire */
+    private float maxChaseTime = 5.0f; /* urmărire timp de 5 secunde */
+    private long lastHitTime = 0; /* Timpul ultimei lovituri aplicate eroului. */
+    private final int hitCooldown = 1000; /* Asteptarea dintre două atacuri (în milisecunde). */
 
-    private boolean isChasing = false;
-    private float chaseTimer = 0.0f;
-    private float maxChaseTime = 5.0f; // urmărire timp de 5 secunde
-
-    private long lastHitTime = 0;
-    private final int hitCooldown = 1000;
-
+    /**
+     * Constructorul clasei SoldierNPC.
+     *
+     * @param refLink Referință către obiectul global RefLinks
+     * @param x       Coordonata X inițială
+     * @param y       Coordonata Y inițială
+     */
     public SoldierNPC(RefLinks refLink, float x, float y) {
         super(refLink, x, y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
 
         speed = 1.0f;
         random = new Random();
         moveTimer = 0;
-        changeDirectionTime = 2.0f; // schimba directia la fiecare 2 secunde
+        changeDirectionTime = 2.0f;
 
         normalBounds.x = 8;
         normalBounds.y = 2;
         normalBounds.width = 38;
         normalBounds.height = 42;
         bounds = normalBounds;
-        //setRandomDirection();
 
         BufferedImage[][] soldierAssets = new BufferedImage[4][4];
         soldierAssets[0] = new BufferedImage[]{Assets.soldierFront1, Assets.soldierFront2, Assets.soldierFront3, Assets.soldierFront4};
@@ -47,23 +55,26 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         //refLink.GetHero().registerObserver(this);
     }
 
+    /**
+     * Actualizează comportamentul soldatului în funcție de distanța față de erou.
+     *
+     * @param hero Referința către eroul principal
+     */
     @Override
     public void Update(Hero hero) {
         float distance = calculateDistanceToHero(hero);
-        if (distance < 48) { // Raza de atac (ajustează dacă e necesar)
+
+        if (distance < 48) {
             long now = System.currentTimeMillis();
             if (now - lastHitTime >= hitCooldown) {
-                hero.setLife(hero.getLife() - 20); // Aplică daune eroului
+                hero.setLife(hero.getLife() - 20);
                 System.out.println("Soldatul a atins eroul! Viață rămasă: " + hero.getLife());
                 lastHitTime = now;
             }
-            //startChasing(); // Continuă urmărirea chiar dacă atacă
-            //chaseHero();
-        }
-        else if (distance < 100) {
+        } else if (distance < 100) {
             long now = System.currentTimeMillis();
             if (now - lastHitTime >= hitCooldown) {
-                hero.setLife(hero.getLife() - 10); // Aplică daune eroului
+                hero.setLife(hero.getLife() - 10);
                 System.out.println("Soldatul a atins eroul! Viață rămasă: " + hero.getLife());
                 lastHitTime = now;
             }
@@ -74,12 +85,21 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         }
     }
 
+    /**
+     * Calculează distanța dintre soldat și erou.
+     *
+     * @param hero Referința către erou
+     * @return Distanța în pixeli
+     */
     private float calculateDistanceToHero(Hero hero) {
         float dx = hero.GetX() - x;
         float dy = hero.GetY() - y;
         return (float) Math.sqrt(dx * dx + dy * dy);
     }
 
+    /**
+     * Actualizează comportamentul NPC-ului în funcție de poziția și starea eroului.
+     */
     @Override
     public void Update() {
         if (!isChasing) {
@@ -100,52 +120,51 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         Move();
     }
 
+    /**
+     * Alege o direcție aleatorie pentru patrulare.
+     */
     private void setRandomDirection() {
-        // genereaza directii aleatoare intre -1 si 1
         xMove = (random.nextFloat() * 2 - 1) * speed;
         yMove = (random.nextFloat() * 2 - 1) * speed;
 
-        // Actualizează direcția pentru animații
-        if (xMove < 0) direction = 1;      // Left
-        else if (xMove > 0) direction = 2;  // Right
-        else if (yMove < 0) direction = 3;  // Up
-        else if (yMove > 0) direction = 0;  // Down
-
+        if (xMove < 0) direction = 1;
+        else if (xMove > 0) direction = 2;
+        else if (yMove < 0) direction = 3;
+        else if (yMove > 0) direction = 0;
     }
 
+    /**
+     * Desenează soldatul pe ecran.
+     *
+     * @param g Obiectul Graphics pentru desen
+     */
     @Override
     public void Draw(Graphics g) {
-        g.drawImage(animations[direction][animationIndex], (int) (x - refLink.GetCamera().getxOffset()), (int) (y - refLink.GetCamera().getyOffset()), width, height, null);
+        g.drawImage(animations[direction][animationIndex],
+                (int) (x - refLink.GetCamera().getxOffset()),
+                (int) (y - refLink.GetCamera().getyOffset()),
+                width, height, null);
 
-        // Desenează bounds-ul pentru debug
-        g.setColor(Color.RED);
-        g.drawRect(
-                (int)(x + bounds.x - refLink.GetCamera().getxOffset()),
-                (int)(y + bounds.y - refLink.GetCamera().getyOffset()),
-                bounds.width,
-                bounds.height
-        );
-
-        // Afișează direcția curentă
-        g.setColor(Color.WHITE);
-        g.drawString("Dir: " + direction,
-                (int)(x - refLink.GetCamera().getxOffset()),
-                (int)(y - refLink.GetCamera().getyOffset() - 10));
     }
 
-
-   @Override
+    /**
+     * Returnează limita de coliziune a soldatului.
+     *
+     * @return Obiect Rectangle care reprezintă zona de coliziune
+     */
+    @Override
     public Rectangle getBounds() {
         return new Rectangle((int) x + bounds.x, (int) y + bounds.y, bounds.width, bounds.height);
     }
 
+    /**
+     * Mută soldatul, verificând coliziunile.
+     */
     @Override
     public void Move() {
-        // Propune noile poziții
         float newX = x + xMove;
         float newY = y + yMove;
 
-        // Creează un "bounding box" pentru a verifica coliziunea la poziția propusă
         Rectangle futureBounds = new Rectangle(
                 (int) (newX + bounds.x),
                 (int) (newY + bounds.y),
@@ -156,13 +175,11 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         Rectangle heroBounds = refLink.GetHero().getBounds();
         boolean collidesWithHero = futureBounds.intersects(heroBounds);
 
-        // Dacă nu există coliziune, aplică mișcarea
         if (!refLink.GetMap().checkCollision(futureBounds) &&
                 !checkCollisionWithOtherNPCs(futureBounds)) {
             x = newX;
             y = newY;
         } else if (collidesWithHero) {
-            // Dacă se ciocnește DOAR cu eroul, continuă urmărirea
             x = newX;
             y = newY;
         } else {
@@ -171,6 +188,12 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         }
     }
 
+    /**
+     * Verifică dacă există coliziuni cu alți soldați NPC.
+     *
+     * @param futureBounds Limita propusă de coliziune
+     * @return true dacă există coliziune, false altfel
+     */
     private boolean checkCollisionWithOtherNPCs(Rectangle futureBounds) {
         List<SoldierNPC> soldiers = refLink.GetSoldiers();
         if (soldiers == null) return false;
@@ -187,10 +210,17 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         return false;
     }
 
+    /**
+     * Inițiază urmărirea eroului.
+     */
     public void startChasing() {
         isChasing = true;
         chaseTimer = 0;
     }
+
+    /**
+     * Mișcă soldatul în direcția eroului.
+     */
     private void chaseHero() {
         float heroX = refLink.GetHero().GetX();
         float heroY = refLink.GetHero().GetY();
@@ -198,27 +228,29 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         float dx = heroX - x;
         float dy = heroY - y;
 
-        float length = (float)Math.sqrt(dx * dx + dy * dy);
+        float length = (float) Math.sqrt(dx * dx + dy * dy);
 
         if (length != 0) {
             xMove = (dx / length) * speed;
             yMove = (dy / length) * speed;
         }
 
-        // Actualizează direcția pentru animații
         if (Math.abs(dx) > Math.abs(dy)) {
-            direction = (xMove < 0) ? 1 : 2; // stânga/dreapta
+            direction = (xMove < 0) ? 1 : 2;
         } else {
-            direction = (yMove < 0) ? 3 : 0; // sus/jos
+            direction = (yMove < 0) ? 3 : 0;
         }
     }
+
+    /**
+     * Oprește soldatul și elimină legătura cu eroul.
+     */
     public void cleanUp() {
         if (refLink.GetHero() != null) {
             refLink.GetHero().removeObserver(this);
         }
         this.isChasing = false;
-        this.xMove = 0; // Oprește mișcarea
+        this.xMove = 0;
         this.yMove = 0;
     }
-
 }

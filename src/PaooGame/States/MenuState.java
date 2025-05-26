@@ -6,22 +6,20 @@ import PaooGame.DataBase.database;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-/*! \class public class MenuState extends State
-    \brief Implementeaza notiunea de menu pentru joc.
+
+/**
+ * Clasa MenuState reprezintă starea meniului principal din joc.
+ * Oferă jucătorului opțiuni de a începe un joc nou, a încărca un joc salvat sau de a ieși din aplicație.
  */
 public class MenuState extends State
 {
-    private BufferedImage background = ImageLoader.LoadImage("/textures/CastleBackground.png");
-
-    private Font titleFont;
-    private Font optionFont;
-
-
-    private int currentSelection = 0;
-    private String[] options = { "New Game", "Load Game", "Exit" };
-
-    private long lastKeyPressTime = 0; //intarzieri miscare prin meniu
-    private final long keyCooldown = 250; //intarzieri miscare prin meniu
+    private BufferedImage background = ImageLoader.LoadImage("/textures/CastleBackground.png"); /* Fundalul grafic al meniului */
+    private Font titleFont; /* Font pentru titlul jocului */
+    private Font optionFont; /* Font pentru opțiunile meniului */
+    private int currentSelection = 0; /* Indexul opțiunii curente selectate */
+    private String[] options = { "New Game", "Load Game", "Exit" }; /* Lista de opțiuni din meniu */
+    private long lastKeyPressTime = 0; /* Timpul ultimei apăsări de tastă pentru controlul selecției */
+    private final long keyCooldown = 250; /* Timpul de întârziere (cooldown) între apăsările de taste */
 
     /*! \fn public MenuState(RefLinks refLink)
         \brief Constructorul de initializare al clasei.
@@ -65,6 +63,16 @@ public class MenuState extends State
         }
     }
 
+    /**
+     * Execută acțiunea asociată cu opțiunea selectată:
+     * <ul>
+     *     <li>0 - New Game: pornește joc nou și salvează progresul inițial.</li>
+     *     <li>1 - Load Game: încarcă ultima salvare sau pornește joc nou dacă nu există salvare.</li>
+     *     <li>2 - Exit: închide aplicația.</li>
+     * </ul>
+     *
+     * @param option Indexul opțiunii selectate din meniu.
+     */
     public void ExecuteOption(int optiune)
     {
         switch (optiune)
@@ -89,7 +97,11 @@ public class MenuState extends State
         }
     }
 
-
+    /**
+     * Desenează meniul pe ecran, inclusiv titlul și opțiunile, evidențiind selecția curentă.
+     *
+     * @param g Contextul grafic pentru desenare.
+     */
     @Override
     public void Draw(Graphics g)
     {
