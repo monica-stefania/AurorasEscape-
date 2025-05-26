@@ -119,5 +119,10 @@ public class StaticNPC extends Character {
     public Rectangle getBounds() {
         return new Rectangle((int) x + bounds.x, (int) y + bounds.y, bounds.width, bounds.height);
     }
+    public void cleanUp() {
+        dialogues = null;        // Eliberează referința la array-ul de dialoguri
+        isShowingMessage = false;
+        currentDialogue = 0;
+    }
 
 }

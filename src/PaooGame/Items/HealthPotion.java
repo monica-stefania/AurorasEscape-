@@ -18,7 +18,7 @@ public class HealthPotion extends Item{
         this.healthAmount = (Math.random() > 0.5) ? 10 : 20;  // Aleatoriu, elixiruri cu 10 sau 20 de viață
         potion = Assets.healthPotion;
         //Setam bounds-ul pentru coliziune
-        this.normalBounds = new Rectangle(12, 12, width - 24, height - 24);
+        this.normalBounds = new Rectangle(8, 8, width - 8, height - 8);
         this.bounds = new Rectangle(
                 (int) x + normalBounds.x,
                 (int) y + normalBounds.y,

@@ -1,12 +1,6 @@
 package PaooGame;
 
-import PaooGame.Items.AttackNPC;
-import PaooGame.Items.Hero;
-import PaooGame.Items.Boss;
-import PaooGame.Items.Key;
-import PaooGame.Items.SoldierNPC;
-import PaooGame.Items.HoriaNPC;
-import PaooGame.Items.OldWomanNPC;
+import PaooGame.Items.*;
 import PaooGame.Levels.Level;
 import PaooGame.Levels.Level1;
 import PaooGame.Levels.LevelManager;
@@ -41,6 +35,7 @@ public class RefLinks {
     private LoadGame loadGame;
     private QuestionBank questionBank; // Adaugă QuestionBank aici
     private List<Integer> collectedKeyValues; // Adaugă lista de valori ale cheilor colectate
+    private Lock lock;
 
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.
@@ -320,4 +315,10 @@ public class RefLinks {
         this.baba = baba;
     }
 
+    public Lock GetLock(){
+        return lock;
+    }
+    public void SetLock(Lock lock) {
+        this.lock = lock;
+    }
 }

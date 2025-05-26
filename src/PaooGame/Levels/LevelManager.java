@@ -2,15 +2,16 @@ package PaooGame.Levels;
 
 import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
-import PaooGame.States.MenuState;
+import PaooGame.States.MenuState; // Import pentru fallback la meniu
 import PaooGame.States.State;
 import PaooGame.States.WinState;
 import PaooGame.Tiles.TileManager;
 
-import javax.swing.*;
 import java.awt.*;
-import java.util.ArrayList;
 
+/*! \class public class LevelManager
+    \brief Gestioneaza incarcarea, actualizarea si desenarea nivelurilor jocului.
+ */
 public class LevelManager {
     private Level currentLevel;
     private RefLinks refLinks;
@@ -18,60 +19,70 @@ public class LevelManager {
 
     private static final int maxLevels = 3;
 
-    public LevelManager(RefLinks refLinks, int startingLevel , boolean resetPosition){
+    /*! \fn public LevelManager(RefLinks refLinks, int startingLevel)
+        \brief Constructorul de initializare al LevelManager.
+
+        \param refLinks O referinta catre obiectul shortcut.
+        \param startingLevel Numarul nivelului cu care managerul ar trebui sa inceapa.
+     */
+    public LevelManager(RefLinks refLinks, int startingLevel){
         this.refLinks = refLinks;
         this.currentLevelNumber = startingLevel;
-        loadLevel(startingLevel, resetPosition);
+        loadLevel(startingLevel);
     }
 
-
-    public void loadLevel(int levelNumber, boolean resetPosition){
-        System.out.println("=== loadLevel() apelat în LevelManager ===");
-        if (currentLevel != null)
+    /*! \fn public void loadLevel(int levelNumber)
+        \brief Incarca un nivel specificat de numar.
+     */
+    public void loadLevel(int levelNumber){
+        System.out.println("=== loadLevel() apelat în LevelManager pentru nivelul " + levelNumber + " ===");
+        if (currentLevel != null) {
             currentLevel.cleanUp(); // Curăță resursele nivelului anterior
-        if(refLinks.GetHero() != null)
-            refLinks.GetHero().clearObservers();
-        Assets.InitLevelTiles(levelNumber);
-        TileManager.Init(levelNumber);
-
-        switch (levelNumber){
-            case 1:
-                currentLevel = new Level1(refLinks);
-                //((Level1) currentLevel).resetKeys();
-                break;
-            case 2:
-                currentLevel = new Level2(refLinks);
-                break;
-            case 3:
-                currentLevel = new Level3(refLinks);
-                break;
-            default:
-                throw new IllegalArgumentException("Nivel invalid: " + levelNumber);
         }
 
+        // Inițializări legate de Tile-uri și Assets pentru noul nivel
+        try {
+            Assets.InitLevelTiles(levelNumber);
+            TileManager.Init(levelNumber);
+        } catch (Exception e) {
+            System.err.println("Eroare la inițializarea asset-urilor/tile-urilor pentru nivelul " + levelNumber + ": " + e.getMessage());
+            e.printStackTrace();
+            // Poți alege să faci un fallback sau să oprești jocul aici
+            State.SetState(new MenuState(refLinks)); // Exemplu: revino la meniu
+            return;
+        }
 
+        // AICI ESTE SCHIMBAREA CHEIE: Utilizăm LevelFactory pentru a crea nivelul
+        this.currentLevel = LevelFactory.createLevel(levelNumber, refLinks);
+
+        if (currentLevel == null) {
+            System.err.println("Eroare critică: LevelFactory nu a putut crea nivelul " + levelNumber + ". Jocul nu poate continua.");
+            State.SetState(new MenuState(refLinks)); // Ex: revino la meniu
+            return;
+        }
         currentLevelNumber = levelNumber;
-
-        // Centrare camera doar daca avem erou
-        if (refLinks.GetHero() != null && resetPosition) {
-            Point startPos = currentLevel.getHeroStartPosition();
-            refLinks.GetHero().SetX(startPos.x);
-            refLinks.GetHero().SetY(startPos.y);
-            refLinks.GetCamera().centerOnEntity(refLinks.GetHero());
-        }
-//        System.out.println("Încărcat nivel " + levelNumber +
-//                " cu dimensiuni: " +
-//                currentLevel.getCurrentMap().GetWidth() + "x" +
-//                currentLevel.getCurrentMap().GetHeight());
-
+        System.out.println("Încărcat nivel " + levelNumber +
+                " cu dimensiuni: " +
+                currentLevel.getCurrentMap().GetWidth() + "x" +
+                currentLevel.getCurrentMap().GetHeight());
     }
-    public void update() {
-        currentLevel.update();
-        //verific daca nivelul este completat
-        if(currentLevel.isCompleted()){
-            goToNextLevel();
+
+    /*! \fn public void update()
+        \brief Actualizeaza starea nivelului curent.
+     */
+    public void Update() {
+        if (currentLevel != null) {
+            currentLevel.Update();
+            // Verifică dacă nivelul este completat
+            if(currentLevel.isCompleted()){
+                goToNextLevel();
+            }
         }
     }
+
+    /*! \fn public void goToNextLevel()
+        \brief Tranzitioneaza la urmatorul nivel sau la starea de victorie daca toate nivelurile sunt completate.
+     */
     public void goToNextLevel(){
         if(currentLevelNumber >= maxLevels)
         {
@@ -79,14 +90,41 @@ public class LevelManager {
             return;
         }
         currentLevelNumber++;
-        loadLevel(currentLevelNumber, true);
+        loadLevel(currentLevelNumber); // Apelăm loadLevel fără resetPosition
+
+        // După ce noul nivel este încărcat, acum putem repoziționa eroul și centra camera.
+        // Asigură-te că GetHero() nu este null.
+        if (refLinks.GetHero() != null) {
+            Point startPos = currentLevel.getHeroStartPosition();
+            refLinks.GetHero().SetX((float)startPos.x);
+            refLinks.GetHero().SetY((float)startPos.y);
+            refLinks.GetCamera().centerOnEntity(refLinks.GetHero());
+            // Inițializări post-încărcare specifice nivelului (NPC-uri, observatori)
+            currentLevel.postLoadInitialization();
+        }
     }
-    public void draw(Graphics g) {
-        currentLevel.draw(g);
+
+    /*! \fn public void draw(Graphics g)
+        \brief Deseneaza nivelul curent.
+
+        \param g Contextul grafic.
+     */
+    public void Draw(Graphics g) {
+        if (currentLevel != null) {
+            currentLevel.Draw(g);
+        }
     }
+
+    /*! \fn public Level getCurrentLevel()
+        \brief Returneaza nivelul curent.
+     */
     public Level getCurrentLevel() {
         return currentLevel;
     }
+
+    /*! \fn public int getCurrentLevelNumber()
+        \brief Returneaza numarul nivelului curent.
+     */
     public int getCurrentLevelNumber(){
         return currentLevelNumber;
     }
