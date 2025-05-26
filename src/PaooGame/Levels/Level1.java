@@ -1,6 +1,8 @@
 package PaooGame.Levels;
 
+import PaooGame.Items.Hero;
 import PaooGame.Items.OldWomanNPC;
+import PaooGame.Items.SoldierNPC;
 import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
@@ -17,11 +19,11 @@ public class Level1 extends Level{
     private long messageTimer = 0;
     private static final int MESSAGE_DURATION = 1500; // în milisecunde
     private OldWomanNPC baba;
+    private SoldierNPC soldier;
 
     public Level1(RefLinks refLinks){
         super(refLinks);
         loadLevel();
-        spawnKeys();
     }
 
     private static final int[][] KEY_POSITIONS = {
@@ -31,34 +33,61 @@ public class Level1 extends Level{
     };
     @Override
     public void loadLevel(){
-        currentMap = new Map(refLinks, "map1");
-        refLinks.SetMap(currentMap);
-        refLinks.SetMapWidth(currentMap.GetWidth());
-        refLinks.SetMapHeight(currentMap.GetHeight());
+        // Aici se încarcă harta și se creează obiecte care nu depind de Hero/Boss
+        try {
+            currentMap = new Map(refLinks, "map1");
+            refLinks.SetMap(currentMap);
+            refLinks.SetMapWidth(currentMap.GetWidth());
+            refLinks.SetMapHeight(currentMap.GetHeight());
 
-        String[] npcDialogues = {
-                "Bine ai venit în primul nivel!",
-                "Pentru a putea ieși din castel trebuie să colectezi 3 chei",
-                "Atunci când colectezi cheile trebuie să răspunzi la întrebări sau ghicitori",
-                "Ai grijă că ai un anumit timp!",
-                "Succes, prințeso!"
-        };
+            String[] npcDialogues = {
+                    "Bine ai venit în primul nivel!",
+                    "Pentru a putea ieși din castel trebuie să colectezi 3 chei",
+                    "Atunci când colectezi cheile trebuie să răspunzi la întrebări sau ghicitori",
+                    "Ai grijă că ai un anumit timp!",
+                    "Succes, prințeso!"
+            };
+            this.baba = new OldWomanNPC(refLinks, (float) 10 * Tile.TILE_WIDTH, (float) 4 * Tile.TILE_HEIGHT, npcDialogues);
+            this.soldier = new SoldierNPC(refLinks, 15*Tile.TILE_WIDTH, 10* Tile.TILE_HEIGHT);
 
-        this.baba = new OldWomanNPC(refLinks, (float) 10 * Tile.TILE_WIDTH, (float) 4 * Tile.TILE_HEIGHT, npcDialogues);
-        refLinks.SetOldWomanNPC(baba);
+        } catch (Exception e) {
+            System.err.println("Eroare la încărcarea nivelului 1 sau inițializarea hărții/NPC-ului: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void postLoadInitialization() {
+        System.out.println("Level1: postLoadInitialization() called. Spawning keys and setting up NPC.");
+        try {
+            spawnKeys();
+            if (this.baba != null) {
+                refLinks.SetOldWomanNPC(baba); // Setăm NPC-ul în RefLinks aici
+            }
+            if(this.soldier != null) {
+                refLinks.SetSoldier(soldier);
+            }
+            registerEnemyObservers();
+        } catch (Exception e) {
+            System.err.println("Eroare la postLoadInitialization pentru Level1: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     @Override
     public boolean isCompleted() {
         int count = 0;
-        // Verificăm starea cheilor din RefLinks
         for (int i = 0; i < 3; i++) { // Presupunând 3 chei
             if (refLinks.isKeyCollected(i)) {
                 count++;
             }
         }
-        return count == 3 && (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH &&
-                refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT);
+        // Asigură-te că GetHero() nu este null înainte de a accesa GetX() și GetY()
+        if (refLinks.GetHero() != null) {
+            return count == 3 && (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH &&
+                    refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT);
+        }
+        return false;
     }
 
     @Override
@@ -66,29 +95,31 @@ public class Level1 extends Level{
         return new Point(3* Tile.TILE_WIDTH, 3*Tile.TILE_HEIGHT);
     }
 
-    private void spawnKeys()
-    {
+    private void spawnKeys() {
         keys.clear(); // Ștergem toate cheile existente
+        // Curățăm și lista de chei din RefLinks înainte de a adăuga noi chei
+        refLinks.ClearKeys();
+
         // Adăugăm doar cheile care nu au fost colectate
         for (int i = 0; i < KEY_POSITIONS.length; i++) {
-            if (!refLinks.isKeyCollected(i)) {
+            if (!refLinks.isKeyCollected(i)) { // Verificăm starea cheii din RefLinks
                 int x = KEY_POSITIONS[i][0] * Tile.TILE_WIDTH;
                 int y = KEY_POSITIONS[i][1] * Tile.TILE_HEIGHT;
-                Key key = new Key(refLinks, "key" + (i+1), x, y, i);// Pasăm indexul cheii
-                key.setCollected(false); // <- ADĂUGĂ ASTA
-                key.setKeyValue(-1);     // <- dacă ai nevoie
-                refLinks.AddKey(key);
-                keys.add(key);
+                Key key = new Key(refLinks, "key" + (i+1), x, y, i); // Pasăm indexul cheii
+                refLinks.AddKey(key); // Adăugăm cheia la lista globală din RefLinks
+                keys.add(key);        // Adăugăm la lista locală a nivelului pentru update/draw
             }
         }
-        refLinks.SetKeys(keys);
     }
 
     @Override
-    public void update() {
-        super.update();
+    public void Update() {
+        super.Update(); // Actualizează harta
         if (baba != null) {
             baba.Update();
+        }
+        if(soldier != null) {
+            soldier.Update();
         }
         // Facem o copie a listei pentru a evita ConcurrentModificationException
         List<Key> keysToUpdate = new ArrayList<>(keys);
@@ -96,6 +127,7 @@ public class Level1 extends Level{
             key.Update();
         }
 
+        // Elimină cheile colectate din lista locală a nivelului
         keys.removeIf(key-> key.isCollected());
 
         // Verificare dacă jucătorul încearcă să iasă fără suficiente chei
@@ -106,27 +138,31 @@ public class Level1 extends Level{
             }
         }
 
-        // Verificare dacă jucătorul încearcă să iasă fără suficiente chei
-        if (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT && collectedCount < 3) {
-            message = "Ai nevoie de 3 chei pentru a trece la nivelul urmator!";
-            messageTimer = System.currentTimeMillis();
-        }
-        if (refLinks.GetHero().GetX() == 5 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT && collectedCount < 3) {
-            message = "Spre ieșire -->";
-            messageTimer = System.currentTimeMillis();
+        if (refLinks.GetHero() != null) { // Asigură-te că Hero nu e null
+            if (refLinks.GetHero().GetX() == 27 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT && collectedCount < 3) {
+                message = "Ai nevoie de 3 chei pentru a trece la nivelul urmator!";
+                messageTimer = System.currentTimeMillis();
+            }
+            if (refLinks.GetHero().GetX() == 5 * Tile.TILE_WIDTH && refLinks.GetHero().GetY() >= 9 * Tile.TILE_HEIGHT && collectedCount < 3) {
+                message = "Spre ieșire -->";
+                messageTimer = System.currentTimeMillis();
+            }
         }
     }
 
     @Override
-    public void draw(Graphics g) {
-        super.draw(g);
-        for(Key key : keys)
+    public void Draw(Graphics g) {
+        super.Draw(g); // Desenează harta
+        for(Key key : keys) {
             key.Draw(g);
+        }
         if (baba != null) {
             baba.Draw(g);
         }
+        if(soldier != null) {
+            soldier.Draw(g);
+        }
         int collectedCount = 0;
-        // Verificăm starea din RefLinks pentru desenare
         for (int i = 0; i <3; i++) {
             if (refLinks.isKeyCollected(i)) {
                 collectedCount++;
@@ -136,41 +172,47 @@ public class Level1 extends Level{
         g.setColor(Color.YELLOW);
         g.setFont(new Font("Times New Roman", Font.BOLD, 20));
         g.drawString("Chei colectate: " + collectedCount + "/3", 30, 50);
+
         // Desenare popup cu mesaj, dacă este activ
         if (!message.isEmpty() && System.currentTimeMillis() - messageTimer < MESSAGE_DURATION) {
             Graphics2D g2d = (Graphics2D) g;
-
-            // Setări cutie mesaj
             int boxWidth = 500;
             int boxHeight = 50;
             int boxX = (refLinks.GetGame().GetWidth() - boxWidth) / 2;
             int boxY = 100;
 
-            // fundal semitransparent
-            g2d.setColor(new Color(0, 0, 0, 180)); // RGBA - negru cu transparență
+            g2d.setColor(new Color(0, 0, 0, 180));
             g2d.fillRoundRect(boxX, boxY, boxWidth, boxHeight, 20, 20);
-
-            // contur
             g2d.setColor(Color.YELLOW);
             g2d.setStroke(new BasicStroke(3));
             g2d.drawRoundRect(boxX, boxY, boxWidth, boxHeight, 20, 20);
 
-            // text
             g2d.setColor(Color.WHITE);
             g2d.setFont(new Font("Arial", Font.BOLD, 18));
-
-            // Centrare text în interiorul cutiei
             FontMetrics fm = g2d.getFontMetrics();
             int textWidth = fm.stringWidth(message);
             int textX = boxX + (boxWidth - textWidth) / 2;
             int textY = boxY + (boxHeight / 2) + (fm.getAscent() / 2) - 5;
-
             g2d.drawString(message, textX, textY);
         }
     }
 
     @Override
     public void cleanUp() {
-        keys.clear();
+        keys.clear(); // Curățăm lista de chei a nivelului
+        if (baba != null) {
+            baba.cleanUp(); // Asigură-te că și NPC-ul se curăță
+            this.baba = null; // Setează-l la null pentru a indica că nu mai este activ
+        }
+        if(soldier != null) {
+            soldier.cleanUp();
+            this.soldier = null;
+        }
+    }
+    private void registerEnemyObservers() {
+        Hero hero = refLinks.GetHero();
+        if (hero != null) {
+            hero.registerObserver(soldier);
+        }
     }
 }

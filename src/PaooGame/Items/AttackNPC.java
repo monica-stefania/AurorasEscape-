@@ -286,6 +286,10 @@ public class AttackNPC extends Character implements IEnemyObserver {
                 return true;
             }
         }
+        OldWomanNPC baba = refLink.getOldWomanNPC();
+        if(baba != null && baba.getBounds().intersects(futureBounds)) {
+            return true;
+        }
         return false;
     }
 
