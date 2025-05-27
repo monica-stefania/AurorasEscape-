@@ -100,7 +100,6 @@ public class LevelManager {
         loadLevel(currentLevelNumber); // Apelăm loadLevel fără resetPosition
 
         // După ce noul nivel este încărcat, acum putem repoziționa eroul și centra camera.
-        // Asigură-te că GetHero() nu este null.
         if (refLinks.GetHero() != null) {
             Point startPos = currentLevel.getHeroStartPosition();
             refLinks.GetHero().SetX((float) startPos.x);

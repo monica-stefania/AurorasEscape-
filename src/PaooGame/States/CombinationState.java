@@ -95,6 +95,7 @@ public class CombinationState extends State {
                 message = "Combinație corectă!";
                 shouldExit = true;
                 lock.setCollected(true);
+                SoundPlayer.stopSound("res/sounds/ticking.wav");
                 State.SetState(GetPreviousState());
                 refLink.GetKeyManager().enter = false;
             } else {

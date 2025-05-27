@@ -81,7 +81,7 @@ public class DeathState extends State {
         // Instrucțiuni pentru reîncepere
         g.setFont(new Font("Arial", Font.PLAIN, 30));
         g.setColor(Color.WHITE);
-        String instructionText = "Apasă ENTER pentru a reîncepe";
+        String instructionText = "Apasă ESC pentru a reveni la meniu";
 
         fm = g.getFontMetrics(); // Recalculăm pentru noul font
         int instructionWidth = fm.stringWidth(instructionText);

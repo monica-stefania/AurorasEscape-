@@ -24,9 +24,11 @@ public class SoldierNPC extends Character implements IEnemyObserver {
     private float changeDirectionTime; /* Timpul după care se schimbă direcția aleator. */
     private boolean isChasing = false; /* Indică dacă soldatul urmărește eroul. */
     private float chaseTimer = 0.0f; /* Indică timpul de urmărire */
-    private float maxChaseTime = 5.0f; /* urmărire timp de 5 secunde */
+    private float maxChaseTime = 7.0f; /* urmărire timp de 5 secunde */
     private long lastHitTime = 0; /* Timpul ultimei lovituri aplicate eroului. */
     private final int hitCooldown = 1000; /* Asteptarea dintre două atacuri (în milisecunde). */
+    private float directionChangeCooldown = 0;
+    private final float minDirectionChangeInterval = 0.5f; // 0.5 secunde între schimbări
 
     /**
      * Constructorul clasei SoldierNPC.
@@ -67,24 +69,48 @@ public class SoldierNPC extends Character implements IEnemyObserver {
     @Override
     public void Update(Hero hero) {
         float distance = calculateDistanceToHero(hero);
+        long now = System.currentTimeMillis();
 
+        // Atacuri în funcție de distanță
         if (distance < 48) {
-            long now = System.currentTimeMillis();
             if (now - lastHitTime >= hitCooldown) {
                 hero.setLife(hero.getLife() - 15);
                 lastHitTime = now;
             }
+            startChasing(); // continuă să urmărești dacă e aproape
         } else if (distance < 100) {
-            long now = System.currentTimeMillis();
             if (now - lastHitTime >= hitCooldown) {
                 hero.setLife(hero.getLife() - 5);
                 lastHitTime = now;
             }
             startChasing();
-            chaseHero();
         } else {
             isChasing = false;
         }
+
+        // Comportament de mișcare
+        if (!isChasing) {
+            moveTimer += 0.05f;
+            if (moveTimer >= changeDirectionTime) {
+                if (refLink.GetLevelManager().getCurrentLevel() instanceof Level1) {
+                    setOXDirection();
+                } else {
+                    setRandomDirection();
+                }
+                moveTimer = 0;
+            }
+        } else {
+            chaseTimer += 0.05f;
+            chaseHero();
+            if (chaseTimer >= maxChaseTime) {
+                isChasing = false;
+                moveTimer = changeDirectionTime;
+            }
+        }
+
+        updateAnimation(false);
+        Move();
+
     }
 
     /**
@@ -104,26 +130,7 @@ public class SoldierNPC extends Character implements IEnemyObserver {
      */
     @Override
     public void Update() {
-        if (!isChasing) {
-            moveTimer += 0.05f;
-            if (moveTimer >= changeDirectionTime) {
-                if (refLink.GetLevelManager().getCurrentLevel() instanceof Level1) {
-                    setOXDirection();
-                }
-                else
-                    setRandomDirection();
-                moveTimer = 0;
-            }
-        } else {
-            chaseTimer += 0.05f;
-            chaseHero();
-            if (chaseTimer >= maxChaseTime) {
-                isChasing = false;
-                moveTimer = changeDirectionTime;
-            }
-        }
-        updateAnimation(false);
-        Move();
+
     }
 
     /**
@@ -142,7 +149,7 @@ public class SoldierNPC extends Character implements IEnemyObserver {
     private void setOXDirection() {
         // Setează mișcarea pe X
         yMove = 0;
-        xMove = (random.nextFloat() * 2 - 1) * speed * 3; // valori între -1 și 1
+        xMove = (random.nextFloat() * 2 - 1) * speed *2; // valori între -1 și 1
 
         if (xMove < 0) direction = 1;  // left
         else if (xMove > 0) direction = 2;  // right
@@ -191,19 +198,24 @@ public class SoldierNPC extends Character implements IEnemyObserver {
         boolean collidesWithHero = futureBounds.intersects(heroBounds);
 
         if (!refLink.GetMap().checkCollision(futureBounds) &&
-                !checkCollisionWithOtherNPCs(futureBounds)) {
+                !checkCollisionWithOtherNPCs(futureBounds) && !collidesWithHero) {
             x = newX;
             y = newY;
-        } else if (collidesWithHero) {
-            x = newX;
-            y = newY;
+            directionChangeCooldown = 0; // Reset cooldown dacă se poate mișca
         } else {
-            if (refLink.GetLevelManager().getCurrentLevel() instanceof Level1) {
-                setOXDirection();
+            // Actualizăm cooldown-ul
+            directionChangeCooldown += 0.05f;
+
+            // Schimbăm direcția doar dacă a trecut suficient timp
+            if (directionChangeCooldown >= minDirectionChangeInterval) {
+                if (refLink.GetLevelManager().getCurrentLevel() instanceof Level1) {
+                    setOXDirection();
+                } else {
+                    setRandomDirection();
+                }
+                directionChangeCooldown = 0;
+                moveTimer = 0;
             }
-            else
-                setRandomDirection();
-            moveTimer = 0;
         }
     }
 

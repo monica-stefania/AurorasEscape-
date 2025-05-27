@@ -25,7 +25,7 @@ public class Level3 extends Level {
     private Random random;
     private Boss boss;
     private boolean bossSpawned = false;
-    private int initialSkelletonsCount = 15;
+    private int initialSkelletonsCount = 1;
     private boolean horiaSpawned = false;
     private List<HealthPotion> potions;
     protected List<FloatingText> floatingTexts;
@@ -128,7 +128,7 @@ public class Level3 extends Level {
 
         List<AttackNPC> skelletonsToUpdate = new ArrayList<>(skelletons);
         for (AttackNPC skelleton : skelletonsToUpdate) {
-            skelleton.Update();
+            skelleton.Update(refLinks.GetHero());
         }
         if (skelletons.isEmpty() && !bossSpawned) {
             boss.activate();
@@ -142,7 +142,7 @@ public class Level3 extends Level {
         skelletons.removeIf(skelleton -> !skelleton.isAlive());
 
         if (boss.isActive() && !boss.isDefeated()) {
-            boss.Update();
+            boss.Update(refLinks.GetHero());
 
             if (refLinks.GetHero().isAttacking() && boss.getIsTakingDamage()) {
                 if (!boss.isDamageTextShown()) { // Verifică dacă nu s-a afișat deja textul

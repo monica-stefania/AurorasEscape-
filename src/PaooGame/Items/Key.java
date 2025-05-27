@@ -165,13 +165,6 @@ public class Key extends Item {
     @Override
     public void Draw(Graphics g) {
         if (!collected) {
-            g.setColor(Color.RED);
-            Rectangle keyBounds = getBounds();
-            g.drawRect(
-                    (int) (keyBounds.x - refLink.GetCamera().getxOffset()),
-                    (int) (keyBounds.y - refLink.GetCamera().getyOffset()),
-                    keyBounds.width, keyBounds.height
-            );
             g.drawImage(imgKey,
                     (int) (x - refLink.GetCamera().getxOffset()),
                     (int) (y - refLink.GetCamera().getyOffset()),
@@ -189,14 +182,5 @@ public class Key extends Item {
             );
         }
 
-        // Afișăm valoarea cheii dacă e colectată
-        if (collected) {
-            g.setColor(Color.BLUE);
-            g.setFont(new Font("Arial", Font.BOLD, 20));
-            g.drawString("Cheie: " + keyValue,
-                    (int) (x - refLink.GetCamera().getxOffset()),
-                    (int) (y - refLink.GetCamera().getyOffset() + 50)
-            );
-        }
     }
 }

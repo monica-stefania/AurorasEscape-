@@ -42,7 +42,7 @@ public class Boss extends Character implements IEnemyObserver {
         super(refLink, x, y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
 
         this.health = 200;
-        this.speed = 1.5f;
+        this.speed = 1.0f;
         this.random = new Random();
         this.moveTimer = 0;
 
@@ -122,26 +122,7 @@ public class Boss extends Character implements IEnemyObserver {
      */
     @Override
     public void Update() {
-        if (!isActive || isDefeated()) return;
 
-        Hero hero = refLink.GetHero();
-        float distance = calculateDistanceToHero(hero);
-
-        if (distance < 150) {
-            isChasing = true;
-            chaseHero();
-        } else {
-            isChasing = false;
-            moveTimer += 0.05f;
-            if (moveTimer >= changeDirectionTime) {
-                setRandomDirection();
-                moveTimer = 0;
-            }
-        }
-
-        updateAnimation(isAttacking);
-        Move();
-        Update(hero);
     }
 
     /**
@@ -255,6 +236,7 @@ public class Boss extends Character implements IEnemyObserver {
         float distance = calculateDistanceToHero(hero);
 
         if (distance < 48) {
+            // Atac
             isAttacking = true;
             attackTimer += 0.05f;
             if (attackTimer >= attackAnimationSpeed) {
@@ -275,13 +257,30 @@ public class Boss extends Character implements IEnemyObserver {
         } else {
             isAttacking = false;
             attackAnimationIndex = 0;
+
+            if (distance < 150) {
+                isChasing = true;
+                chaseHero();
+            } else {
+                isChasing = false;
+                moveTimer += 0.05f;
+                if (moveTimer >= changeDirectionTime) {
+                    setRandomDirection();
+                    moveTimer = 0;
+                }
+            }
         }
+
+        updateAnimation(isAttacking);
+        Move();
     }
 
+
+
     /**
-     * Desenează bara de viață deasupra boss-ului.
-     * @param g Contextul grafic.
-     */
+                 * Desenează bara de viață deasupra boss-ului.
+                 * @param g Contextul grafic.
+                 */
     public void drawHealthBar(Graphics g) {
         int xPos = (int) (x - refLink.GetCamera().getxOffset());
         int yPos = (int) (y - refLink.GetCamera().getyOffset()) - 10;

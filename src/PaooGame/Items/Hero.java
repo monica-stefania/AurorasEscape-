@@ -199,7 +199,6 @@ public class Hero extends Character implements IObservableEnemy {
     public void Draw(Graphics g) {
         try {
             Camera camera = refLink.GetCamera();
-            BufferedImage frame = null;
             if (!refLink.GetKeyManager().space)
                 g.drawImage(animations[direction][animationIndex], (int) (x - camera.getxOffset()), (int) (y - camera.getyOffset()), width, height, null);
             else
