@@ -78,10 +78,11 @@ public class Level2 extends Level {
     @Override
     public void postLoadInitialization() {
         try {
+            refLinks.SetLock(lock);
+            refLinks.SetOldWomanNPC(baba); // Setăm NPC-ul în RefLinks după ce Level este setat și Hero există
             spawnSoldiers(); // Apelăm aici
             spawnHealthPotions(); // Apelăm aici
             registerEnemyObservers(); // Apelăm aici
-            refLinks.SetOldWomanNPC(baba); // Setăm NPC-ul în RefLinks după ce Level este setat și Hero există
         } catch (Exception e) {
             System.err.println("Eroare la postLoadInitialization pentru Level2: " + e.getMessage());
             e.printStackTrace();
@@ -223,7 +224,8 @@ public class Level2 extends Level {
 
             if (!refLinks.GetMap().checkCollision(bounds)
                     && !bounds.intersects(heroSafeZone)
-                    && !checkCollisionWithExistingSoldiers(bounds)) {
+                    && !checkCollisionWithExistingSoldiers(bounds)
+                    && !bounds.intersects(refLinks.GetLock().getBounds())){
                 SoldierNPC newSoldier = new SoldierNPC(refLinks, x, y);
                 soldiers.add(newSoldier);
                 count++;

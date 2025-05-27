@@ -128,11 +128,11 @@ public class PlayState extends State {
     @Override
     public void Update() {
         try {
-            if (levelManager != null) {
-                levelManager.Update();
-            }
             if (hero != null) {
                 hero.Update();
+            }
+            if (levelManager != null) {
+                levelManager.Update();
             }
 
             if (refLink.GetKeyManager().f5) {

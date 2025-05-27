@@ -85,6 +85,7 @@ public class QuestionState extends State {
                 key.collect();
                 refLink.setCollectedKeyValue(key.getKeyIndex(), key.getKeyValue());
                 shouldExit = true;
+                SoundPlayer.stopSound("res/sounds/ticking.wav");
                 State.SetState(GetPreviousState());
                 refLink.GetKeyManager().enter = false;
 

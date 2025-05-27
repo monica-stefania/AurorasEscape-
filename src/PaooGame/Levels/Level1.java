@@ -152,8 +152,9 @@ public class Level1 extends Level{
         if (baba != null) {
             baba.Update();
         }
+        Hero hero = refLinks.GetHero();
         if(soldier != null) {
-            soldier.Update();
+            soldier.Update(hero);
         }
         // Facem o copie a listei pentru a evita ConcurrentModificationException
         List<Key> keysToUpdate = new ArrayList<>(keys);
@@ -250,6 +251,7 @@ public class Level1 extends Level{
             soldier.cleanUp();
             this.soldier = null;
         }
+        refLinks.GetHero().cleanUp();
     }
 
     /**

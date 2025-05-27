@@ -69,7 +69,7 @@ public class AttackNPC extends Character implements IEnemyObserver {
 
         initAnimations(skelletonAssets);
         initAttackAnimations(skelletonAttack);
-        refLink.GetHero().registerObserver(this);
+        //refLink.GetHero().registerObserver(this);
     }
 
     /**
@@ -297,10 +297,8 @@ public class AttackNPC extends Character implements IEnemyObserver {
      * Curăță referințele și dezactivează comportamentul NPC-ului.
      */
     public void cleanUp() {
-        System.out.println("AttackNPC: cleanUp() called for skelleton at (" + x + ", " + y + ")");
         if (refLink.GetHero() != null) {
-            refLink.GetHero().removeObserver(this);
-            System.out.println("AttackNPC: Removed self as observer from Hero.");
+            //refLink.GetHero().removeObserver(this);
         }
 
         this.isAlive = false; // Marchează-l ca ne-viu
